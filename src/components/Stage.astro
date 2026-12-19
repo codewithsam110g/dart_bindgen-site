@@ -13,11 +13,10 @@ const targets = [
 
 // Which pane is visible is pure CSS: the checked radios select it.
 const notes: Record<string, string> = {
-  h3: "Plain functions become external top-level functions, and their doc comments come along. The union string | number[] becomes a named typedef with a comment saying why, because Dart has no union types.",
+  h3: "Each function becomes an external top-level Dart function and keeps its doc comment. Because Dart has no union types, the union string | number[] becomes a named typedef, and its comment gives the original type and says why.",
   leaflet:
-    "export as namespace L puts every binding under Leaflet's L global, as in @JS(\"L.LatLng\"). The interface LatLngLiteral gets a factory with named parameters, so Dart code can build the object literal Leaflet expects.",
-  three:
-    "--js-root THREE binds the classes under the THREE global that three.js's script build defines. Methods that return this return Vector3, and readonly properties become getters only.",
+    "Every binding is looked up under Leaflet's L global, as in @JS(\"L.LatLng\"), because the declarations say export as namespace L. The LatLngLiteral interface gets a factory with named parameters, so your Dart code can build the plain JavaScript object that Leaflet expects.",
+  three: "The classes are looked up under the THREE global that three.js's script build defines, which is what --js-root THREE asks for. Methods that return this are typed to return Vector3, and readonly properties become getters with no setter.",
 };
 const rules = [
   ...data.examples.map((e) => `.stage:has(#ex-${e.id}:checked) .pane-in[data-ex="${e.id}"]{display:flex}`),

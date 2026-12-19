@@ -13,22 +13,22 @@ const next = [
   {
     href: "/examples",
     title: "Examples",
-    text: "Declarations from h3-js, Leaflet and three.js next to the Dart written for them, in both outputs.",
+    text: "Declarations from h3-js, Leaflet and three.js next to the Dart that dart_bindgen writes for them, in both outputs.",
   },
   {
     href: "/use-cases",
     title: "Use cases",
-    text: "Maps, 3D graphics, your own TypeScript code, and projects moving off js_facade_gen.",
+    text: "How dart_bindgen fits a map or 3D web app, your own TypeScript library, or a project moving off js_facade_gen.",
   },
   {
     href: "/compatibility",
     title: "Compatibility",
-    text: "dart_bindgen run on 26 npm packages, from h3-js to pixi.js, in both outputs.",
+    text: "Which of 26 npm packages, from h3-js to pixi.js, compile in each output.",
   },
   {
     href: "/docs",
     title: "Documentation",
-    text: "How it works, what each TypeScript declaration becomes, and every option.",
+    text: "How dart_bindgen works, what each kind of TypeScript declaration becomes in Dart, and what every option does.",
   },
 ];
 ---
@@ -40,8 +40,8 @@ const next = [
   <section class="hero wrap">
     <h1>JavaScript libraries, typed for Dart.</h1>
     <p class="lede">
-      dart_bindgen reads the TypeScript declaration files that most JavaScript libraries publish and writes typed Dart
-      bindings, so Dart code can call the library.
+      dart_bindgen turns the TypeScript declaration files that most JavaScript libraries publish into Dart bindings, so
+      your Dart and Flutter web code can call those libraries with real types.
     </p>
     <div class="install">
       <code>{install}</code>
@@ -52,9 +52,8 @@ const next = [
   <section class="wrap specimen" aria-label="One declaration and the Dart it becomes">
     <Pair {...data.specimen} size="large" />
     <p class="small muted caption">
-      A declaration from the h3-js library and the Dart that dart_bindgen {data.cliVersion} writes for it. The <a
-        href="/examples">examples</a
-      > page has more.
+      This is a declaration from the h3-js library and the Dart that dart_bindgen {data.cliVersion} writes for it. You
+      can find more on the <a href="/examples">examples</a> page.
     </p>
   </section>
 
@@ -62,8 +61,9 @@ const next = [
     <div class="section-head">
       <h2 id="runs-title">Call the library from Dart</h2>
       <p class="muted">
-        Part of a Dart program that uses the bindings dart_bindgen generated for h3-js and three.js. Compiled once with
-        dart2js and once with dart2wasm and run against the real libraries, both builds print the same two lines.
+        The same Dart code works with dart2js and with dart2wasm. Below is part of a program that calls h3-js and
+        three.js through the bindings dart_bindgen generated for them. Built with each compiler and run against the
+        real libraries, both builds print the same two lines.
       </p>
     </div>
     <div class="codeblock codeblock--dart">
@@ -82,22 +82,25 @@ const next = [
       <div>
         <h3>Types instead of dynamic</h3>
         <p>
-          Every class, method and parameter keeps the type its declaration gives it, so the Dart analyzer checks your
-          calls. A type Dart cannot express becomes a named typedef with a comment that says what it was.
+          The Dart analyzer checks your calls, because every class, method and parameter keeps the type its declaration
+          gives it. When a type has no Dart equivalent, it becomes a named typedef whose comment gives the original
+          TypeScript type.
         </p>
       </div>
       <div>
-        <h3>Both ways Dart calls JavaScript</h3>
+        <h3>Both interop styles</h3>
         <p>
-          dart:js_interop output compiles with dart2js and dart2wasm, which suits new code and WebAssembly builds.
-          package:js output keeps the shape of js_facade_gen's bindings for projects that already use them.
+          You can generate either of Dart's two styles of JavaScript interop from the same declarations. dart:js_interop
+          output compiles with dart2js and dart2wasm, which suits new code and WebAssembly builds, and package:js output
+          keeps the shape of js_facade_gen's bindings for projects that already use them.
         </p>
       </div>
       <div>
         <h3>Tested on real libraries</h3>
         <p>
-          Every change is tested on h3-js, Leaflet and three.js, from generating the bindings to running the Dart.
-          Across 26 popular npm packages, all 26 compile in dart:js_interop output.
+          Every change to dart_bindgen is tested by generating bindings for h3-js, Leaflet and three.js and running the
+          Dart against the real libraries. In a wider test on 26 popular npm packages, the dart:js_interop output of all
+          26 compiles.
         </p>
       </div>
     </div>

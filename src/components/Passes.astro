@@ -10,15 +10,15 @@ const phases = [
     passes: [
       {
         name: "Resolve modules",
-        text: "Find every file the inputs import. A module that cannot be found stays visible as a missing link instead of being guessed.",
+        text: "Finds every file the inputs import. A module that cannot be found is reported as a missing link, never replaced by a guess.",
       },
       {
         name: "Parse declarations",
-        text: "Turn each declaration into the intermediate representation (IR) with its full signature. A syntax error stops the run here, before anything is written.",
+        text: "Turns each declaration, with its full signature, into the compiler's intermediate representation (IR). A syntax error stops the run here, before anything is written.",
       },
       {
         name: "Record symbols",
-        text: "Give each declaration a fully qualified name in the symbol table, and note what each file exports and imports.",
+        text: "Gives each declaration a fully qualified name in the symbol table and notes what each file exports and imports.",
       },
     ],
     hands: "IR and symbol table",
@@ -30,19 +30,19 @@ const phases = [
     passes: [
       {
         name: "Merge declarations",
-        text: "Interfaces and namespaces declared more than once, and globals declared in several files, become one symbol each.",
+        text: "Combines an interface or namespace that is declared more than once, or a global declared in several files, into one symbol.",
       },
       {
         name: "Name for Dart",
-        text: "Give overloads, clashing names and namespace members legal, stable Dart names, and a named typedef to each type Dart cannot express.",
+        text: "Gives overloads, clashing names and namespace members Dart names that are legal and stay the same from run to run, and gives each type Dart cannot express a named typedef.",
       },
       {
         name: "Resolve exports",
-        text: "Follow re-exports across the program to each declaration's public name and the JavaScript path that reaches it at run time.",
+        text: "Follows re-exports across the program to find each declaration's public name and the JavaScript path that reaches it at run time.",
       },
       {
         name: "Link references",
-        text: "Tie every type reference to the declaration it means, with TypeScript's checker.",
+        text: "Uses TypeScript's checker to connect every type reference to the declaration it means.",
       },
     ],
     hands: "Linked program",
@@ -54,15 +54,15 @@ const phases = [
     passes: [
       {
         name: "Render libraries",
-        text: "The chosen backend, dart:js_interop or package:js, writes each library. An error in one declaration is contained and reported.",
+        text: "Writes each library in the chosen output, dart:js_interop or package:js. An error in one declaration is reported and does not stop the others.",
       },
       {
         name: "Plan imports",
-        text: "Imports, prefixes and the shared support library are worked out once each library is complete.",
+        text: "Works out each library's imports and prefixes, and what goes in the shared support library, once the library is complete.",
       },
       {
-        name: "Resolve barrels",
-        text: "A file that only re-exports other files becomes a Dart library that exports the same names.",
+        name: "Forward re-exports",
+        text: "Turns a file that only re-exports other files into a Dart library that exports the same names.",
       },
     ],
     hands: ".dart files and a diagnostics report",

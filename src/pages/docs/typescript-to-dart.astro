@@ -10,25 +10,25 @@ const targets = [
 // One or two sentences per construct, read from the generated output.
 const notes: Record<string, string> = {
   class:
-    "A class becomes one Dart type over the JavaScript global of the same name: an extension type in dart:js_interop output, a class in package:js output. Its constructor, methods and statics keep their TypeScript types; <code>number</code> becomes Dart's <code>num</code>.",
+    "A class becomes one Dart type that binds to the JavaScript global of the same name. That type is an extension type in dart:js_interop output and a class in package:js output. Its constructor, methods and static members keep their TypeScript types, with <code>number</code> becoming Dart's <code>num</code>.",
   interface:
-    "An interface describes the shape of a JavaScript object, so it gets a factory that builds the object literal from named parameters. An optional property becomes a nullable parameter: <code>Person({required String name, String? email})</code>.",
+    "An interface gets a factory with named parameters, so you can build the JavaScript object it describes from Dart. An optional property becomes a nullable parameter, as in <code>Person({required String name, String? email})</code>.",
   functions:
-    "An optional parameter becomes an optional positional parameter. A rest parameter becomes separate optional positional arguments, <code>messages1</code>, <code>messages2</code> and so on; they reach JavaScript as separate arguments.",
+    "An optional parameter stays an optional positional parameter in Dart. A rest parameter becomes a series of optional positional parameters, <code>messages1</code>, <code>messages2</code> and so on, and each one reaches JavaScript as a separate argument.",
   unions:
-    "Dart has no union types, so each union becomes a named typedef whose comment gives the original TypeScript type. The typedef is <code>dynamic</code> in package:js output and <code>JSAny?</code> in dart:js_interop output; every use site says the name, so one edit upgrades them all.",
+    "Each union becomes a named typedef whose comment gives the original TypeScript type, because Dart has no union types. The typedef stands for <code>dynamic</code> in package:js output and <code>JSAny?</code> in dart:js_interop output. Every place that uses the type refers to it by name, so changing the typedef once updates all of them.",
   enums:
-    "A TypeScript enum becomes a class you cannot instantiate, with each member as a static getter reading the JavaScript value. A <code>const enum</code> has no JavaScript object behind it, so its members become compile-time constants.",
+    "A TypeScript enum becomes a class you cannot instantiate, with a static getter for each member that reads the JavaScript value. A <code>const enum</code> has no JavaScript object behind it, so its members become compile-time constants.",
   namespace:
-    "A namespace groups names under a JavaScript object, and each member binds under the namespace's path: the function is <code>Geometry.distance</code> and the class <code>Geometry.Vector</code>. The Dart names stay <code>distance</code> and <code>Vector</code>.",
+    "Each member of a namespace is looked up through the namespace's JavaScript object, so the function binds to <code>Geometry.distance</code> and the class to <code>Geometry.Vector</code>. In Dart they keep the short names <code>distance</code> and <code>Vector</code>.",
   generics:
-    "A generic class keeps its type parameter. In package:js output it is <code>class Box&lt;T&gt;</code>; in dart:js_interop output the parameter is bounded by <code>JSAny?</code>, and type arguments are wrapper types such as <code>JSString</code> and <code>JSNumber</code>.",
+    "A generic class keeps its type parameter. In package:js output it is <code>class Box&lt;T&gt;</code>. In dart:js_interop output the parameter is bounded by <code>JSAny?</code>, so type arguments are JavaScript wrapper types such as <code>JSString</code> and <code>JSNumber</code>.",
   "promises-dates":
-    "<code>Promise&lt;T&gt;</code> becomes a typed class: <code>JSPromise&lt;JSString&gt;</code> in dart:js_interop output, and in package:js output a <code>Promise&lt;T&gt;</code> class whose <code>toFuture()</code> lets you await it. A JavaScript <code>Date</code> is the generated <code>JSDate</code>, never a <code>DateTime</code>: it converts both ways with <code>toDateTime()</code> and <code>JSDate.fromDateTime</code>.",
+    "A promise keeps its type argument. In dart:js_interop output it becomes <code>JSPromise&lt;JSString&gt;</code>, and in package:js output it becomes a <code>Promise&lt;T&gt;</code> class that you await through <code>toFuture()</code>. A JavaScript <code>Date</code> becomes the generated <code>JSDate</code>, never a <code>DateTime</code>, and you convert between the two with <code>toDateTime()</code> and <code>JSDate.fromDateTime</code>.",
   readonly:
     "A <code>readonly</code> property becomes a getter with no setter. The writable <code>debug</code> property keeps its setter.",
   callbacks:
-    "A property typed with a function keeps its shape: a Dart function type in package:js output, so you can pass a Dart function directly. In dart:js_interop output it is a <code>JSFunction</code>, and you pass a Dart function with <code>.toJS</code>.",
+    "A property whose type is a function becomes a Dart function type in package:js output, so you can pass a Dart function directly. In dart:js_interop output it is a <code>JSFunction</code>, and you convert a Dart function with <code>.toJS</code> before you pass it.",
 };
 
 // Which Dart field a construct shows is pure CSS, like Stage.astro: the
@@ -48,13 +48,14 @@ const rules = data.constructs
   description="What each kind of TypeScript declaration becomes in Dart, in both dart_bindgen outputs."
 >
   <p>
-    This page shows what the common kinds of TypeScript declaration become in Dart: the declarations on the
-    TypeScript side, in blue, and the Dart dart_bindgen writes for them, in teal. The declarations are small files
-    written for this page. The control above each pair of fields switches between the two Dart outputs; the
-    TypeScript side stays the same.
+    Each section below pairs a common kind of TypeScript declaration, in blue, with the Dart that dart_bindgen writes
+    for it, in teal. The declarations are small files written for this page. The switch above each pair changes the
+    Dart between the two outputs, while the TypeScript stays the same.
   </p>
   <p>
-    The output was generated by dart_bindgen {data.cliVersion}, the version pinned for this site, each time the site is built. From 2.0.0, <code>dart:js_interop</code> is the default output. With the published 1.x, leaving <code>--target</code> out gives <code>package:js</code> output.
+    The Dart is generated by dart_bindgen {data.cliVersion}, the version this site is pinned to, each time the site
+    is built. From 2.0.0 <code>dart:js_interop</code> is the default output, while with the published 1.x, leaving
+    <code>--target</code> out gives <code>package:js</code> output.
   </p>
 
   <div class="constructs">
@@ -110,8 +111,9 @@ const rules = data.constructs
   </div>
 
   <p>
-    The <a href="/examples">examples</a> page shows the same two outputs for declarations trimmed from three real
-    libraries, and <a href="/docs/outputs">Choosing an output</a> compares when to use each.
+    To see the same two outputs for declarations trimmed from three real libraries, go to the <a href="/examples"
+      >examples</a
+    > page. <a href="/docs/outputs">Choosing an output</a> explains when to use each.
   </p>
 </Docs>
 

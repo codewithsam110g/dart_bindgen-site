@@ -6,26 +6,29 @@ import Docs from "../../layouts/Docs.astro";
   <p>
     dart_bindgen generates Dart bindings from TypeScript declaration files. A binding is Dart code that describes a
     JavaScript library's functions, classes and properties, so that Dart code can call the library with types the Dart
-    analyzer checks. Most JavaScript libraries publish TypeScript declaration files (<code>.d.ts</code>), either in the
-    package itself or as an <code>@types</code> package, which is why they make a good source for bindings.
+    analyzer checks. Most JavaScript libraries publish TypeScript declaration files (<code>.d.ts</code>), either inside the package
+    or as a separate <code>@types</code> package, so they are a good source for bindings.
   </p>
   <p>
-    It writes two kinds of Dart from the same declarations: extension types over <code>dart:js_interop</code>, which
-    compile with dart2js and dart2wasm, and <code>@JS</code> classes over <code>package:js</code>, for projects that
-    were generated with the archived js_facade_gen tool. <a href="/docs/outputs">Choosing an output</a> compares them.
+    You can choose between two kinds of Dart output from the same declarations. <code>dart:js_interop</code> output
+    uses extension types and compiles with dart2js and dart2wasm. <code>package:js</code> output uses <code>@JS</code>
+    classes and suits projects whose bindings came from the archived js_facade_gen tool. <a href="/docs/outputs"
+      >Choosing an output</a
+    > compares them.
   </p>
 
   <h2>Which version these pages describe</h2>
   <p>
-    These pages describe dart_bindgen 2.0.0, which is in preparation. The version on npm today is 1.1.1. The two differ
-    in three ways: 2.0.0 makes <code>dart:js_interop</code> the default output, adds a library API, and renames the
-    generated support file from <code>dartify_support.dart</code> to <code>dart_bindgen_support.dart</code>. Where a
-    page depends on the difference, it says so.
+    These pages describe dart_bindgen 2.0.0, which is still in preparation, while the version on npm today is 1.1.1.
+    Version 2.0.0 makes <code>dart:js_interop</code> the default output, adds a library API, and renames the generated
+    support file from <code>dartify_support.dart</code> to <code>dart_bindgen_support.dart</code>. Where a page depends
+    on one of these differences, it says so.
   </p>
 
   <h2>Where to find things</h2>
   <ul>
-    <li><a href="/docs/get-started">Get started</a> installs dart_bindgen and generates bindings for a real library.</li>
+    <li><a href="/docs/get-started">Get started</a> shows how to install dart_bindgen and generate bindings for a real
+      library.</li>
     <li>
       <a href="/docs/how-it-works">How it works</a> follows a declaration file from TypeScript's type checker to checked
       Dart.
@@ -41,7 +44,7 @@ import Docs from "../../layouts/Docs.astro";
     <li>
       <a href="/docs/cli">Command line</a>, <a href="/docs/api">Library API</a> and <a href="/docs/limitations"
         >Known limitations</a
-      > are the reference pages.
+      > give the full reference.
     </li>
   </ul>
 </Docs>

@@ -18,23 +18,23 @@ const packageJsStatus = (errors: number) =>
   <section class="wrap page-head">
     <h1>Compatibility with 26 npm packages</h1>
     <p class="muted">
-      To test dart_bindgen on real declarations, each of these packages was generated in both outputs, checked with
-      dart analyze, and compiled with dart2js in a program that imports every generated library. In dart:js_interop
-      output all 26 compile without analyzer errors. In package:js output 9 compile today; making the other 17 compile
-      is planned for 2.0.0.
+      All 26 packages compile without analyzer errors in dart:js_interop output, and 9 of them compile in package:js
+      output today. Making the other 17 compile in package:js output is planned for 2.0.0. For each package, bindings
+      were generated in both outputs, checked with dart analyze, and compiled with dart2js in a program that imports
+      every generated library.
     </p>
     <p class="muted">
-      These are test runs, and the generated bindings are not offered for download here. Ready-made bindings for
-      openly licensed packages, each tested on its own, are planned.
+      The bindings from these runs are test output and cannot be downloaded here. Ready-made bindings for openly
+      licensed packages, each tested on its own, are planned.
     </p>
   </section>
 
   <section class="wrap section" aria-labelledby="chart-title">
     <div class="chart-head">
-      <h2 id="chart-title">Dart libraries written per package</h2>
+      <h2 id="chart-title">Dart libraries generated for each package</h2>
       <p class="muted small">
-        dart:js_interop output, {total.toLocaleString("en")} libraries in all. Hover or focus a bar for the package's
-        version and its package:js result.
+        In dart:js_interop output the 26 packages give {total.toLocaleString("en")} Dart libraries in all. Hover over or
+          focus a bar to see the package's version and its package:js result.
       </p>
     </div>
     <div class="chart" role="img" aria-label={`Bar chart of Dart libraries per package, from ${sorted[0].name} with ${sorted[0].libraries} down to packages with 1. The table below has every value.`}>
@@ -54,7 +54,7 @@ const packageJsStatus = (errors: number) =>
                 {p.name} {p.version}
               </strong>
               <span>
-                {p.libraries} Dart {p.libraries === 1 ? "library" : "libraries"}, compiles with dart:js_interop.
+                {p.libraries} Dart {p.libraries === 1 ? "library" : "libraries"}, compiles in dart:js_interop output.
               </span>
               <span>package:js output: {packageJsStatus(p.packageJsErrors).toLowerCase()}.</span>
             </span>
@@ -71,11 +71,11 @@ const packageJsStatus = (errors: number) =>
   </section>
 
   <section class="wrap section" aria-labelledby="table-title">
-    <h2 id="table-title">Every result</h2>
+    <h2 id="table-title">Results for each package</h2>
     <p class="muted">
-      package:js output compiles for {packageJsCompiles} of the 26, mostly because Dart checks classes more strictly
-      than extension types. <a href="/docs/outputs">Choosing an output</a> explains the difference and when each output
-      fits.
+      In package:js output, {packageJsCompiles} of the 26 packages compile. Most of the others fail because Dart checks
+        classes more strictly than extension types, and <a href="/docs/outputs">Choosing an output</a> explains that
+        difference and when each output fits.
     </p>
     <div class="table-scroll">
       <table>
@@ -104,7 +104,9 @@ const packageJsStatus = (errors: number) =>
       </table>
     </div>
     <p class="small muted">
-      Run on {runDate} with Dart {dartVersion}, using each package's own types entry point. The instrument is <code>pnpm real-packages</code> in the generator repository.
+      These results come from a run on {runDate} with Dart {dartVersion}, starting from the declaration file that each
+        package names as its types entry point. The run is the <code>pnpm real-packages</code> script in the generator
+        repository.
     </p>
   </section>
 </Base>

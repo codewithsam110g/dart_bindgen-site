@@ -48,10 +48,10 @@ Object.keys(library.files).length;    // every lib file, lib.dom.d.ts included`;
 
 <Docs title="Library API" description="Use dart_bindgen from code: generate Dart bindings in Node or in a browser, with every diagnostic returned as data.">
   <p>
-    From 2.0.0, dart_bindgen can be imported as a library as well as run from the command line. Build tools can call it
-    directly, and because its core uses nothing that exists only in Node, a web page can run it in the browser. Version
-    2.0.0 is not released yet; the published 1.1.1 is a command-line tool only. The examples below are adapted from
-    the library's own documentation, where tests check that they compile and run.
+    From 2.0.0 you can import dart_bindgen as a library as well as run it from the command line. Build tools can
+    call it directly, and a web page can run it in the browser, because its core uses nothing that exists only in Node.
+    Version 2.0.0 is not released yet, and the published 1.1.1 is a command-line tool only. The examples below are
+    adapted from the library's own documentation, where tests check that they compile and run.
   </p>
 
   <h2>Two entry points</h2>
@@ -70,13 +70,13 @@ Object.keys(library.files).length;    // every lib file, lib.dom.d.ts included`;
           <td>Node and browsers</td>
           <td>
             <code>generate()</code>, an in-memory file system, <code>linkPackage()</code>, TypeScript's standard library
-            and every type
+              and all of the API's types
           </td>
         </tr>
         <tr>
           <td><code>dart_bindgen/node</code></td>
           <td>Node</td>
-          <td>the disk as a file system, input globbing and output writing</td>
+          <td>the disk as a file system, glob expansion for inputs, and writing the output files</td>
         </tr>
       </tbody>
     </table>
@@ -95,29 +95,31 @@ Object.keys(library.files).length;    // every lib file, lib.dom.d.ts included`;
 
   <h2>Generate from files on disk</h2>
   <p>
-    The Node entry point supplies the disk as the file system, expands glob patterns the way <code>-d</code> does, and
-    writes the result. The same inputs give the same files and diagnostics on disk as in memory.
+    In Node, <code>dart_bindgen/node</code> lets you use the disk as the file system, expand glob patterns the way
+    <code>-d</code> does, and write the result. The same inputs give the same files and diagnostics on disk as in memory.
   </p>
   <pre class="snippet"><code>{fromDisk}</code></pre>
 
   <h2>Read diagnostics as data</h2>
   <p>
-    A run never throws because of something in your declarations; it reports it. When generation fails, for example on
-    a TypeScript syntax error, <code>result.ok</code> is <code>false</code> and there are no files. Everything else,
-    such as a module that was not found or a declaration that had to be renamed, comes back as a warning next to the
-    files.
+    Problems in your declarations come back as diagnostics and never make a run throw. When generation fails, for
+    example on a TypeScript syntax error, <code>result.ok</code> is <code>false</code> and there are no files. Anything
+    less serious, such as a module that was not found or a declaration that had to be renamed, comes back as a warning
+    next to the files.
   </p>
   <pre class="snippet"><code>{diagnostics}</code></pre>
   <p>
-    Only a wrong call, such as an input that is not in the file system, rejects the promise, with a
-    <code>DartBindgenError</code> whose <code>code</code> names the problem. The library never prints; an optional
-    <code>log</code> callback receives the lines the command line prints with <code>-l</code>.
+    The promise rejects only when the call itself is wrong, such as an input that is not in the file system, and
+    the error is a <code>DartBindgenError</code> whose <code>code</code> names the problem. The library never prints
+    anything. If you want the lines that the command line prints with <code>-l</code>, pass an optional
+    <code>log</code> callback to receive them.
   </p>
 
   <h2>Use types from other packages</h2>
   <p>
-    Imports of other packages resolve as they would from <code>node_modules</code>. On disk that is the real
-    <code>node_modules</code>; in memory, add a package's typings with <code>linkPackage()</code>. When your
+    Imports of other packages are found the way they would be from <code>node_modules</code>. On disk that is the
+    real <code>node_modules</code> folder, and in memory you add a package's typings with
+    <code>linkPackage()</code>. When your
     declarations use types from a linked package, bindings for those files are written too, as the command line does.
   </p>
   <pre class="snippet"><code>{linking}</code></pre>
@@ -125,7 +127,7 @@ Object.keys(library.files).length;    // every lib file, lib.dom.d.ts included`;
   <h2>TypeScript's standard library</h2>
   <p>
     The library declarations TypeScript ships, such as <code>lib.es5.d.ts</code> and <code>lib.dom.d.ts</code>, are
-    built in and need no setup. They are also exported, with the TypeScript version they belong to:
+    built in and need no setup. They are also exported, together with the TypeScript version they belong to.
   </p>
   <pre class="snippet"><code>{stdlib}</code></pre>
 

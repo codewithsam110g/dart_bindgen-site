@@ -7,11 +7,14 @@ import Docs from "../../layouts/Docs.astro";
   description="Moving package:js bindings from js_facade_gen to dart_bindgen: the flags and the differences in the generated code."
 >
   <p>
-    js_facade_gen, the tool Dart projects used to generate <code>package:js</code> bindings, is archived. dart_bindgen writes <code>package:js</code> output in the same style, so an existing project can switch generators with few changes to the code that uses its bindings. From 2.0.0, <code>dart:js_interop</code> is the default output; pass <code>--target package:js</code> to keep js_facade_gen-style output.
+    You can move a project from js_facade_gen to dart_bindgen with few changes to the code that uses its bindings.
+    js_facade_gen, the tool Dart projects used to generate <code>package:js</code> bindings, is archived, and
+    dart_bindgen writes <code>package:js</code> output in the same style. From 2.0.0 the default output is
+    <code>dart:js_interop</code>, so pass <code>--target package:js</code> to keep output in js_facade_gen's style.
   </p>
 
   <h2>The flags</h2>
-  <p>The common invocation shapes work unchanged:</p>
+  <p>The common js_facade_gen command lines work unchanged with dart_bindgen.</p>
   <div class="table-scroll">
     <table>
       <thead>
@@ -24,7 +27,10 @@ import Docs from "../../layouts/Docs.astro";
         <tr>
           <td><code>dart_js_facade_gen lib.d.ts</code>, Dart to stdout</td>
           <td>
-            <code>dart_bindgen lib.d.ts</code>: positional inputs without <code>-o</code> or <code>--destination</code> print the single resulting library to stdout, and everything else goes to stderr. A multi-library result is an error asking for <code>--destination</code>.
+            <code>dart_bindgen lib.d.ts</code> prints the generated library to stdout, and everything else goes to stderr.
+              This happens when you give positional inputs without <code>-o</code> or <code>--destination</code> and
+              they produce a single library. A result with more than one library is an error that asks for
+              <code>--destination</code>.
           </td>
         </tr>
         <tr>
@@ -34,24 +40,25 @@ import Docs from "../../layouts/Docs.astro";
         <tr>
           <td><code>--base-path=&lt;dir&gt;</code></td>
           <td>
-            <code>--base-path=&lt;dir&gt;</code>: output paths are relative to it; an input outside it is an error
+            <code>--base-path=&lt;dir&gt;</code>, which makes output paths relative to that directory. An input outside it
+              is an error.
           </td>
         </tr>
         <tr>
           <td>positional input files</td>
-          <td>positional inputs, the same as <code>-d</code></td>
+          <td>positional inputs, which work the same as <code>-d</code></td>
         </tr>
         <tr>
           <td><code>--skip-formatting</code></td>
-          <td>accepted and ignored: dart_bindgen never runs a formatter</td>
+          <td>accepted and ignored, because dart_bindgen never runs a formatter</td>
         </tr>
         <tr>
           <td>
             <code>--generate-html</code>, <code>--rename-conflicting-types</code>, <code>--explicit-static</code>, <code>--trust-js-types</code>
           </td>
           <td>
-            exit 1 with a one-line message stating what dart_bindgen does instead: these flags changed js_facade_gen's
-            output, so they are never silently ignored
+            the run exits 1 with a one-line message that says what dart_bindgen does instead. These flags changed
+              js_facade_gen's output, so they are never silently ignored.
           </td>
         </tr>
       </tbody>
@@ -59,32 +66,43 @@ import Docs from "../../layouts/Docs.astro";
   </div>
   <p>Unknown flags are rejected.</p>
   <p>
-    dart_bindgen reads the same input as js_facade_gen: TypeScript declaration files. That includes global
-    declarations, declarations spread over several files, and declarations that add to another module. It does not
-    read JavaScript, or TypeScript that contains function bodies.
+    dart_bindgen reads the same input as js_facade_gen, which is TypeScript declaration files. That includes
+    declarations of globals, declarations of one name spread over several files, and declarations that add members to
+    another module. It does not read JavaScript, or TypeScript that contains function bodies.
   </p>
 
   <h2>Where the generated Dart differs</h2>
   <p>
-    dart_bindgen matches js_facade_gen where that serves users and departs from it on purpose where the reference is
-    wrong at run time or less safe. Each departure is recorded, and the important ones are:
+    dart_bindgen matches js_facade_gen where that serves you, and differs on purpose where js_facade_gen's output is
+    wrong at run time or less safe. Each difference is recorded, and these are the important ones.
   </p>
 
   <h3>A JavaScript Date is a JSDate, not a DateTime</h3>
   <p>
-    js_facade_gen typed a JavaScript <code>Date</code> as Dart's <code>DateTime</code>. That only worked in Dartium, the old Dart browser, which converted between the two. With <code>package:js</code> and dart2js nothing converts them, so such a binding compiles and passes the analyzer, then reads <code>NaN</code> or passes JavaScript something that is not a <code>Date</code>. dart_bindgen types it as a generated <code>JSDate</code>, which converts to and from <code>DateTime</code> with <code>toDateTime()</code> and <code>JSDate.fromDateTime</code>. Code that used the old bindings has to change <code>DateTime</code> to <code>JSDate</code> where it passes dates to or from JavaScript.
+    dart_bindgen types a JavaScript <code>Date</code> as a generated <code>JSDate</code>, so code that used the old
+    bindings has to change <code>DateTime</code> to <code>JSDate</code> where it passes dates to or from JavaScript.
+    <code>JSDate</code> converts to and from <code>DateTime</code> with <code>toDateTime()</code> and
+    <code>JSDate.fromDateTime</code>.
   </p>
-
-  <h3>Types Dart cannot spell become named typedefs</h3>
   <p>
-    Anything Dart cannot express becomes a documented typedef, stated once: use sites say the typedef name, and one
-    edit upgrades all of them. js_facade_gen wrote an inline <code>dynamic</code> comment at every use instead.
+    js_facade_gen typed a <code>Date</code> as Dart's <code>DateTime</code>, which only worked in Dartium, the old Dart
+    browser, because Dartium converted between the two. With <code>package:js</code> and dart2js nothing converts them,
+    so such a binding compiles and passes the analyzer but then reads <code>NaN</code>, or passes JavaScript something
+    that is not a <code>Date</code>.
   </p>
 
-  <h3>More of the declarations is kept</h3>
+  <h3>Types Dart cannot express become named typedefs</h3>
+  <p>
+    A type that Dart cannot express becomes one typedef, defined once with a comment and used by name everywhere the
+    type appears, so changing that typedef changes every use. js_facade_gen wrote an inline
+    <code>dynamic</code> comment at every use instead.
+  </p>
+
+  <h3>More of each declaration is kept</h3>
   <ul>
     <li>
-      More of the declarations survives: type parameters and their bounds, <code>extends</code> and <code>implements</code>, and imports between generated files, each naming what it uses.
+      Type parameters and their bounds, <code>extends</code> and <code>implements</code> clauses, and imports between
+        generated files all appear in the output, and each import names what it uses.
     </li>
     <li>
       Overloads keep their exact signatures, and overloaded constructors become named factories. Rest parameters
@@ -94,35 +112,40 @@ import Docs from "../../layouts/Docs.astro";
       Enums cannot be instantiated, and <code>const enum</code> members become compile-time constants.
     </li>
     <li>
-      A file that only re-exports other files, often called a barrel, becomes a Dart library that exports the same
-      names, including names that were renamed on export.
+      A file that only re-exports other files becomes a Dart library that exports the same names, including names
+        that were renamed on export.
     </li>
     <li>
-      Browser and platform types are matched by what they are, not by how they are spelled: <code>HTMLElement</code> becomes <code>dart:html</code>'s <code>HtmlElement</code>, <code>Uint8Array</code> becomes <code>dart:typed_data</code>'s <code>Uint8List</code>, and about 500 more.
+      Browser and platform types are matched by what they are, not by how they are spelled. For example,
+        <code>HTMLElement</code> becomes <code>dart:html</code>'s <code>HtmlElement</code> and <code>Uint8Array</code>
+        becomes <code>dart:typed_data</code>'s <code>Uint8List</code>, and about 500 more are matched the same way.
     </li>
     <li>
-      <code>Promise&lt;T&gt;</code> is a typed interop class: <code>await load().toFuture()</code>.
+      <code>Promise&lt;T&gt;</code> becomes a typed interop class that you await through <code>toFuture()</code>, as
+        in <code>await load().toFuture()</code>.
     </li>
   </ul>
 
   <h3>Cases js_facade_gen did not cover</h3>
   <p>
-    Constructors TypeScript forbids, constructor-only interfaces and assertion functions are not among js_facade_gen's
-    reference cases. dart_bindgen generates what TypeScript itself would accept: a class whose constructors are all
-    private or protected cannot be constructed in Dart, and an assertion function returns <code>void</code> instead
-    of a <code>bool</code> JavaScript never returns.
+    For a few kinds of declaration that js_facade_gen's reference cases do not include, dart_bindgen generates what
+    TypeScript itself would accept. These are constructors TypeScript forbids, interfaces that only describe a
+    constructor, and assertion functions. A class whose constructors are all private or protected cannot be
+    constructed in Dart, and an assertion function returns <code>void</code> instead of a <code>bool</code> that
+    JavaScript never returns.
   </p>
 
   <h2>How close the output is</h2>
   <p>
-    Of 90 js_facade_gen reference cases, 67 produce the same output, 16 are deliberately improved, 2 differ and 5 are
-    out of scope; all are analyzer-clean. For the h3 package, the generated bindings reproduce all 63 declarations of
-    the js_facade_gen output shipped in h3.
+    dart_bindgen produces the same output as js_facade_gen in 67 of its 90 reference cases. Of the rest, 16 are
+    deliberately improved, 2 differ and 5 are out of scope, and the output of all 90 is clean under
+    <code>dart analyze</code>. For the h3 package, the generated bindings reproduce all 63 declarations of the
+    js_facade_gen output shipped in h3.
   </p>
 
   <h2>What your project needs</h2>
   <p>
-    The generated libraries need <code>package:js</code> in your <code>pubspec.yaml</code>:
+    Add <code>package:js</code> to your <code>pubspec.yaml</code>, because the generated libraries need it.
   </p>
   <pre class="snippet"><code>dependencies:
   js: ^0.6.7</code></pre>

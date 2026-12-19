@@ -5,15 +5,16 @@ import Passes from "../../components/Passes.astro";
 
 <Docs title="Inside the compiler" description="The three phases of the dart_bindgen compiler and the passes inside each.">
   <p>
-    The compiler runs in three phases, and each phase hands one result to the next. Generation only reads TypeScript,
-    emission only writes Dart, and the passes that need the whole program at once run in between. This page is for
-    anyone who wants to know where a piece of output comes from, or to contribute to the generator.
+    dart_bindgen's compiler runs in three phases, and each phase hands one result to the next. The first phase,
+    generation, only reads TypeScript, and the last, emission, only writes Dart. The passes that need to see the whole
+    program at once run in the middle phase. Knowing these phases helps if you want to find where a piece of output
+    comes from, or to contribute to the generator.
   </p>
   <Passes />
   <p>
-    Watch mode (<code>-w</code>) runs the same passes on every change. It reuses the results for each file and
-    statement that did not change and writes only the libraries whose content changed, and its output is always the
-    same as a fresh run's.
+    Watch mode (<code>-w</code>) reuses earlier work but always gives the same output as a fresh run. On every change
+    it runs the same passes again, reusing the results for each file and statement that did not change, and it writes
+    only the libraries whose content changed.
   </p>
   <p>
     The generator repository's <a href="https://github.com/codewithsam110g/dart_bindgen/blob/main/docs/architecture.md"

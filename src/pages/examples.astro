@@ -11,8 +11,9 @@ import data from "../data/examples.json";
   <section class="wrap page-head">
     <h1>Examples</h1>
     <p class="muted">
-      These declarations come from three real libraries. Each time this site is built, dart_bindgen {data.cliVersion}
-      runs on them with the command shown above the code, and its output appears here unchanged.
+      These declarations come from three real libraries, and the Dart next to them is what dart_bindgen
+      {data.cliVersion} writes for them, unedited. Each time this site is built, the generator runs on them with the
+      command shown above the code.
     </p>
   </section>
   <section class="band">
@@ -23,9 +24,10 @@ import data from "../data/examples.json";
   <section class="wrap after">
     <h2>Run it on another library</h2>
     <p class="muted">
-      <a href="/docs/get-started">Get started</a> shows the commands for any package that publishes declarations. The <a
-        href="/playground">playground</a
-      >, which will run the generator in your browser, needs dart_bindgen 2.0.0 and is not available yet.
+      To generate bindings for another package that publishes declarations, follow the commands in <a
+          href="/docs/get-started">Get started</a
+        >. The <a href="/playground">playground</a> will let you try the generator in your browser, but it needs
+        dart_bindgen 2.0.0 and is not available yet.
     </p>
   </section>
 </Base>

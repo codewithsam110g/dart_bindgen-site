@@ -4,13 +4,13 @@ import Base from "../layouts/Base.astro";
 
 <Base
   title="Use cases: dart_bindgen"
-  description="Situations dart_bindgen is built for, and the output that fits each."
+  description="How Dart web projects use dart_bindgen, and which output suits each one."
 >
   <section class="wrap page-head">
     <h1>Use cases</h1>
     <p class="muted">
-      dart_bindgen is for Dart web projects that call JavaScript: an app that uses a library from npm, a package that
-      has to move off js_facade_gen, or a TypeScript library that wants Dart users.
+      dart_bindgen is for Dart web projects that need to call JavaScript. That might be an app that uses a library from
+        npm, a package that has to move off js_facade_gen, or a TypeScript library whose authors want Dart users.
     </p>
   </section>
 
@@ -18,58 +18,74 @@ import Base from "../layouts/Base.astro";
     <section class="case">
       <h2>Maps and 3D in a Dart or Flutter web app</h2>
       <p>
-        A Dart or Flutter web app calls Leaflet for maps and three.js for 3D scenes. The generator's test suite runs
-        this end to end: it generates bindings for h3-js, Leaflet and three.js and runs the generated Dart against
-        the real JavaScript libraries, in both outputs. three.js describes itself as a module while its script
-        defines one global, <code>THREE</code>, so its bindings are generated with <code>--js-root THREE</code>.
+        A Dart or Flutter web app can use Leaflet for maps and three.js for 3D scenes, and the generator's test suite
+          checks this end to end. It generates bindings for h3-js, Leaflet and three.js in both outputs and runs the
+          generated Dart against the real JavaScript libraries.
+        </p>
+        <p>
+          For three.js, add <code>--js-root THREE</code> when you generate the bindings. Its declarations describe a
+          module, but the script you load defines a single global, <code>THREE</code>, and the option tells the
+          bindings to look everything up under that global.
       </p>
       <p class="meta muted">
-        New code uses <code>dart:js_interop</code> output. <a href="/docs/get-started">Get started</a> has the commands for Leaflet and three.js, and <a href="/examples">Examples</a> shows their declarations and the Dart.
+        Use <code>dart:js_interop</code> output for new code. <a href="/docs/get-started">Get started</a> has the
+          commands for Leaflet and three.js, and <a href="/examples">Examples</a> shows their declarations next to the
+          Dart.
       </p>
     </section>
 
     <section class="case">
       <h2>Geospatial indexing with h3-js</h2>
       <p>
-        h3-js is a library for geospatial indexing: it indexes locations into cells at a chosen resolution. Its
-        bindings are the project's reference case: they reproduce all 63 declarations of the js_facade_gen output
-        shipped in h3, and the test suite runs the generated Dart against the real h3-js library.
+        The bindings for h3-js, a library that indexes locations into cells at a chosen resolution, are the project's
+          reference case. They reproduce all 63 declarations of the js_facade_gen output shipped in h3, and the test
+          suite runs the generated Dart against the real h3-js library.
       </p>
       <p class="meta muted">
-        Either output works: h3 analyzes with 0 errors and 0 warnings in both. Use <a href="/docs/js-facade-gen">package:js output</a> when the project already has js_facade_gen bindings.
+        Either output works, because h3 analyzes with 0 errors and 0 warnings in both. If your project already has
+          js_facade_gen bindings, use <a href="/docs/js-facade-gen">package:js output</a>.
       </p>
     </section>
 
     <section class="case">
       <h2>Moving a package off js_facade_gen</h2>
       <p>
-        js_facade_gen is archived. dart_bindgen writes <code>package:js</code> output in the same style, so an existing project can switch generators with few changes: its common invocations work unchanged, and the same input gives the same names. One difference needs code edits: a JavaScript <code>Date</code> becomes the generated <code>JSDate</code>, not a <code>DateTime</code>.
+        A project that used the archived js_facade_gen can switch to dart_bindgen with few changes, because
+          dart_bindgen writes <code>package:js</code> output in the same style. The common command lines work unchanged,
+          and the same input gives the same names. The one difference that needs code edits is dates, because a
+          JavaScript <code>Date</code> becomes the generated <code>JSDate</code>, not a <code>DateTime</code>.
       </p>
       <p class="meta muted">
-        <code>package:js</code> output, selected with <code>--target package:js</code> from 2.0.0. <a href="/docs/js-facade-gen">Coming from js_facade_gen</a> covers the flags and the differences.
+        Use <code>package:js</code> output, which you select with <code>--target package:js</code> from 2.0.0. <a
+            href="/docs/js-facade-gen">Coming from js_facade_gen</a
+          > covers the flags and the differences.
       </p>
     </section>
 
     <section class="case">
       <h2>Bindings for your own TypeScript library</h2>
       <p>
-        If you publish a TypeScript library, its declaration files are the input. Point dart_bindgen at them, or at a
-        glob covering them, and regenerate with <code>--watch</code> while you edit; most rebuilds take under 0.1 s.
+        If you publish a TypeScript library, you can generate Dart bindings from its declaration files. Point
+          dart_bindgen at the files, or at a glob that covers them, and add <code>--watch</code> to regenerate the
+          bindings while you edit. Most rebuilds take under 0.1 s.
       </p>
       <p class="meta muted">
-        Either output; <code>dart:js_interop</code> is the default from 2.0.0. <a href="/docs/cli">Command line</a> documents every option.
+        Either output works, and <code>dart:js_interop</code> is the default from 2.0.0. <a href="/docs/cli"
+            >Command line</a
+          > documents every option.
       </p>
     </section>
 
     <section class="case">
       <h2>Build tools and browser tooling</h2>
       <p>
-        Planned for 2.0.0. The library API lets a program or a browser page generate the same bindings: files in
-        memory or on disk, other packages' typings linked in, every diagnostic returned as data. This is what the
-        site's playground and convert pages will run on.
+        From 2.0.0, which is still being prepared, a program or a web page will be able to generate the same bindings
+          through the library API. It works with files in memory or on disk, can link in other packages' typings, and
+          returns every diagnostic as data. The site's playground will run on it.
       </p>
       <p class="meta muted">
-        The API takes the same target choice as the CLI. <a href="/docs/api">Library API</a> describes what is planned.
+        The API offers the same choice of output as the command line. <a href="/docs/api">Library API</a> describes what
+          is planned.
       </p>
     </section>
   </section>

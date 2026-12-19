@@ -7,29 +7,28 @@ import data from "../../data/examples.json";
 
 <Docs title="How it works" description="How dart_bindgen turns TypeScript declaration files into checked Dart bindings.">
   <p>
-    dart_bindgen reads declaration files with TypeScript's own type checker, builds one model of the whole library in
-    which every name points to the declaration it means, and writes Dart from that model. Because both outputs are
-    written from the same model, they agree on names and on what each type refers to.
+    dart_bindgen reads your declaration files with TypeScript's own type checker, builds one model of the whole
+    library in which every name points to the declaration it means, and writes Dart from that model. Both outputs are
+    written from the same model, so they agree on names and on what each type refers to.
   </p>
   <Pipeline />
 
   <p>
-    <a href="/docs/internals">Inside the compiler</a> breaks the model-building step into the passes that do it.
+    <a href="/docs/internals">Inside the compiler</a> describes each of the passes that build this model.
   </p>
 
   <h2>When Dart has no equivalent</h2>
   <p>
-    Some TypeScript cannot be written in Dart. The most common case is a union type such as
-    <code>string | number[]</code>, because Dart has no union types. dart_bindgen does not drop such a type or replace
-    it silently: it writes a named <code>typedef</code> with a comment that gives the original type, so the name stays
-    readable and searchable in your code.
+    When a TypeScript type cannot be written in Dart, dart_bindgen writes a named <code>typedef</code> with a comment
+    that gives the original type, instead of dropping the type or silently replacing it. The name stays readable and
+    searchable in your code. The most common case is a union type such as <code>string | number[]</code>, because Dart
+    has no union types.
   </p>
   <Pair {...data.degrade} />
 
   <h2>How the output is checked</h2>
   <p>
-    Every change to dart_bindgen runs through its test suite, which checks the generated Dart with
-    <code>dart analyze</code>, compiles it with dart2js and dart2wasm, and runs it against the real h3-js, Leaflet and
-    three.js libraries. The <a href="/compatibility">compatibility</a> page shows the same checks on 26 npm packages.
+    Every change to dart_bindgen is checked by its test suite, which runs <code>dart analyze</code> on the generated
+    Dart, compiles it with dart2js and dart2wasm, and runs it against the real h3-js, Leaflet and three.js libraries. The <a href=\"/compatibility\">compatibility</a> page shows the dart analyze and dart2js results on 26 npm packages.
   </p>
 </Docs>

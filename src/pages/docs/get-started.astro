@@ -4,8 +4,8 @@ import Docs from "../../layouts/Docs.astro";
 
 <Docs title="Get started" description="Install dart_bindgen and generate Dart bindings for a real JavaScript library.">
   <p>
-    dart_bindgen is a command-line tool distributed on npm, so it needs Node 22.12 or newer. It does not need the Dart
-    SDK to run, but your project needs it to use the generated code.
+    You need Node 22.12 or a later Node 22 release, or Node 24 or newer, to run dart_bindgen, because it is a command-line tool distributed on npm. It does
+    not need the Dart SDK to run, though your project needs the SDK to use the generated code.
   </p>
 
   <h2>Install</h2>
@@ -13,29 +13,33 @@ import Docs from "../../layouts/Docs.astro";
 
   <h2>Generate bindings for Leaflet</h2>
   <p>
-    The map library Leaflet publishes its declarations as <code>@types/leaflet</code>. These commands install them,
-    generate the bindings into a Dart web or Flutter project, and add <code>package:web</code>, which the generated code
-    imports for browser types such as <code>HTMLElement</code>:
+    These three commands generate bindings for the map library Leaflet inside a Dart web or Flutter project. The first
+    installs Leaflet's declarations, which are published as <code>@types/leaflet</code>, the second generates the
+    bindings, and the third adds <code>package:web</code>, which the generated code imports for browser types such as
+    <code>HTMLElement</code>.
   </p>
   <pre class="snippet"><code>npm install @types/leaflet
 dart_bindgen -d node_modules/@types/leaflet/index.d.ts -o lib/src/leaflet --target js_interop
 dart pub add web</code></pre>
   <p>
-    This writes the Leaflet bindings to <code>lib/src/leaflet/index.dart</code>. Leaflet's declarations use types from
-    the GeoJSON declarations, so dart_bindgen writes bindings for those too, in
-    <code>lib/src/leaflet/geojson/index.dart</code>, and the Leaflet bindings refer to them. The bindings only describe
-    Leaflet to Dart. The page still loads Leaflet's own script, as it would without Dart.
+    The Leaflet bindings are written to <code>lib/src/leaflet/index.dart</code>. Because Leaflet's declarations use
+    types from the GeoJSON declarations, dart_bindgen also writes bindings for GeoJSON, in
+    <code>lib/src/leaflet/geojson/index.dart</code>, and the Leaflet bindings refer to them.
   </p>
   <p>
-    The <code>--target js_interop</code> flag is the default from 2.0.0 and can then be left out. With 1.x, leaving it
-    out gives <code>package:js</code> output.
+    The bindings only describe Leaflet to Dart and do not contain Leaflet itself, so your page still loads Leaflet's
+    own script, as it would without Dart.
+  </p>
+  <p>
+    From 2.0.0 you can leave out <code>--target js_interop</code>, because <code>dart:js_interop</code> output becomes
+    the default. With 1.x you need the flag, since leaving it out gives <code>package:js</code> output.
   </p>
 
-  <h2>Libraries reached through a global</h2>
+  <h2>Libraries loaded as one global object</h2>
   <p>
-    Some libraries describe themselves as modules in their declarations, while the script you load on the page defines
-    one global object. three.js is an example: its script defines <code>THREE</code>. In that case, pass the global's
-    name so that every binding is looked up under it:
+    If a library's script defines one global object, pass that global's name with <code>--js-root</code> so that every
+    binding is looked up under it. Some libraries need this because their declarations describe a module, while the
+    script you load on the page defines a global. three.js is one of them, and its script defines <code>THREE</code>.
   </p>
   <pre class="snippet"><code>dart_bindgen -d node_modules/@types/three/index.d.ts -o lib/src/three --target js_interop --js-root THREE</code></pre>
 

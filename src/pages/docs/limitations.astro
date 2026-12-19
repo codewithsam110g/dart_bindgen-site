@@ -4,12 +4,12 @@ import Docs from "../../layouts/Docs.astro";
 
 <Docs
   title="Known limitations"
-  description="What dart_bindgen does not do yet: limitations of the inputs, of both outputs, and of package:js output."
+  description="What dart_bindgen does not handle yet, in both outputs and in package:js output."
 >
   <p>
-    What dart_bindgen cannot express in Dart stays visible: it becomes a named, documented typedef or a reported
-    diagnostic, never a silent <code>dynamic</code>. This page lists the limitations that are known now, grouped by
-    where they apply.
+    These are the limitations known today, grouped by the output they affect. Whatever dart_bindgen cannot express
+    in Dart stays visible, as a named, documented typedef or a reported diagnostic, and never becomes a silent
+    <code>dynamic</code>.
   </p>
 
   <h2>Both outputs</h2>
@@ -32,35 +32,39 @@ import Docs from "../../layouts/Docs.astro";
         <tr>
           <td>A dependency's typings use syntax newer than the TypeScript dart_bindgen bundles</td>
           <td>
-            A syntax error in any file dart_bindgen reads fails the run, so such a package stops generation until a
-            release with a newer bundled TypeScript is out.
+            The run fails, because a syntax error in any file dart_bindgen reads fails it. Such a package cannot be
+              generated until a dart_bindgen release bundles a newer TypeScript.
           </td>
         </tr>
         <tr>
-          <td>An <code>export *</code> barrel</td>
+          <td>A file that re-exports another with <code>export *</code></td>
           <td>
-            Forwards the whole target library as <code>export 'a.dart';</code>, including declarations the target's
-            own export list omits.
+            The Dart library forwards the whole target library with <code>export 'a.dart';</code>, including
+              declarations that the target's own export list leaves out.
           </td>
         </tr>
         <tr>
           <td>A declaration reached through <code>import x = require(…)</code> or <code>export import</code></td>
           <td>
-            Not followed by the export graph; an export list that depends on one reports <code>MODULE_EXPORT_UNRESOLVED</code>.
+            It is not followed when exports are resolved, and an export list that depends on one reports
+              <code>MODULE_EXPORT_UNRESOLVED</code>.
           </td>
         </tr>
         <tr>
           <td>A dependency declares another module with <code>declare module "name"</code>, and the run uses <code>--js-root</code></td>
-          <td>Those declarations are bound under the given global as well, which may not be where they live at run time; the run reports it as a diagnostic.</td>
+          <td>
+              Those declarations are also bound under the given global, which may not be where they live at run time.
+              The run reports this as a diagnostic.
+            </td>
         </tr>
         <tr>
           <td>A computed literal property key, such as <code>["a-b"]</code> or <code>[0x10]</code></td>
-          <td>Reported as unsupported rather than bound.</td>
+          <td>It is reported as unsupported and left out of the bindings.</td>
         </tr>
         <tr>
           <td>Watch mode with <code>-l</code> or <code>-v</code></td>
           <td>
-            The pipeline and module-resolution logs of a one-shot run are not printed. Rebuilds still report syntax
+            The phase and module-resolution logs that a single run prints are not printed. Rebuilds still report syntax
             errors, warnings and the link summary, and with <code>-lv</code> the detailed records.
           </td>
         </tr>
@@ -81,27 +85,32 @@ import Docs from "../../layouts/Docs.astro";
         <tr>
           <td>A <code>List&lt;T&gt;</code> returned from JavaScript</td>
           <td>
-            Under dart2js it is a <code>JSArray&lt;dynamic&gt;</code> at runtime, so a typed closure such as <code>dates().map((JSDate d) => …)</code> can fail a runtime cast. Use untyped closures, <code>for</code> loops, or <code>List&lt;T&gt;.from(…)</code>. The same cast can fail when an augmented member is typed with a bare type parameter instead of a concrete list type.
+            A typed closure such as <code>dates().map((JSDate d) => …)</code> can fail a cast at run time, because
+              under dart2js the list is a <code>JSArray&lt;dynamic&gt;</code>. Use untyped closures, <code>for</code>
+              loops or <code>List&lt;T&gt;.from(…)</code> instead. The same cast can fail when a member that the
+              declarations add to an existing type is typed with a bare type parameter instead of a concrete list
+              type.
           </td>
         </tr>
         <tr>
-          <td>A member typed <code>this</code> on an <code>Array&lt;T&gt;</code> augmentation</td>
+          <td>A member typed <code>this</code> that the declarations add to <code>Array&lt;T&gt;</code></td>
           <td>
-            The result is a copy of the list, so identity is lost: editing it does not change the array the object
-            holds.
+            The member returns a copy of the list, so changing the result does not change the array the object
+              holds.
           </td>
         </tr>
         <tr>
-          <td>An augmentation of <code>Function</code></td>
+          <td>Members that the declarations add to <code>Function</code></td>
           <td>
-            The extension reaches functions that came from JavaScript; calling it with a Dart closure throws <code>NoSuchMethodError</code>.
+            The generated extension works on functions that came from JavaScript, but calling it on a Dart closure
+              throws <code>NoSuchMethodError</code>.
           </td>
         </tr>
         <tr>
-          <td>An augmentation of a lib type with no Dart SDK mapping, such as <code>Math</code></td>
+          <td>Members that the declarations add to a built-in type with no Dart SDK equivalent, such as <code>Math</code></td>
           <td>
-            Emits a standalone merged class containing only the project's added members. Nothing in the SDK is
-            shadowed, because there is no SDK type for it.
+            dart_bindgen writes a separate class that contains only the added members. Nothing in the SDK is hidden by
+              it, because there is no SDK type for it to hide.
           </td>
         </tr>
       </tbody>
@@ -109,10 +118,11 @@ import Docs from "../../layouts/Docs.astro";
   </div>
 
   <p>
-    Where a limitation has a workaround, the row states it. Limitations are tracked with the project's other issues,
+    Where a limitation has a workaround, its row says so. Limitations are tracked with the project's other issues,
     and bug reports and pull requests are welcome.
   </p>
   <p>
-    For the compile results of each output on 26 real npm packages, see the <a href="/compatibility">compatibility</a> page and <a href="/docs/outputs">Choosing an output</a>.
+    The <a href="/compatibility">compatibility</a> page and <a href="/docs/outputs">Choosing an output</a> show how
+    each output compiles on 26 real npm packages.
   </p>
 </Docs>
