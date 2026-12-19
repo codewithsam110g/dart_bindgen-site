@@ -1,0 +1,211 @@
+---
+import Base from "../layouts/Base.astro";
+import Pair from "../components/Pair.astro";
+import data from "../data/examples.json";
+
+const install = "npm install -g dart_bindgen";
+const next = [
+  {
+    href: "/docs/get-started",
+    title: "Get started",
+    text: "Install dart_bindgen and generate bindings for Leaflet in three commands.",
+  },
+  {
+    href: "/examples",
+    title: "Examples",
+    text: "Declarations from h3-js, Leaflet and three.js next to the Dart written for them, in both outputs.",
+  },
+  {
+    href: "/use-cases",
+    title: "Use cases",
+    text: "Maps, 3D graphics, your own TypeScript code, and projects moving off js_facade_gen.",
+  },
+  {
+    href: "/test-results",
+    title: "Test results",
+    text: "dart_bindgen run on 26 npm packages, from h3-js to pixi.js, in both outputs.",
+  },
+  {
+    href: "/docs",
+    title: "Documentation",
+    text: "How it works, what each TypeScript declaration becomes, and every option.",
+  },
+];
+---
+
+<Base
+  title="dart_bindgen: typed Dart bindings for JavaScript libraries"
+  description="Generate Dart JS-interop bindings from TypeScript .d.ts files, for dart:js_interop or package:js."
+>
+  <section class="hero wrap">
+    <h1>JavaScript libraries, typed for Dart.</h1>
+    <p class="lede">
+      dart_bindgen reads the TypeScript declaration files that most JavaScript libraries publish and writes typed Dart
+      bindings, so Dart code can call the library.
+    </p>
+    <div class="install">
+      <code>{install}</code>
+      <button type="button" class="copy" data-copy={install}>Copy</button>
+    </div>
+  </section>
+
+  <section class="wrap specimen" aria-label="One declaration and the Dart it becomes">
+    <Pair {...data.specimen} size="large" />
+    <p class="small muted caption">
+      A declaration from the h3-js library and the Dart that dart_bindgen {data.cliVersion} writes for it. The <a
+        href="/examples">examples</a
+      > page has more.
+    </p>
+  </section>
+
+  <section class="wrap index" aria-labelledby="next-title">
+    <h2 id="next-title">Where to go next</h2>
+    <ul>
+      {
+        next.map((item) => (
+          <li>
+            <a href={item.href}>
+              <span class="index-title">{item.title}</span>
+              <span class="index-text">{item.text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+    button.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(button.dataset.copy ?? "");
+      button.textContent = "Copied";
+      setTimeout(() => (button.textContent = "Copy"), 1600);
+    });
+  }
+</script>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    gap: 1.75rem;
+    padding-block: clamp(3.5rem, 9vw, 7rem) clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  h1 {
+    max-width: 14ch;
+    font-size: clamp(3rem, 7.4vw, 6.75rem);
+    font-weight: 820;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  .lede {
+    max-width: 52ch;
+    color: var(--muted);
+  }
+
+  .install {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.45rem 0.45rem 1.25rem;
+    border-radius: 12px;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .install code {
+    font-size: var(--text-body);
+    font-weight: 560;
+  }
+
+  .copy {
+    border: 0;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 680;
+    cursor: pointer;
+    transition: filter 160ms var(--ease);
+  }
+
+  .copy:hover {
+    filter: brightness(1.1);
+  }
+
+  .specimen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+    max-width: 60rem;
+  }
+
+  .caption {
+    max-width: none;
+  }
+
+  .index {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-top: clamp(4rem, 9vw, 6.5rem);
+  }
+
+  .index ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 2px solid var(--ink);
+  }
+
+  .index li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .index a {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+    gap: 0.25rem 2rem;
+    align-items: baseline;
+    padding-block: 1.25rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .index-title {
+    font-size: var(--text-heading);
+    font-weight: 760;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    transition: color 160ms var(--ease);
+  }
+
+  .index-text {
+    color: var(--muted);
+  }
+
+  .index a:hover .index-title {
+    color: var(--accent);
+  }
+
+  @media (max-width: 44rem) {
+    .index a {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .install {
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 0.75rem;
+    }
+  }
+</style>

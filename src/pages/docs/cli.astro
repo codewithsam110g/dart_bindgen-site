@@ -1,0 +1,126 @@
+---
+import Docs from "../../layouts/Docs.astro";
+
+const usage = `Usage: dart_bindgen [options] [inputs...]
+
+Inputs (declaration files or glob patterns; positional inputs are the same as -d):
+  -d, --def-files <patterns...>   .d.ts, .d.mts and .d.cts files or glob patterns
+
+Options:
+  -o, --output <directory>        Output directory for generated .dart files
+                                  (alias --destination; default ./dart_out)
+      --base-path <directory>     Directory output paths are relative to; every input must lie under it
+  -p, --tsconfig <path>           Use a tsconfig for authoritative module resolution
+  -l, --enable-logs               Enable phase and module-resolution logging
+  -v, --verbose                   Print structured linker and emission details; implies -l
+      --dry-run                   Show what would be processed without writing files
+  -w, --watch                     Rebuild incrementally whenever an input changes
+      --js-root <name>            Global that module libraries are reached through (e.g. THREE)
+      --target <format>           package:js (the default, js_facade_gen-compatible) or js_interop
+                                  (dart:js_interop with package:web)
+  -h, --help                      Show help
+      --version                   Show version number`;
+---
+
+<Docs
+  title="Command line"
+  description="Every dart_bindgen option, what counts as input, where the output goes, and what happens when a run fails."
+>
+  <p>
+    dart_bindgen is a command-line tool distributed on npm, so it needs Node 22.12 or newer. Install it globally:
+  </p>
+  <pre class="snippet"><code>npm install -g dart_bindgen</code></pre>
+
+  <h2>Usage</h2>
+  <pre class="snippet"><code>{usage}</code></pre>
+  <p>
+    The <code>--target</code> line above is the 1.x help text: in 1.x, <code>package:js</code> is the default. From
+    2.0.0 the default is <code>js_interop</code>; the section below says what changes.
+  </p>
+
+  <h2>Inputs</h2>
+  <p>
+    The input is declaration files: <code>.d.ts</code>, <code>.d.mts</code> and <code>.d.cts</code>, each written as <code>&lt;name&gt;.dart</code>. You can name files directly, pass glob patterns, or both; positional inputs are the same as <code>-d</code>. Only the files you name are entry points; the files they import are followed.
+  </p>
+  <p>
+    A glob that matches nothing warns, naming the pattern; the run continues if other inputs remain, and exits 1 if none do. Globs skip <code>node_modules</code> unless the pattern itself names it, so <code>-d "node_modules/@types/leaflet/*.d.ts"</code> searches that folder.
+  </p>
+  <p>
+    When a glob matches <code>x.d.ts</code> and also <code>x.d.mts</code> or <code>x.d.cts</code>, they describe one
+    API, so the <code>.d.ts</code> is used and a notice names the skipped file.
+  </p>
+
+  <h2>Where the output goes</h2>
+  <p>
+    Generated files are written under the output directory (<code>-o</code>, alias <code>--destination</code>,
+    default <code>./dart_out</code>), one <code>.dart</code> file per input. With <code>--base-path</code>, output
+    paths are relative to that directory, and every input must lie under it.
+  </p>
+  <p>
+    Without <code>-o</code> or <code>--destination</code>, positional inputs print the single resulting library to stdout and everything else goes to stderr. A multi-library result is an error asking for <code>--destination</code>.
+  </p>
+  <p>
+    When several libraries share a generated type, it is written once in the support file and the libraries import
+    it: <code>dartify_support.dart</code> in 1.x, <code>dart_bindgen_support.dart</code> from 2.0.0.
+  </p>
+
+  <h2>When a run fails</h2>
+  <ul>
+    <li>
+      Every explicit path must be a readable declaration file. A missing or unreadable path, a directory, or a file
+      that is not a declaration file is reported by name and the run exits 1 before generating anything, even when
+      the other inputs are fine.
+    </li>
+    <li>
+      A glob that matches nothing warns, naming the pattern. The run continues if other inputs remain, and exits 1 if
+      none do.
+    </li>
+    <li>
+      Two inputs that would be written to the same <code>.dart</code> file, for example <code>x.d.mts</code> and <code>x.d.cts</code> with no <code>x.d.ts</code>, are an error naming both.
+    </li>
+    <li>
+      Syntax errors fail the run. A TypeScript syntax error in any file dart_bindgen reads is printed as <code>path:line:column TSnnnn message</code>, one line per error; the run exits 1 and writes nothing, because the parser's error recovery would otherwise produce plausible but wrong bindings.
+    </li>
+    <li>
+      Type-check errors do not fail the run: a name that is declared nowhere degrades to a documented typedef, and the run prints <code>Link report: N broken symbol(s), M ambiguous reference(s)</code> and exits 0. <code>-lv</code> itemizes them.
+    </li>
+    <li>Unknown flags are rejected.</li>
+  </ul>
+
+  <h2>Watch mode</h2>
+  <p>
+    <code>-w</code> rebuilds incrementally whenever an input changes. The first build and every rebuild report the same things: syntax errors, warnings and the link summary, and with <code>-lv</code> the detailed records. While a syntax error remains, nothing is written. Each rebuild writes exactly the files a fresh run would.
+  </p>
+  <p>
+    Most rebuilds take under 0.1 s. An edit to a file that most of a large library imports takes longer, because
+    everything that depends on it is rebuilt.
+  </p>
+
+  <h2>Logs and dry runs</h2>
+  <p>
+    <code>-l</code> enables phase and module-resolution logging. <code>-v</code> prints structured linker and
+    emission details and implies <code>-l</code>. <code>--dry-run</code> shows what would be processed without
+    writing files.
+  </p>
+
+  <h2>Examples</h2>
+  <pre class="snippet"><code>{`# Generate bindings for every .d.ts under types/ into ./generated
+dart_bindgen -d "types/**/*.d.ts" -o ./generated
+
+# Print one library to stdout
+dart_bindgen path/to/my-lib.d.ts
+
+# Keep bindings current while you edit
+dart_bindgen -d "types/**/*.d.ts" -o ./generated --watch
+
+# A module library loaded as a <script> global (three.js exposes THREE)
+dart_bindgen -d "node_modules/@types/three/index.d.ts" -o ./generated --js-root THREE
+
+# dart:js_interop output instead of the default
+dart_bindgen -d "types/**/*.d.ts" -o ./generated --target js_interop`}</code></pre>
+
+  <h2>The 2.0.0 default change</h2>
+  <p>
+    These pages describe dart_bindgen 2.0.0, which is in preparation; the published version is 1.1.1. In 1.x the default output is <code>package:js</code>. From 2.0.0 the default is <code>dart:js_interop</code>, and <code>--target package:js</code> keeps the older output. The support file is renamed from <code>dartify_support.dart</code> to <code>dart_bindgen_support.dart</code>.
+  </p>
+</Docs>

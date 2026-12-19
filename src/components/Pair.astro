@@ -1,0 +1,47 @@
+---
+// A TypeScript excerpt above the Dart it becomes, joined by the command that
+// produced it. Both excerpts are cut from real generator output by
+// scripts/generate-examples.mjs.
+interface Props {
+  tsFile: string;
+  dartFile: string;
+  tsHtml: string;
+  dartHtml: string;
+  command?: string;
+  size?: "large" | "regular";
+}
+
+const { tsFile, dartFile, tsHtml, dartHtml, command, size = "regular" } = Astro.props;
+---
+
+<figure class={`pair pair--${size}`}>
+  <div class="codeblock codeblock--ts">
+    <div class="codeblock-head"><span>{tsFile}</span><span>TypeScript</span></div>
+    <div class="code" set:html={tsHtml} />
+  </div>
+  <p class="codelink">
+    <svg viewBox="0 0 14 14" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M7 1v11M2.5 7.5 7 12l4.5-4.5"></path></svg>
+    {command ? <code>{command}</code> : <span>dart_bindgen</span>}
+  </p>
+  <div class="codeblock codeblock--dart">
+    <div class="codeblock-head"><span>{dartFile}</span><span>Dart</span></div>
+    <div class="code" set:html={dartHtml} />
+  </div>
+</figure>
+
+<style>
+  .pair {
+    margin: 0;
+    text-align: left;
+  }
+
+  .pair--large .code :global(pre) {
+    font-size: var(--text-body);
+  }
+
+  @media (max-width: 40rem) {
+    .pair--large .code :global(pre) {
+      font-size: var(--text-sm);
+    }
+  }
+</style>

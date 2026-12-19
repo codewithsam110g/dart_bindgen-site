@@ -1,0 +1,248 @@
+---
+// The compiler's three phases and the passes inside each, as described in the
+// generator repository's docs/architecture.md ("Data and control flow"). Each
+// phase hands one artifact to the next.
+const phases = [
+  {
+    kind: "ts",
+    name: "Generation",
+    reads: "Reads the TypeScript",
+    passes: [
+      {
+        name: "Resolve modules",
+        text: "Find every file the inputs import. A module that cannot be found stays visible as a missing link instead of being guessed.",
+      },
+      {
+        name: "Parse declarations",
+        text: "Turn each declaration into the intermediate representation (IR) with its full signature. A syntax error stops the run here, before anything is written.",
+      },
+      {
+        name: "Record symbols",
+        text: "Give each declaration a fully qualified name in the symbol table, and note what each file exports and imports.",
+      },
+    ],
+    hands: "IR and symbol table",
+  },
+  {
+    kind: "link",
+    name: "Analysis and linking",
+    reads: "Works on the whole program",
+    passes: [
+      {
+        name: "Merge declarations",
+        text: "Interfaces and namespaces declared more than once, and globals declared in several files, become one symbol each.",
+      },
+      {
+        name: "Name for Dart",
+        text: "Give overloads, clashing names and namespace members legal, stable Dart names, and a named typedef to each type Dart cannot express.",
+      },
+      {
+        name: "Resolve exports",
+        text: "Follow re-exports across the program to each declaration's public name and the JavaScript path that reaches it at run time.",
+      },
+      {
+        name: "Link references",
+        text: "Tie every type reference to the declaration it means, with TypeScript's checker.",
+      },
+    ],
+    hands: "Linked program",
+  },
+  {
+    kind: "dart",
+    name: "Emission",
+    reads: "Writes the Dart",
+    passes: [
+      {
+        name: "Render libraries",
+        text: "The chosen backend, dart:js_interop or package:js, writes each library. An error in one declaration is contained and reported.",
+      },
+      {
+        name: "Plan imports",
+        text: "Imports, prefixes and the shared support library are worked out once each library is complete.",
+      },
+      {
+        name: "Resolve barrels",
+        text: "A file that only re-exports other files becomes a Dart library that exports the same names.",
+      },
+    ],
+    hands: ".dart files and a diagnostics report",
+  },
+];
+---
+
+<ol class="passes" aria-label="The compiler's phases and passes">
+  {
+    phases.map((phase, i) => (
+      <li class={`phase phase--${phase.kind}`}>
+        <div class="phase-head">
+          <h3>
+            <span class="phase-n">{i + 1}</span>
+            {phase.name}
+          </h3>
+          <span class="phase-reads">{phase.reads}</span>
+        </div>
+        <ol class="phase-passes">
+          {phase.passes.map((pass) => (
+            <li>
+              <strong>{pass.name}</strong>
+              <span>{pass.text}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="hands">
+          <svg viewBox="0 0 14 14" fill="none" stroke-width="1.6" aria-hidden="true">
+            <path d="M7 1v11M2.5 7.5 7 12l4.5-4.5" />
+          </svg>
+          <span>{phase.hands}</span>
+        </p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .passes {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .phase {
+    display: grid;
+  }
+
+  .phase-head,
+  .phase-passes {
+    padding-inline: 1.25rem;
+  }
+
+  .phase-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-block: 1rem 0.75rem;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .phase h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  .phase-n {
+    font-variation-settings: "MONO" 1, "CASL" 0;
+    opacity: 0.75;
+  }
+
+  .phase-reads {
+    font-size: var(--text-sm);
+  }
+
+  .phase-passes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1px;
+    margin: 0;
+    padding-block: 0 1.25rem;
+    list-style: none;
+    border-radius: 0 0 12px 12px;
+  }
+
+  .phase-passes li {
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    padding: 0.9rem 1rem;
+    font-size: var(--text-sm);
+  }
+
+  .phase-passes strong {
+    font-weight: 700;
+  }
+
+  /* TypeScript side, linking in between, Dart side: the same colours as the
+     code fields elsewhere on the site. */
+  .phase--ts .phase-head,
+  .phase--ts .phase-passes {
+    background: var(--ts-field);
+    color: var(--field-ink);
+  }
+
+  .phase--dart .phase-head,
+  .phase--dart .phase-passes {
+    background: var(--dart-field);
+    color: var(--field-ink);
+  }
+
+  .phase--ts .phase-passes li,
+  .phase--dart .phase-passes li {
+    background: rgb(0 0 0 / 0.18);
+    border-radius: 8px;
+  }
+
+  .phase--ts .phase-head span,
+  .phase--ts .phase-passes span,
+  .phase--dart .phase-head span,
+  .phase--dart .phase-passes span {
+    color: var(--field-muted);
+  }
+
+  .phase--ts .phase-passes,
+  .phase--dart .phase-passes,
+  .phase--link .phase-passes {
+    gap: 0.6rem;
+  }
+
+  .phase--link .phase-head,
+  .phase--link .phase-passes {
+    background: var(--surface);
+  }
+
+  .phase--link {
+    border-radius: 12px;
+  }
+
+  .phase--link .phase-head {
+    border: 2px solid var(--ink);
+    border-bottom: 0;
+  }
+
+  .phase--link .phase-passes {
+    border: 2px solid var(--ink);
+    border-top: 0;
+  }
+
+  .phase--link .phase-passes li {
+    background: var(--paper);
+    border-radius: 8px;
+  }
+
+  .phase--link .phase-passes span,
+  .phase--link .phase-reads {
+    color: var(--muted);
+  }
+
+  .hands {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    max-width: none;
+    margin: 0;
+    padding: 0.75rem 0 0.75rem 1.25rem;
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-weight: 650;
+    font-variation-settings: "MONO" 1, "CASL" 0;
+  }
+
+  .hands svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    stroke: var(--muted);
+  }
+</style>

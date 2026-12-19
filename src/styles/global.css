@@ -1,0 +1,270 @@
+:root {
+  color-scheme: light dark;
+  --paper: #eef3f6;
+  --surface: #e1eaf0;
+  --ink: #0f2231;
+  --muted: #46596a;
+  --line: #c6d3dc;
+  --accent: #0a6f69;
+  --accent-ink: #ffffff;
+  --ts-field: #17406f;
+  --dart-field: #0a4a46;
+  --field-ink: #e9f1f7;
+  --field-muted: #a9bfce;
+  --chart-bar: #00897b;
+
+  --font: "Recursive Variable", ui-sans-serif, system-ui, sans-serif;
+  --text-heading: 2rem;
+  --text-body: 1.0625rem;
+  --text-sm: 0.875rem;
+  --page: 76rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0b1620;
+    --surface: #12212d;
+    --ink: #e4edf3;
+    --muted: #9db0bf;
+    --line: #243645;
+    --accent: #4fd1c5;
+    --accent-ink: #062a27;
+    --ts-field: #143a63;
+    --dart-field: #0b4c47;
+    --chart-bar: #4fd1c5;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  font-variation-settings: "MONO" 0, "CASL" 0;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--font);
+  font-variation-settings: "MONO" 1, "CASL" 0;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: var(--text-heading);
+  font-weight: 760;
+}
+
+h3 {
+  font-size: var(--text-body);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+p {
+  margin: 0;
+  max-width: 65ch;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--page));
+  margin-inline: auto;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: var(--text-sm);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The heading block at the top of every page except home. */
+.page-head {
+  display: grid;
+  gap: 0.9rem;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.page-head h1 {
+  max-width: 22ch;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+/* Segmented control built from native radios. */
+.segmented {
+  display: inline-flex;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  gap: 2px;
+}
+
+.segmented legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented label {
+  padding: 0.35rem 0.85rem;
+  border-radius: 7px;
+  font-size: var(--text-sm);
+  font-weight: 560;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease);
+}
+
+.segmented label:hover {
+  color: var(--ink);
+}
+
+.segmented input:checked + label {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.segmented input:focus-visible + label {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A code block on a coloured field, with a header bar naming the file. Used by
+   every input/output pair on the site. */
+.codeblock {
+  border-radius: 12px;
+  overflow: hidden;
+  color: var(--field-ink);
+}
+
+.codeblock--ts {
+  background: var(--ts-field);
+}
+
+.codeblock--dart {
+  background: var(--dart-field);
+}
+
+.codeblock-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1.25rem;
+  background: rgb(0 0 0 / 0.2);
+  font-size: var(--text-sm);
+  color: var(--field-muted);
+  font-variation-settings: "MONO" 1, "CASL" 0;
+}
+
+.codeblock-head span:first-child {
+  color: var(--field-ink);
+  font-weight: 620;
+}
+
+/* The step between an input block and its output: the command that ran. */
+.codelink {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: none;
+  margin: 0;
+  padding: 0.6rem 0 0.6rem 1.25rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.codelink svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+}
+
+/* Inline code never breaks inside a path or a name. */
+:not(pre) > code {
+  white-space: nowrap;
+}
+
+/* Highlighted code from Shiki: the field supplies the background. */
+.code pre {
+  margin: 0;
+  padding: 1rem 1.25rem 1.25rem;
+  background: transparent !important;
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

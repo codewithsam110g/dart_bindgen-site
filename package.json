@@ -1,0 +1,23 @@
+{
+  "name": "dart_bindgen-site",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.9.0",
+  "scripts": {
+    "examples": "node scripts/generate-examples.mjs",
+    "predev": "node scripts/generate-examples.mjs",
+    "dev": "astro dev",
+    "prebuild": "node scripts/generate-examples.mjs",
+    "build": "astro build && node scripts/check-text.mjs",
+    "preview": "astro preview",
+    "check": "node scripts/check-text.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/recursive": "5.3.1",
+    "astro": "7.4.14"
+  },
+  "devDependencies": {
+    "dart_bindgen": "1.1.1",
+    "shiki": "4.6.0"
+  }
+}

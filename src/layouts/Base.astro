@@ -1,0 +1,195 @@
+---
+import "@fontsource-variable/recursive/full.css";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const repo = "https://github.com/codewithsam110g/dart_bindgen";
+const pages = [
+  { href: "/docs", label: "Docs" },
+  { href: "/examples", label: "Examples" },
+  { href: "/use-cases", label: "Use cases" },
+  { href: "/test-results", label: "Test results" },
+  { href: "/playground", label: "Playground" },
+];
+const here = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (href: string) => here === href || (href === "/docs" && here.startsWith("/docs/"));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="wordmark" href="/" aria-current={here === "/" ? "page" : undefined}>dart_bindgen</a>
+        <nav aria-label="Main">
+          {
+            pages.map((p) => (
+              <a href={p.href} aria-current={isCurrent(p.href) ? "page" : undefined}>
+                {p.label}
+              </a>
+            ))
+          }
+          <a href={repo}>GitHub</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap foot">
+        <div class="foot-brand">
+          <a class="wordmark" href="/">dart_bindgen</a>
+          <p>
+            Typed Dart bindings for JavaScript libraries, generated from their TypeScript declarations. Open source
+            under the Apache-2.0 licence.
+          </p>
+          <p>Made by <a href="https://github.com/codewithsam110g">@codewithsam110g</a>.</p>
+        </div>
+        <nav aria-label="Site">
+          {pages.map((p) => <a href={p.href}>{p.label}</a>)}
+          <a href="/docs/get-started">Get started</a>
+        </nav>
+        <nav aria-label="Project">
+          <a href={repo}>GitHub</a>
+          <a href="https://www.npmjs.com/package/dart_bindgen">npm</a>
+          <a href={`${repo}/blob/main/CHANGELOG.md`}>Changelog</a>
+          <a href={`${repo}/issues`}>Report a problem</a>
+        </nav>
+        <p class="credits">
+          Example declarations are trimmed from the h3-js typings (Apache-2.0), @types/leaflet (MIT) and the three.js
+          typings (MIT).
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-block: 1.25rem;
+  }
+
+  .wordmark {
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 1.375rem;
+    font-weight: 820;
+    letter-spacing: -0.02em;
+    font-variation-settings: "MONO" 1, "CASL" 0;
+  }
+
+  .bar nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem clamp(0.9rem, 2vw, 1.5rem);
+  }
+
+  .bar nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: var(--text-sm);
+    font-weight: 560;
+    padding-block: 0.25rem;
+    border-bottom: 2px solid transparent;
+    transition: color 160ms var(--ease), border-color 160ms var(--ease);
+  }
+
+  .bar nav a:hover {
+    color: var(--ink);
+  }
+
+  .bar nav a[aria-current="page"] {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+
+  .site-footer {
+    margin-top: clamp(4rem, 10vw, 7rem);
+    background: var(--surface);
+  }
+
+  .foot {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem 3rem;
+    padding-block: 3rem;
+    font-size: var(--text-sm);
+    color: var(--muted);
+  }
+
+  .foot-brand {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+
+  .foot-brand .wordmark {
+    font-size: 1.125rem;
+  }
+
+  .foot-brand p {
+    max-width: 38ch;
+  }
+
+  .foot-brand a:not(.wordmark) {
+    color: var(--ink);
+  }
+
+  .foot nav {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+
+  .foot nav a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .foot nav a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .credits {
+    grid-column: 1 / -1;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    max-width: none;
+  }
+
+  @media (max-width: 52rem) {
+    .bar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .foot {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .foot-brand {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

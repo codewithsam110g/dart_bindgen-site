@@ -1,0 +1,225 @@
+---
+import data from "../data/examples.json";
+
+interface Props {
+  variant?: "home" | "workspace";
+}
+
+const { variant = "home" } = Astro.props;
+const targets = [
+  { id: "js_interop", label: "dart:js_interop" },
+  { id: "package_js", label: "package:js" },
+] as const;
+
+// Which pane is visible is pure CSS: the checked radios select it.
+const notes: Record<string, string> = {
+  h3: "Plain functions become external top-level functions, and their doc comments come along. The union string | number[] becomes a named typedef with a comment saying why, because Dart has no union types.",
+  leaflet:
+    "export as namespace L puts every binding under Leaflet's L global, as in @JS(\"L.LatLng\"). The interface LatLngLiteral gets a factory with named parameters, so Dart code can build the object literal Leaflet expects.",
+  three:
+    "--js-root THREE binds the classes under the THREE global that three.js's script build defines. Methods that return this return Vector3, and readonly properties become getters only.",
+};
+const rules = [
+  ...data.examples.map((e) => `.stage:has(#ex-${e.id}:checked) .pane-in[data-ex="${e.id}"]{display:flex}`),
+  ...data.examples.map((e) => `.stage:has(#ex-${e.id}:checked) .note[data-ex="${e.id}"]{display:block}`),
+  ...data.examples.flatMap((e) =>
+    targets.map(
+      (t) =>
+        `.stage:has(#ex-${e.id}:checked):has(#t-${t.id}:checked) [data-ex="${e.id}"][data-target="${t.id}"]{display:flex}`,
+    ),
+  ),
+].join("\n");
+---
+
+<div class={`stage stage--${variant}`}>
+  <div class="controls">
+    <fieldset class="segmented">
+      <legend>Library</legend>
+      {
+        data.examples.map((e, i) => (
+          <>
+            <input type="radio" name="example" id={`ex-${e.id}`} checked={i === 0} />
+            <label for={`ex-${e.id}`}>{e.label}</label>
+          </>
+        ))
+      }
+    </fieldset>
+    <fieldset class="segmented">
+      <legend>Output</legend>
+      {
+        targets.map((t, i) => (
+          <>
+            <input type="radio" name="target" id={`t-${t.id}`} checked={i === 0} />
+            <label for={`t-${t.id}`}>{t.label}</label>
+          </>
+        ))
+      }
+    </fieldset>
+  </div>
+
+  <div class="commands">
+    {
+      data.examples.flatMap((e) =>
+        targets.map((t) => (
+          <p class="cmd" data-ex={e.id} data-target={t.id}>
+            <code>{e.outputs[t.id].command}</code>
+          </p>
+        )),
+      )
+    }
+  </div>
+
+  <div class="slab">
+    <div class="field field--ts">
+      {
+        data.examples.map((e) => (
+          <section class="pane pane-in" data-ex={e.id} aria-label={`${e.inputFile}, TypeScript input`}>
+            <header class="file">
+              <span>{e.inputFile}</span>
+              <span>TypeScript</span>
+            </header>
+            <div class="code" set:html={e.inputHtml} />
+          </section>
+        ))
+      }
+    </div>
+    <div class="field field--dart">
+      {
+        data.examples.flatMap((e) =>
+          targets.map((t) => (
+            <section class="pane pane-out" data-ex={e.id} data-target={t.id} aria-label={`Dart output, ${t.label}`}>
+              {e.outputs[t.id].files.map((f) => (
+                <>
+                  <header class="file">
+                    <span>{f.name}</span>
+                    <span>{f.lines} lines of Dart</span>
+                  </header>
+                  <div class="code" set:html={f.html} />
+                </>
+              ))}
+            </section>
+          )),
+        )
+      }
+    </div>
+  </div>
+  {
+    variant === "home" &&
+      data.examples.map((e) => (
+        <p class="note" data-ex={e.id}>
+          {notes[e.id]}
+        </p>
+      ))
+  }
+</div>
+
+<style is:inline set:html={rules}></style>
+
+<style>
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+  }
+
+  .commands {
+    margin-block: 1.25rem 0.75rem;
+  }
+
+  .cmd {
+    display: none;
+    max-width: none;
+    font-size: var(--text-sm);
+    color: var(--muted);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .slab {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.75rem;
+    color: var(--field-ink);
+  }
+
+  .field {
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .field--ts {
+    background: var(--ts-field);
+  }
+
+  .field--dart {
+    background: var(--dart-field);
+  }
+
+  .pane {
+    display: none;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    animation: pane-in 220ms var(--ease);
+  }
+
+  @keyframes pane-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .note {
+    display: none;
+    margin-top: 1.25rem;
+    color: var(--muted);
+  }
+
+  .file {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 1.25rem;
+    background: rgb(0 0 0 / 0.2);
+    font-size: var(--text-sm);
+    color: var(--field-muted);
+    font-variation-settings: "MONO" 1, "CASL" 0;
+  }
+
+  .file span:first-child {
+    color: var(--field-ink);
+    font-weight: 620;
+  }
+
+  .stage--home .code {
+    max-height: 34rem;
+    overflow: auto;
+  }
+
+  .stage--workspace .slab {
+    height: calc(100dvh - 15rem);
+    min-height: 26rem;
+  }
+
+  .stage--workspace .pane {
+    overflow: auto;
+  }
+
+  @media (max-width: 56rem) {
+    .slab {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stage--workspace .slab {
+      height: auto;
+    }
+
+    .stage--home .code {
+      max-height: 26rem;
+    }
+  }
+</style>

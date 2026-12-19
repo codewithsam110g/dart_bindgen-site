@@ -1,0 +1,225 @@
+---
+// The generator's pipeline: TypeScript side on the left (top on narrow screens),
+// Dart side on the right (bottom), with the linked program on the border where
+// the translation happens. Two drawings, one per layout, so text never scales
+// below a readable size.
+const label =
+  "Pipeline: your .d.ts files go to TypeScript's type checker, then to one linked program. The --target option picks dart:js_interop or package:js output, and either output is checked with dart analyze, dart2js and dart2wasm.";
+---
+
+<figure class="pipeline">
+  <svg class="wide" viewBox="0 0 980 300" role="img" aria-label={label}>
+    <defs>
+      <marker id="arrow-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrowhead" d="M0 1 L9 5 L0 9 z"></path>
+      </marker>
+    </defs>
+    <path class="zone-ts" d="M16 0 H488 V300 H16 A16 16 0 0 1 0 284 V16 A16 16 0 0 1 16 0 Z"></path>
+    <path class="zone-dart" d="M488 0 H964 A16 16 0 0 1 980 16 V284 A16 16 0 0 1 964 300 H488 Z"></path>
+    <text class="zone-label" x="20" y="32">TypeScript</text>
+    <text class="zone-label" x="960" y="32" text-anchor="end">Dart</text>
+
+    <path class="edge" d="M180 150 H208" marker-end="url(#arrow-w)"></path>
+    <path class="edge" d="M374 150 H402" marker-end="url(#arrow-w)"></path>
+    <path class="edge" d="M568 150 C 584 150, 584 84, 596 84" marker-end="url(#arrow-w)"></path>
+    <path class="edge" d="M568 150 C 584 150, 584 216, 596 216" marker-end="url(#arrow-w)"></path>
+    <path class="edge" d="M762 84 C 778 84, 778 150, 790 150" marker-end="url(#arrow-w)"></path>
+    <path class="edge" d="M762 216 C 778 216, 778 150, 790 150" marker-end="url(#arrow-w)"></path>
+
+    <g class="node node-ts">
+      <rect x="20" y="110" width="160" height="80" rx="12"></rect>
+      <text x="36" y="144" class="title">.d.ts files</text>
+      <text x="36" y="167" class="sub">and their imports</text>
+    </g>
+    <g class="node node-ts">
+      <rect x="214" y="110" width="160" height="80" rx="12"></rect>
+      <text x="230" y="144" class="title">Type checker</text>
+      <text x="230" y="167" class="sub">TypeScript's own</text>
+    </g>
+    <g class="node node-bridge">
+      <rect x="408" y="110" width="160" height="80" rx="12"></rect>
+      <text x="424" y="144" class="title">Linked program</text>
+      <text x="424" y="167" class="sub">names resolved</text>
+    </g>
+    <g class="node node-dart">
+      <rect x="602" y="46" width="160" height="76" rx="12"></rect>
+      <text x="618" y="79" class="title">dart:js_interop</text>
+      <text x="618" y="102" class="sub">extension types</text>
+    </g>
+    <g class="node node-dart">
+      <rect x="602" y="178" width="160" height="76" rx="12"></rect>
+      <text x="618" y="211" class="title">package:js</text>
+      <text x="618" y="234" class="sub">@JS classes</text>
+    </g>
+    <text class="fork-label" x="682" y="155" text-anchor="middle">--target</text>
+    <g class="node node-check">
+      <rect x="796" y="96" width="164" height="108" rx="12"></rect>
+      <text x="812" y="131" class="title">Checked by Dart</text>
+      <text x="812" y="155" class="sub">dart analyze,</text>
+      <text x="812" y="176" class="sub">dart2js, dart2wasm</text>
+    </g>
+  </svg>
+
+  <svg class="tall" viewBox="0 0 360 840" role="img" aria-label={label}>
+    <defs>
+      <marker id="arrow-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="arrowhead" d="M0 1 L9 5 L0 9 z"></path>
+      </marker>
+    </defs>
+    <path class="zone-ts" d="M0 18 A18 18 0 0 1 18 0 H342 A18 18 0 0 1 360 18 V420 H0 Z"></path>
+    <path class="zone-dart" d="M0 420 H360 V822 A18 18 0 0 1 342 840 H18 A18 18 0 0 1 0 822 Z"></path>
+    <text class="zone-label" x="20" y="34">TypeScript</text>
+    <text class="zone-label" x="20" y="822">Dart</text>
+
+    <path class="edge" d="M180 140 V176" marker-end="url(#arrow-t)"></path>
+    <path class="edge" d="M180 262 V338" marker-end="url(#arrow-t)"></path>
+    <path class="edge" d="M180 424 C 180 452, 95 452, 95 486" marker-end="url(#arrow-t)"></path>
+    <path class="edge" d="M180 424 C 180 452, 265 452, 265 486" marker-end="url(#arrow-t)"></path>
+    <path class="edge" d="M95 572 C 95 610, 180 610, 180 640" marker-end="url(#arrow-t)"></path>
+    <path class="edge" d="M265 572 C 265 610, 180 610, 180 640" marker-end="url(#arrow-t)"></path>
+
+    <g class="node node-ts">
+      <rect x="50" y="56" width="260" height="84" rx="12"></rect>
+      <text x="70" y="92" class="title">.d.ts files</text>
+      <text x="70" y="117" class="sub">and their imports</text>
+    </g>
+    <g class="node node-ts">
+      <rect x="50" y="180" width="260" height="82" rx="12"></rect>
+      <text x="70" y="216" class="title">Type checker</text>
+      <text x="70" y="241" class="sub">TypeScript's own</text>
+    </g>
+    <g class="node node-bridge">
+      <rect x="50" y="342" width="260" height="82" rx="12"></rect>
+      <text x="70" y="378" class="title">Linked program</text>
+      <text x="70" y="403" class="sub">names resolved</text>
+    </g>
+    <g class="node node-dart">
+      <rect x="20" y="490" width="150" height="82" rx="12"></rect>
+      <text x="36" y="524" class="title">js_interop</text>
+      <text x="36" y="549" class="sub">extension types</text>
+    </g>
+    <g class="node node-dart">
+      <rect x="190" y="490" width="150" height="82" rx="12"></rect>
+      <text x="206" y="524" class="title">package:js</text>
+      <text x="206" y="549" class="sub">@JS classes</text>
+    </g>
+    <text class="fork-label" x="180" y="472" text-anchor="middle">--target</text>
+    <g class="node node-check">
+      <rect x="50" y="644" width="260" height="104" rx="12"></rect>
+      <text x="70" y="680" class="title">Checked by Dart</text>
+      <text x="70" y="705" class="sub">dart analyze,</text>
+      <text x="70" y="727" class="sub">dart2js, dart2wasm</text>
+    </g>
+  </svg>
+</figure>
+
+<style>
+  .pipeline {
+    margin: 0;
+    container-type: inline-size;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--font);
+    font-variation-settings: "MONO" 0, "CASL" 0;
+  }
+
+  .tall {
+    display: none;
+    max-width: 26rem;
+  }
+
+  .zone-ts {
+    fill: color-mix(in srgb, var(--ts-field) 14%, var(--paper));
+  }
+
+  .zone-dart {
+    fill: color-mix(in srgb, var(--dart-field) 14%, var(--paper));
+  }
+
+  .zone-label {
+    font-size: 15px;
+    font-weight: 650;
+    fill: var(--muted);
+  }
+
+  .edge {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.75;
+  }
+
+  .arrowhead {
+    fill: var(--muted);
+  }
+
+  .node .title {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .node .sub {
+    font-size: 13px;
+  }
+
+  .node-ts rect {
+    fill: var(--ts-field);
+  }
+
+  .node-dart rect {
+    fill: var(--dart-field);
+  }
+
+  .node-ts text,
+  .node-dart text {
+    fill: var(--field-ink);
+  }
+
+  .node-ts .sub,
+  .node-dart .sub {
+    fill: var(--field-muted);
+  }
+
+  .node-bridge rect {
+    fill: var(--ink);
+  }
+
+  .node-bridge text {
+    fill: var(--paper);
+  }
+
+  .node-check rect {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+
+  .node-check .title {
+    fill: var(--ink);
+  }
+
+  .node-check .sub {
+    fill: var(--muted);
+  }
+
+  .fork-label {
+    font-size: 14px;
+    font-weight: 650;
+    fill: var(--ink);
+    font-variation-settings: "MONO" 1, "CASL" 0;
+  }
+
+  /* Below this width the wide drawing would scale its text under 13px. */
+  @container (max-width: 52rem) {
+    .wide {
+      display: none;
+    }
+
+    .tall {
+      display: block;
+    }
+  }
+</style>

@@ -1,0 +1,118 @@
+---
+import Docs from "../../layouts/Docs.astro";
+---
+
+<Docs
+  title="Known limitations"
+  description="What dart_bindgen does not do yet: limitations of the inputs, of both outputs, and of package:js output."
+>
+  <p>
+    What dart_bindgen cannot express in Dart stays visible: it becomes a named, documented typedef or a reported
+    diagnostic, never a silent <code>dynamic</code>. This page lists the limitations that are known now, grouped by
+    where they apply.
+  </p>
+
+  <h2>Both outputs</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Situation</th>
+          <th scope="col">What happens</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A glob matches <code>x.d.mts</code> and <code>x.d.cts</code> with no <code>x.d.ts</code></td>
+          <td>
+            The run stops with an output-collision error naming both files, because both would be written to the same
+            Dart file. Narrow the glob or name one file.
+          </td>
+        </tr>
+        <tr>
+          <td>A dependency's typings use syntax newer than the TypeScript dart_bindgen bundles</td>
+          <td>
+            A syntax error in any file dart_bindgen reads fails the run, so such a package stops generation until a
+            release with a newer bundled TypeScript is out.
+          </td>
+        </tr>
+        <tr>
+          <td>An <code>export *</code> barrel</td>
+          <td>
+            Forwards the whole target library as <code>export 'a.dart';</code>, including declarations the target's
+            own export list omits.
+          </td>
+        </tr>
+        <tr>
+          <td>A declaration reached through <code>import x = require(…)</code> or <code>export import</code></td>
+          <td>
+            Not followed by the export graph; an export list that depends on one reports <code>MODULE_EXPORT_UNRESOLVED</code>.
+          </td>
+        </tr>
+        <tr>
+          <td>A dependency declares another module with <code>declare module "name"</code>, and the run uses <code>--js-root</code></td>
+          <td>Those declarations are bound under the given global as well, which may not be where they live at run time; the run reports it as a diagnostic.</td>
+        </tr>
+        <tr>
+          <td>A computed literal property key, such as <code>["a-b"]</code> or <code>[0x10]</code></td>
+          <td>Reported as unsupported rather than bound.</td>
+        </tr>
+        <tr>
+          <td>Watch mode with <code>-l</code> or <code>-v</code></td>
+          <td>
+            The pipeline and module-resolution logs of a one-shot run are not printed. Rebuilds still report syntax
+            errors, warnings and the link summary, and with <code>-lv</code> the detailed records.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>package:js output</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Situation</th>
+          <th scope="col">What happens</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A <code>List&lt;T&gt;</code> returned from JavaScript</td>
+          <td>
+            Under dart2js it is a <code>JSArray&lt;dynamic&gt;</code> at runtime, so a typed closure such as <code>dates().map((JSDate d) => …)</code> can fail a runtime cast. Use untyped closures, <code>for</code> loops, or <code>List&lt;T&gt;.from(…)</code>. The same cast can fail when an augmented member is typed with a bare type parameter instead of a concrete list type.
+          </td>
+        </tr>
+        <tr>
+          <td>A member typed <code>this</code> on an <code>Array&lt;T&gt;</code> augmentation</td>
+          <td>
+            The result is a copy of the list, so identity is lost: editing it does not change the array the object
+            holds.
+          </td>
+        </tr>
+        <tr>
+          <td>An augmentation of <code>Function</code></td>
+          <td>
+            The extension reaches functions that came from JavaScript; calling it with a Dart closure throws <code>NoSuchMethodError</code>.
+          </td>
+        </tr>
+        <tr>
+          <td>An augmentation of a lib type with no Dart SDK mapping, such as <code>Math</code></td>
+          <td>
+            Emits a standalone merged class containing only the project's added members. Nothing in the SDK is
+            shadowed, because there is no SDK type for it.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    Where a limitation has a workaround, the row states it. Limitations are tracked with the project's other issues,
+    and bug reports and pull requests are welcome.
+  </p>
+  <p>
+    For the compile results of each output on 26 real npm packages, see the <a href="/test-results">test results</a> and <a href="/docs/outputs">Choosing an output</a>.
+  </p>
+</Docs>

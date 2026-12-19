@@ -1,0 +1,66 @@
+---
+import Docs from "../../layouts/Docs.astro";
+---
+
+<Docs title="Choosing an output" description="dart:js_interop or package:js: what each dart_bindgen output writes and when to use it.">
+  <p>
+    dart_bindgen writes two kinds of Dart from the same declarations. For new code, use <code>dart:js_interop</code> output: it is what Dart itself is moving to, and it is the only one that also compiles to WebAssembly. Use <code>package:js</code> output when a project's existing code was written against bindings from js_facade_gen,
+    because it keeps the shape of that code, so switching generators needs few changes.
+  </p>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col"><span class="visually-hidden">Question</span></th>
+          <th scope="col">dart:js_interop</th>
+          <th scope="col">package:js</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">What it writes</th>
+          <td>Extension types over <code>dart:js_interop</code>, with browser types from <code>package:web</code></td>
+          <td><code>@JS</code> classes over <code>package:js</code>, with browser types from <code>dart:html</code></td>
+        </tr>
+        <tr>
+          <th scope="row">Compiles with</th>
+          <td>dart2js and dart2wasm</td>
+          <td>dart2js</td>
+        </tr>
+        <tr>
+          <th scope="row">On 26 real npm packages</th>
+          <td>All 26 compile</td>
+          <td>9 compile today; the rest is planned work</td>
+        </tr>
+        <tr>
+          <th scope="row">How to select it</th>
+          <td>The default from 2.0.0; <code>--target js_interop</code> in 1.x</td>
+          <td><code>--target package:js</code>; the default in 1.x</td>
+        </tr>
+        <tr>
+          <th scope="row">Dependency to add</th>
+          <td><code>dart pub add web</code></td>
+          <td><code>dart pub add js</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Why both are kept</h2>
+  <p>
+    js_facade_gen, the tool Dart projects used for this before, generated <code>package:js</code> classes, and it is
+    archived. Projects that depend on its output can switch to dart_bindgen and keep the same style of bindings, then
+    move to <code>dart:js_interop</code> output when they are ready. Both outputs come from the same linked program, so
+    they give the same names: a binding called <code>LatLng</code> in one is <code>LatLng</code> in the other, which
+    makes that later move smaller.
+  </p>
+
+  <h2>Why package:js output compiles less often</h2>
+  <p>
+    <code>package:js</code> bindings are Dart classes, and Dart checks classes more strictly than TypeScript checks the
+    declarations they come from. In a Dart class an overriding method must accept at least the types that the method
+    it overrides accepts, a field cannot share its name with a method, and a class cannot inherit from itself. TypeScript allows
+    all three, and large libraries use them. Extension types, which <code>dart:js_interop</code> output uses, do not
+    have these rules, and the few rules they do have were handled one by one. The same work for <code>package:js</code> output is planned, so that both outputs compile for the same libraries.
+  </p>
+</Docs>

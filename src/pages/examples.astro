@@ -1,0 +1,44 @@
+---
+import Base from "../layouts/Base.astro";
+import Stage from "../components/Stage.astro";
+import data from "../data/examples.json";
+---
+
+<Base
+  title="Examples: dart_bindgen"
+  description="Real h3-js, Leaflet and three.js declarations next to the Dart bindings dart_bindgen writes for them."
+>
+  <section class="wrap page-head">
+    <h1>Examples</h1>
+    <p class="muted">
+      These declarations come from three real libraries. Each time this site is built, dart_bindgen {data.cliVersion}
+      runs on them with the command shown above the code, and its output appears here unchanged.
+    </p>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <Stage />
+    </div>
+  </section>
+  <section class="wrap after">
+    <h2>Run it on another library</h2>
+    <p class="muted">
+      <a href="/docs/get-started">Get started</a> shows the commands for any package that publishes declarations. The <a
+        href="/playground">playground</a
+      >, which will run the generator in your browser, needs dart_bindgen 2.0.0 and is not available yet.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .band {
+    background: var(--surface);
+    padding-block: clamp(2rem, 4vw, 3rem);
+  }
+
+  .after {
+    display: grid;
+    gap: 0.75rem;
+    padding-top: clamp(3rem, 6vw, 4.5rem);
+  }
+</style>

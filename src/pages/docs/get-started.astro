@@ -1,0 +1,47 @@
+---
+import Docs from "../../layouts/Docs.astro";
+---
+
+<Docs title="Get started" description="Install dart_bindgen and generate Dart bindings for a real JavaScript library.">
+  <p>
+    dart_bindgen is a command-line tool distributed on npm, so it needs Node 22.12 or newer. It does not need the Dart
+    SDK to run, but your project needs it to use the generated code.
+  </p>
+
+  <h2>Install</h2>
+  <pre class="snippet"><code>npm install -g dart_bindgen</code></pre>
+
+  <h2>Generate bindings for Leaflet</h2>
+  <p>
+    The map library Leaflet publishes its declarations as <code>@types/leaflet</code>. These commands install them,
+    generate the bindings into a Dart web or Flutter project, and add <code>package:web</code>, which the generated code
+    imports for browser types such as <code>HTMLElement</code>:
+  </p>
+  <pre class="snippet"><code>npm install @types/leaflet
+dart_bindgen -d node_modules/@types/leaflet/index.d.ts -o lib/src/leaflet --target js_interop
+dart pub add web</code></pre>
+  <p>
+    This writes the Leaflet bindings to <code>lib/src/leaflet/index.dart</code>. Leaflet's declarations use types from
+    the GeoJSON declarations, so dart_bindgen writes bindings for those too, in
+    <code>lib/src/leaflet/geojson/index.dart</code>, and the Leaflet bindings refer to them. The bindings only describe
+    Leaflet to Dart. The page still loads Leaflet's own script, as it would without Dart.
+  </p>
+  <p>
+    The <code>--target js_interop</code> flag is the default from 2.0.0 and can then be left out. With 1.x, leaving it
+    out gives <code>package:js</code> output.
+  </p>
+
+  <h2>Libraries reached through a global</h2>
+  <p>
+    Some libraries describe themselves as modules in their declarations, while the script you load on the page defines
+    one global object. three.js is an example: its script defines <code>THREE</code>. In that case, pass the global's
+    name so that every binding is looked up under it:
+  </p>
+  <pre class="snippet"><code>dart_bindgen -d node_modules/@types/three/index.d.ts -o lib/src/three --target js_interop --js-root THREE</code></pre>
+
+  <h2>Next</h2>
+  <p>
+    <a href="/docs/cli">Command line</a> lists every option, and <a href="/docs/outputs">Choosing an output</a> explains
+    when <code>package:js</code> output is the better fit.
+  </p>
+</Docs>

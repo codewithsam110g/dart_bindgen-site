@@ -1,0 +1,62 @@
+---
+import Docs from "../../layouts/Docs.astro";
+---
+
+<Docs
+  title="Library API"
+  description="The library API planned for dart_bindgen 2.0.0: generate from memory or on disk, link packages, diagnostics as data, runs in a browser."
+>
+  <p>
+    Planned for 2.0.0. Today dart_bindgen is a command-line tool. The 2.0.0 release adds a library API, so a program,
+    or a page in a browser, can generate the same bindings the CLI writes. This page describes the API as planned;
+    its names and shapes are not final. When 2.0.0 is published, this page is replaced by a reference generated from
+    the package's type declarations.
+  </p>
+
+  <h2>Generate from files in memory or on disk</h2>
+  <p>
+    You give the API declaration files, in memory or on disk, with the options the CLI's one-shot mode accepts:
+    target, js root, base path and tsconfig. It returns the generated files, with their output paths relative to the
+    base path. The file system is supplied by the caller, so the same call works in a browser and on disk, with one
+    project configuration and the same module resolution either way.
+  </p>
+
+  <h2>Link other packages' typings</h2>
+  <p>
+    Other packages' typings can be added to the input, so imports resolve as they would from <code>node_modules</code>. Linked packages are not inputs, but when your declarations use their types, bindings for those files are written too, exactly as the command line does with <code>node_modules</code>. A dependency that is absent still gives the unresolved diagnostics, so a missing package is reported, not hidden.
+  </p>
+
+  <h2>TypeScript's standard library, built in</h2>
+  <p>
+    TypeScript's standard library is built in, with nothing to install or configure, and is exported as data: the
+    TypeScript version plus the lib file names and contents. Lib resolution is identical in memory and on disk.
+  </p>
+
+  <h2>Every diagnostic comes back as data</h2>
+  <p>
+    A generation call returns every diagnostic: TypeScript syntax errors with file, line and column; symbol
+    generation; link and checker fallbacks; and the backend diagnostics the CLI reports today. Syntax errors follow
+    the CLI's rule: no files are generated and the result fails. The API never prints; an optional log callback
+    receives the lines <code>-l</code> and <code>-lv</code> print today.
+  </p>
+
+  <h2>Runs in a browser</h2>
+  <p>
+    The core of the API will use nothing that exists only in Node, such as the file system or the current directory,
+    so the same code runs in a browser. An early test build already ran in headless Chrome: for h3 and Leaflet, in
+    both outputs, it wrote exactly the same Dart as Node and as the published command-line tool.
+  </p>
+
+  <h2>A separate Node entry point</h2>
+  <p>
+    The parts that need Node, the disk file system, input globbing and output writing, live in a Node entry point of
+    their own, beside the environment-agnostic core. Importing either entry has no side effects.
+  </p>
+
+  <h2>What it is for</h2>
+  <p>
+    The CLI's one-shot mode will run on this API like any outside user, so the command line and the library cannot
+    drift apart. The same API is what the site's playground and convert pages need:
+    generation in your browser, on your own <code>.d.ts</code> files, without a server.
+  </p>
+</Docs>

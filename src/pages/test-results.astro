@@ -1,0 +1,286 @@
+---
+import Base from "../layouts/Base.astro";
+import { packages, runDate, dartVersion } from "../data/packages";
+
+const total = packages.reduce((sum, p) => sum + p.libraries, 0);
+const packageJsCompiles = packages.filter((p) => p.packageJsErrors === 0).length;
+const sorted = [...packages].sort((a, b) => b.libraries - a.libraries || a.name.localeCompare(b.name));
+const max = 800;
+const ticks = [0, 200, 400, 600, 800];
+const packageJsStatus = (errors: number) =>
+  errors === 0 ? "Compiles" : `${errors} analyzer ${errors === 1 ? "error" : "errors"}`;
+---
+
+<Base
+  title="Test results: dart_bindgen"
+  description="Test results for dart_bindgen on 26 widely used npm packages, in dart:js_interop and package:js output."
+>
+  <section class="wrap page-head">
+    <h1>Test results on 26 npm packages</h1>
+    <p class="muted">
+      To test dart_bindgen on real declarations, each of these packages was generated in both outputs, checked with
+      dart analyze, and compiled with dart2js in a program that imports every generated library. In dart:js_interop
+      output all 26 compile without analyzer errors. In package:js output 9 compile today; making the other 17 compile
+      is planned for 2.0.0.
+    </p>
+    <p class="muted">
+      These are test runs, and the generated bindings are not offered for download here. Ready-made bindings for
+      openly licensed packages, each tested on its own, are planned.
+    </p>
+  </section>
+
+  <section class="wrap section" aria-labelledby="chart-title">
+    <div class="chart-head">
+      <h2 id="chart-title">Dart libraries written per package</h2>
+      <p class="muted small">
+        dart:js_interop output, {total.toLocaleString("en")} libraries in all. Hover or focus a bar for the package's
+        version and its package:js result.
+      </p>
+    </div>
+    <div class="chart" role="img" aria-label={`Bar chart of Dart libraries per package, from ${sorted[0].name} with ${sorted[0].libraries} down to packages with 1. The table below has every value.`}>
+      <div class="grid" aria-hidden="true">
+        {ticks.map((t) => <span style={`left: ${(t / max) * 100}%`} />)}
+      </div>
+      {
+        sorted.map((p) => (
+          <div class="bar-row" tabindex="0">
+            <span class="name">{p.name}</span>
+            <span class="track">
+              <span class="bar" style={`width: max(4px, ${(p.libraries / max) * 100}%)`} />
+              <span class="value">{p.libraries}</span>
+            </span>
+            <span class="tip" role="tooltip">
+              <strong>
+                {p.name} {p.version}
+              </strong>
+              <span>
+                {p.libraries} Dart {p.libraries === 1 ? "library" : "libraries"}, compiles with dart:js_interop.
+              </span>
+              <span>package:js output: {packageJsStatus(p.packageJsErrors).toLowerCase()}.</span>
+            </span>
+          </div>
+        ))
+      }
+      <div class="axis" aria-hidden="true">
+        <span />
+        <span class="axis-track">
+          {ticks.map((t) => <span style={`left: ${(t / max) * 100}%`}>{t}</span>)}
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="table-title">
+    <h2 id="table-title">Every result</h2>
+    <p class="muted">
+      package:js output compiles for {packageJsCompiles} of the 26, mostly because Dart checks classes more strictly
+      than extension types. <a href="/docs/outputs">Choosing an output</a> explains the difference and when each output
+      fits.
+    </p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Package</th>
+            <th scope="col">Version</th>
+            <th scope="col" class="num">Dart libraries</th>
+            <th scope="col">dart:js_interop</th>
+            <th scope="col">package:js</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            packages.map((p) => (
+              <tr>
+                <th scope="row">{p.name}</th>
+                <td class="muted">{p.version}</td>
+                <td class="num">{p.libraries}</td>
+                <td>Compiles</td>
+                <td class={p.packageJsErrors === 0 ? "" : "muted"}>{packageJsStatus(p.packageJsErrors)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">
+      Run on {runDate} with Dart {dartVersion}, using each package's own types entry point. The instrument is <code>pnpm real-packages</code> in the generator repository.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .chart-head {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .chart {
+    --name: 10.5rem;
+    position: relative;
+    display: grid;
+    gap: 2px;
+    max-width: 56rem;
+    font-size: var(--text-sm);
+  }
+
+  /* Recessive vertical grid lines behind the plot area. */
+  .grid {
+    position: absolute;
+    inset: 0 0 1.75rem var(--name);
+    pointer-events: none;
+  }
+
+  .grid span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--line);
+  }
+
+  .bar-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--name) minmax(0, 1fr);
+    align-items: center;
+    min-height: 1.75rem;
+    border-radius: 6px;
+    outline-offset: 0;
+  }
+
+  .name {
+    padding-right: 1rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 140ms var(--ease);
+  }
+
+  .track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .bar {
+    height: 12px;
+    border-radius: 0 4px 4px 0;
+    background: var(--chart-bar);
+  }
+
+  .value {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .bar-row:hover .name,
+  .bar-row:focus-visible .name {
+    color: var(--ink);
+  }
+
+  .tip {
+    position: absolute;
+    z-index: 3;
+    left: var(--name);
+    bottom: calc(100% + 6px);
+    display: grid;
+    gap: 0.15rem;
+    min-width: 16rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+    transition: opacity 140ms var(--ease), transform 140ms var(--ease), visibility 140ms;
+    pointer-events: none;
+  }
+
+  .bar-row:hover .tip,
+  .bar-row:focus-visible .tip {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .axis {
+    display: grid;
+    grid-template-columns: var(--name) minmax(0, 1fr);
+    height: 1.75rem;
+    color: var(--muted);
+  }
+
+  .axis-track {
+    position: relative;
+  }
+
+  .axis-track span {
+    position: absolute;
+    top: 0.35rem;
+    transform: translateX(-50%);
+  }
+
+  .axis-track span:first-child {
+    transform: none;
+  }
+
+  .axis-track span:last-child {
+    transform: translateX(-100%);
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 38rem;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  th,
+  td {
+    padding: 0.6rem 1rem 0.6rem 0;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+
+  thead th {
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  tbody th {
+    font-weight: 620;
+  }
+
+  .num {
+    text-align: right;
+    padding-right: 2rem;
+  }
+
+  @media (max-width: 40rem) {
+    .chart {
+      --name: 7.5rem;
+    }
+
+    .tip {
+      left: 0;
+      min-width: 0;
+      right: 0;
+    }
+  }
+</style>
