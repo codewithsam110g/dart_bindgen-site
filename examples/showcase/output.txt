@@ -1,0 +1,2 @@
+[h3-js]   cell=89283082a67ffff valid=true res=9 k1_neighbors=7
+[three]   (1,2,3)x(4,5,6)=(-3,6,-3) boxSize=(3,3,3)

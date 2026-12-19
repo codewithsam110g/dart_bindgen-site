@@ -1,62 +1,137 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+
+const fromMemory = `import { createMemoryFileSystem, generate } from "dart_bindgen";
+
+const fileSystem = createMemoryFileSystem({
+  "/types/lib.d.ts": "export declare function add(a: number, b: number): number;",
+});
+
+const result = await generate({ fileSystem, inputs: ["/types/lib.d.ts"] });
+
+for (const file of result.files) {
+  console.log(file.path);    // "lib.dart"
+  console.log(file.content); // the Dart source
+}`;
+
+const fromDisk = `import { generate } from "dart_bindgen";
+import { collectInputs, createNodeFileSystem, writeFiles } from "dart_bindgen/node";
+
+const selection = await collectInputs(["types/**/*.d.ts"]);
+if (selection.errors.length > 0) throw new Error(selection.errors.join("\\n"));
+
+const result = await generate({
+  fileSystem: createNodeFileSystem(),
+  inputs: selection.files,
+  jsRoot: "THREE", // the CLI's --js-root
+});
+if (result.ok) await writeFiles(result.files, "./generated");`;
+
+const diagnostics = `for (const diagnostic of result.diagnostics) {
+  const where = diagnostic.file ? \` \${diagnostic.file}:\${diagnostic.line ?? 1}\` : "";
+  console.log(\`\${diagnostic.severity} \${diagnostic.code}\${where} \${diagnostic.message}\`);
+}`;
+
+const linking = `import { createMemoryFileSystem, generate, linkPackage } from "dart_bindgen";
+
+const fileSystem = createMemoryFileSystem({ "/proj/leaflet.d.ts": leafletTypings });
+linkPackage(fileSystem, "@types/geojson", { "index.d.ts": geojsonTypings });
+
+const result = await generate({ fileSystem, inputs: ["/proj/leaflet.d.ts"] });`;
+
+const stdlib = `import { getStandardLibrary } from "dart_bindgen";
+
+const library = getStandardLibrary();
+library.typescriptVersion;            // "6.0.2"
+Object.keys(library.files).length;    // every lib file, lib.dom.d.ts included`;
 ---
 
-<Docs
-  title="Library API"
-  description="The library API planned for dart_bindgen 2.0.0: generate from memory or on disk, link packages, diagnostics as data, runs in a browser."
->
+<Docs title="Library API" description="Use dart_bindgen from code: generate Dart bindings in Node or in a browser, with every diagnostic returned as data.">
   <p>
-    Planned for 2.0.0. Today dart_bindgen is a command-line tool. The 2.0.0 release adds a library API, so a program,
-    or a page in a browser, can generate the same bindings the CLI writes. This page describes the API as planned;
-    its names and shapes are not final. When 2.0.0 is published, this page is replaced by a reference generated from
-    the package's type declarations.
+    From 2.0.0, dart_bindgen can be imported as a library as well as run from the command line. Build tools can call it
+    directly, and because its core uses nothing that exists only in Node, a web page can run it in the browser. Version
+    2.0.0 is not released yet; the published 1.1.1 is a command-line tool only. The examples below are adapted from
+    the library's own documentation, where tests check that they compile and run.
   </p>
 
-  <h2>Generate from files in memory or on disk</h2>
+  <h2>Two entry points</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Import</th>
+          <th scope="col">Runs in</th>
+          <th scope="col">What it provides</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>dart_bindgen</code></td>
+          <td>Node and browsers</td>
+          <td>
+            <code>generate()</code>, an in-memory file system, <code>linkPackage()</code>, TypeScript's standard library
+            and every type
+          </td>
+        </tr>
+        <tr>
+          <td><code>dart_bindgen/node</code></td>
+          <td>Node</td>
+          <td>the disk as a file system, input globbing and output writing</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
   <p>
-    You give the API declaration files, in memory or on disk, with the options the CLI's one-shot mode accepts:
-    target, js root, base path and tsconfig. It returns the generated files, with their output paths relative to the
-    base path. The file system is supplied by the caller, so the same call works in a browser and on disk, with one
-    project configuration and the same module resolution either way.
+    Both are ES modules with their own TypeScript declarations, and importing either has no side effects. In a browser
+    the core is about 1.2 MB with brotli compression.
   </p>
 
-  <h2>Link other packages' typings</h2>
+  <h2>Generate from files in memory</h2>
   <p>
-    Other packages' typings can be added to the input, so imports resolve as they would from <code>node_modules</code>. Linked packages are not inputs, but when your declarations use their types, bindings for those files are written too, exactly as the command line does with <code>node_modules</code>. A dependency that is absent still gives the unresolved diagnostics, so a missing package is reported, not hidden.
+    Give <code>generate()</code> a file system and the paths of the declaration files to turn into Dart. It returns the
+    generated files with paths relative to the common folder of the inputs.
+  </p>
+  <pre class="snippet"><code>{fromMemory}</code></pre>
+
+  <h2>Generate from files on disk</h2>
+  <p>
+    The Node entry point supplies the disk as the file system, expands glob patterns the way <code>-d</code> does, and
+    writes the result. The same inputs give the same files and diagnostics on disk as in memory.
+  </p>
+  <pre class="snippet"><code>{fromDisk}</code></pre>
+
+  <h2>Read diagnostics as data</h2>
+  <p>
+    A run never throws because of something in your declarations; it reports it. When generation fails, for example on
+    a TypeScript syntax error, <code>result.ok</code> is <code>false</code> and there are no files. Everything else,
+    such as a module that was not found or a declaration that had to be renamed, comes back as a warning next to the
+    files.
+  </p>
+  <pre class="snippet"><code>{diagnostics}</code></pre>
+  <p>
+    Only a wrong call, such as an input that is not in the file system, rejects the promise, with a
+    <code>DartBindgenError</code> whose <code>code</code> names the problem. The library never prints; an optional
+    <code>log</code> callback receives the lines the command line prints with <code>-l</code>.
   </p>
 
-  <h2>TypeScript's standard library, built in</h2>
+  <h2>Use types from other packages</h2>
   <p>
-    TypeScript's standard library is built in, with nothing to install or configure, and is exported as data: the
-    TypeScript version plus the lib file names and contents. Lib resolution is identical in memory and on disk.
+    Imports of other packages resolve as they would from <code>node_modules</code>. On disk that is the real
+    <code>node_modules</code>; in memory, add a package's typings with <code>linkPackage()</code>. When your
+    declarations use types from a linked package, bindings for those files are written too, as the command line does.
   </p>
+  <pre class="snippet"><code>{linking}</code></pre>
 
-  <h2>Every diagnostic comes back as data</h2>
+  <h2>TypeScript's standard library</h2>
   <p>
-    A generation call returns every diagnostic: TypeScript syntax errors with file, line and column; symbol
-    generation; link and checker fallbacks; and the backend diagnostics the CLI reports today. Syntax errors follow
-    the CLI's rule: no files are generated and the result fails. The API never prints; an optional log callback
-    receives the lines <code>-l</code> and <code>-lv</code> print today.
+    The library declarations TypeScript ships, such as <code>lib.es5.d.ts</code> and <code>lib.dom.d.ts</code>, are
+    built in and need no setup. They are also exported, with the TypeScript version they belong to:
   </p>
+  <pre class="snippet"><code>{stdlib}</code></pre>
 
-  <h2>Runs in a browser</h2>
+  <h2>What is not public</h2>
   <p>
-    The core of the API will use nothing that exists only in Node, such as the file system or the current directory,
-    so the same code runs in a browser. An early test build already ran in headless Chrome: for h3 and Leaflet, in
-    both outputs, it wrote exactly the same Dart as Node and as the published command-line tool.
-  </p>
-
-  <h2>A separate Node entry point</h2>
-  <p>
-    The parts that need Node, the disk file system, input globbing and output writing, live in a Node entry point of
-    their own, beside the environment-agnostic core. Importing either entry has no side effects.
-  </p>
-
-  <h2>What it is for</h2>
-  <p>
-    The CLI's one-shot mode will run on this API like any outside user, so the command line and the library cannot
-    drift apart. The same API is what the site's playground and convert pages need:
-    generation in your browser, on your own <code>.d.ts</code> files, without a server.
+    Everything exported from the two entry points follows semantic versioning. The compiler's internal model and the
+    TypeScript objects it uses are not part of the API, so they can change between releases without breaking your code.
   </p>
 </Docs>

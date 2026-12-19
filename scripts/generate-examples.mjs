@@ -156,6 +156,13 @@ for (const construct of result.constructs) {
   for (const output of Object.values(construct.outputs)) for (const file of output.files) delete file.raw;
 }
 
+// A recorded run of a real Dart program that uses generated bindings
+// (examples/showcase/README.md says where it comes from).
+result.showcase = {
+  codeHtml: highlight(readFileSync(join(root, "examples", "showcase", "main.dart"), "utf8").trimEnd(), "dart"),
+  output: readFileSync(join(root, "examples", "showcase", "output.txt"), "utf8").trimEnd(),
+};
+
 mkdirSync(join(root, "src", "data"), { recursive: true });
 writeFileSync(join(root, "src", "data", "examples.json"), JSON.stringify(result));
 console.log(

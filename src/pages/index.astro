@@ -21,8 +21,8 @@ const next = [
     text: "Maps, 3D graphics, your own TypeScript code, and projects moving off js_facade_gen.",
   },
   {
-    href: "/test-results",
-    title: "Test results",
+    href: "/compatibility",
+    title: "Compatibility",
     text: "dart_bindgen run on 26 npm packages, from h3-js to pixi.js, in both outputs.",
   },
   {
@@ -56,6 +56,51 @@ const next = [
         href="/examples">examples</a
       > page has more.
     </p>
+  </section>
+
+  <section class="wrap runs" aria-labelledby="runs-title">
+    <div class="section-head">
+      <h2 id="runs-title">Call the library from Dart</h2>
+      <p class="muted">
+        Part of a Dart program that uses the bindings dart_bindgen generated for h3-js and three.js. Compiled once with
+        dart2js and once with dart2wasm and run against the real libraries, both builds print the same two lines.
+      </p>
+    </div>
+    <div class="codeblock codeblock--dart">
+      <div class="codeblock-head"><span>main.dart</span><span>Dart</span></div>
+      <div class="code" set:html={data.showcase.codeHtml} />
+    </div>
+    <div class="codeblock codeblock--out">
+      <div class="codeblock-head"><span>Output</span><span>dart2js and dart2wasm</span></div>
+      <pre class="out"><code>{data.showcase.output}</code></pre>
+    </div>
+  </section>
+
+  <section class="wrap why" aria-labelledby="why-title">
+    <h2 id="why-title">Why dart_bindgen</h2>
+    <div class="why-cols">
+      <div>
+        <h3>Types instead of dynamic</h3>
+        <p>
+          Every class, method and parameter keeps the type its declaration gives it, so the Dart analyzer checks your
+          calls. A type Dart cannot express becomes a named typedef with a comment that says what it was.
+        </p>
+      </div>
+      <div>
+        <h3>Both ways Dart calls JavaScript</h3>
+        <p>
+          dart:js_interop output compiles with dart2js and dart2wasm, which suits new code and WebAssembly builds.
+          package:js output keeps the shape of js_facade_gen's bindings for projects that already use them.
+        </p>
+      </div>
+      <div>
+        <h3>Tested on real libraries</h3>
+        <p>
+          Every change is tested on h3-js, Leaflet and three.js, from generating the bindings to running the Dart.
+          Across 26 popular npm packages, all 26 compile in dart:js_interop output.
+        </p>
+      </div>
+    </div>
   </section>
 
   <section class="wrap index" aria-labelledby="next-title">
@@ -149,6 +194,66 @@ const next = [
 
   .caption {
     max-width: none;
+  }
+
+  .runs,
+  .why {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding-top: clamp(4rem, 9vw, 6.5rem);
+  }
+
+  .section-head {
+    display: grid;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .codeblock--out {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .codeblock--out .codeblock-head {
+    color: color-mix(in srgb, var(--paper) 70%, transparent);
+  }
+
+  .codeblock--out .codeblock-head span:first-child {
+    color: var(--paper);
+  }
+
+  .out {
+    margin: 0;
+    padding: 1rem 1.25rem 1.15rem;
+    font-size: var(--text-sm);
+    line-height: 1.65;
+    overflow-x: auto;
+  }
+
+  .why-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .why-cols > div {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding-top: 1.1rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  .why-cols p {
+    color: var(--muted);
+  }
+
+  @media (max-width: 56rem) {
+    .why-cols {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
   }
 
   .index {

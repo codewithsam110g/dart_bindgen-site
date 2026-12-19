@@ -1,7 +1,6 @@
 ---
 import Docs from "../../layouts/Docs.astro";
 import Pipeline from "../../components/Pipeline.astro";
-import Passes from "../../components/Passes.astro";
 import Pair from "../../components/Pair.astro";
 import data from "../../data/examples.json";
 ---
@@ -14,16 +13,8 @@ import data from "../../data/examples.json";
   </p>
   <Pipeline />
 
-  <h2>The compiler's passes</h2>
   <p>
-    The work happens in three phases, and each phase hands one result to the next. The first phase only reads
-    TypeScript, the last only writes Dart, and everything that needs the whole program at once happens in between.
-  </p>
-  <Passes />
-  <p class="muted">
-    In watch mode (<code>-w</code>) the same passes run again on each change, but they reuse the results for every file
-    and statement that did not change, and only libraries whose content changed are written. The result is always the
-    same as a fresh run.
+    <a href="/docs/internals">Inside the compiler</a> breaks the model-building step into the passes that do it.
   </p>
 
   <h2>When Dart has no equivalent</h2>
@@ -39,6 +30,6 @@ import data from "../../data/examples.json";
   <p>
     Every change to dart_bindgen runs through its test suite, which checks the generated Dart with
     <code>dart analyze</code>, compiles it with dart2js and dart2wasm, and runs it against the real h3-js, Leaflet and
-    three.js libraries. The <a href="/test-results">test results</a> page shows the same checks on 26 npm packages.
+    three.js libraries. The <a href="/compatibility">compatibility</a> page shows the same checks on 26 npm packages.
   </p>
 </Docs>
