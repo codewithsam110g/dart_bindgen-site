@@ -24,16 +24,15 @@ Dart, then get them to install it or try it on their own `.d.ts`.
 | Packages `/packages` | A chart of Dart libraries per package and the full results table for the 26 real packages | Data from the generator repo's `docs/v2-real-packages.md` |
 | Docs `/docs/*` | Overview, Get started (verified against @types/leaflet and @types/three), Choosing an output, How it works (pipeline diagram), TypeScript to Dart (ten constructs generated at build time), Coming from js_facade_gen, Command line, Library API (planned; replaced by a generated reference at 2.0.0), Known limitations | Facts from the generator repo's README and docs; construct outputs from the pinned CLI |
 | Use cases `/use-cases` | Five situations dart_bindgen is built for, each with the output to use | Same |
-| Playground `/playground` | Edit a `.d.ts`, pick a target, see the Dart and the diagnostics as you type; shareable link | `dart_bindgen` 1.2.0 library API (`generate()` in a web worker) |
-| Convert `/convert` | Drop several `.d.ts` files or a folder, link dependency typings, download the Dart as a zip | 1.2.0 API |
-| Bindings `/bindings` | Ready-made bindings per package and version, each checked with `dart analyze`, dart2js and dart2wasm (D-41) | CI with the Dart SDK |
-| Gallery `/gallery` | Small Dart programs compiled with dart2js and dart2wasm that drive the real libraries in the page (Leaflet with an h3 grid, a three.js scene, marked) | CI with the Dart SDK |
+| Generator `/generator` | Type a `.d.ts` and see the Dart and the diagnostics as you type; drop several files or a folder; or enter an npm package name and fetch its typings from a CDN; all in the browser | `dart_bindgen` 1.2.0 library API (`generate()` in a web worker) |
+| Bindings `/bindings` | Ready-made, verifiable bindings for supported libraries; how they are distributed is being decided (replacing D-41) | Pending decision |
+| Live demos `/demos` | Small Dart programs compiled with dart2js and dart2wasm that drive the real libraries in the page (Leaflet with an h3 grid, a three.js scene, marked) | CI with the Dart SDK |
 
 Every page is its own static HTML document; there is no client-side routing.
 
-**Phase 1 (now):** the pages above, and a Playground page that shows the examples until 1.2.0 ships.
-**Phase 2 (with 1.2.0):** the working Playground and Convert.
-**Phase 3:** the Gallery and the Bindings catalogue, built in CI.
+**Phase 1 (now):** the pages above, and a Generator page that shows the examples until the generator runs (D-46: developed against a local build of dart_bindgen `dev`, deployed only with a published version).
+**Phase 2 (with 2.0.0):** the working Generator.
+**Phase 3:** Live demos (a fun and quirky subset of the supported libraries), built in CI. The bindings catalogue follows the distribution decision.
 **Later, maybe:** an in-browser terminal (just-bash) running the real CLI against a virtual file system.
 
 ## Design

@@ -14,7 +14,7 @@ const pages = [
   { href: "/examples", label: "Examples" },
   { href: "/use-cases", label: "Use cases" },
   { href: "/compatibility", label: "Compatibility" },
-  { href: "/playground", label: "Playground" },
+  { href: "/generator", label: "Generator" },
 ];
 const here = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isCurrent = (href: string) => here === href || (href === "/docs" && here.startsWith("/docs/"));
