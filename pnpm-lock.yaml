@@ -14,10 +14,13 @@ importers:
       astro:
         specifier: 7.4.14
         version: 7.4.14(yaml@2.9.1)
-    devDependencies:
       dart_bindgen:
-        specifier: 1.1.1
-        version: 1.1.1
+        specifier: file:.local/dart_bindgen.tgz
+        version: file:.local/dart_bindgen.tgz
+      fflate:
+        specifier: 0.8.3
+        version: 0.8.3
+    devDependencies:
       shiki:
         specifier: 4.6.0
         version: 4.6.0
@@ -946,8 +949,9 @@ packages:
     resolution: {integrity: sha512-0LrrStPOdJj+SPCCrGhzryycLjwcgUSHBtxNA8aIDxf0GLsRh1cKYhB00Gd1lDOS4yGH69+SNn13+TWbVHETFQ==}
     engines: {node: ^10 || ^12.20.0 || ^14.13.0 || >=15.0.0, npm: '>=7.0.0'}
 
-  dart_bindgen@1.1.1:
-    resolution: {integrity: sha512-DlTelomnea2iYUWDsdKAi2v+Re1UnI+KpygwC2n9U/ycHixZcsTVNDFzYiVHZ7rOuXaebPBMGrXMa4gx1so3xg==}
+  dart_bindgen@file:.local/dart_bindgen.tgz:
+    resolution: {integrity: sha512-0AzbZObKqx3t0fbEiClqRsCS/k67fzfraQKRkiPdrwRg9F5QWnP28AYU36EGz7a+PwHGYAkSmJdr8oiQ+pqebQ==, tarball: file:.local/dart_bindgen.tgz}
+    version: 1.1.1
     engines: {node: ^22.12.0 || >=24}
     hasBin: true
 
@@ -1042,6 +1046,9 @@ packages:
     peerDependenciesMeta:
       picomatch:
         optional: true
+
+  fflate@0.8.3:
+    resolution: {integrity: sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==}
 
   fill-range@7.1.1:
     resolution: {integrity: sha512-YsGpe3WHLK8ZYi4tWDg2Jy3ebRz2rXowDxnld4bkQB00cc/1Zw9AWnC0i9ztDJitivtQvaI9KaLyKrc+hBW0yg==}
@@ -2515,7 +2522,7 @@ snapshots:
     dependencies:
       css-tree: 2.2.1
 
-  dart_bindgen@1.1.1:
+  dart_bindgen@file:.local/dart_bindgen.tgz:
     dependencies:
       fast-glob: 3.3.3
       ts-morph: 28.0.0
@@ -2596,6 +2603,8 @@ snapshots:
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
       picomatch: 4.0.7
+
+  fflate@0.8.3: {}
 
   fill-range@7.1.1:
     dependencies:

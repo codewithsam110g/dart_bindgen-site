@@ -10,14 +10,17 @@
     "prebuild": "node scripts/generate-examples.mjs",
     "build": "astro build && node scripts/check-text.mjs",
     "preview": "astro preview",
-    "check": "node scripts/check-text.mjs"
+    "check": "node scripts/check-text.mjs",
+    "generator:local": "node scripts/use-local-generator.mjs",
+    "generator:published": "node scripts/use-local-generator.mjs --published"
   },
   "dependencies": {
     "@fontsource-variable/recursive": "5.3.1",
-    "astro": "7.4.14"
+    "astro": "7.4.14",
+    "dart_bindgen": "file:.local/dart_bindgen.tgz",
+    "fflate": "0.8.3"
   },
   "devDependencies": {
-    "dart_bindgen": "1.1.1",
     "shiki": "4.6.0"
   }
 }

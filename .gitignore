@@ -4,3 +4,4 @@ dist/
 .cache/
 src/data/examples.json
 .DS_Store
+.local/

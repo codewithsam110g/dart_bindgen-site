@@ -17,6 +17,33 @@ pnpm dev      # generates the examples, then serves the site at http://localhost
 pnpm build    # generates the examples, builds the static site into dist/, then checks the text
 ```
 
+## Which dart_bindgen build the site runs
+
+The Generator page runs dart_bindgen in the visitor's browser, and it needs the library API that comes with 2.0.0,
+which is not published yet. Until it is, the site develops against a local build of the generator's `dev` branch
+(D-46 in the generator repository), and `.local/` (git-ignored) holds the packed build:
+
+```bash
+pnpm generator:local       # builds ../dartify (or $DART_BINDGEN_REPO), packs it, installs it, records the commit
+pnpm generator:published   # installs the latest published dart_bindgen instead (2.0.0 or later), pinned exactly
+```
+
+Both write `src/data/generator-source.json`, which the Generator page prints, and `pnpm dev` and `pnpm build` refuse
+to run when it disagrees with the installed package. A public deployment uses only the `--published` form. A fresh
+clone needs `pnpm generator:local` once before `pnpm install`, because `package.json` points at `.local/`.
+
+## Testing the Generator page
+
+```bash
+node --test scripts/test-generator.mjs     # offline: the npm fetcher (fake jsDelivr), the share link, the file set
+node scripts/generator-e2e.mjs --port 9333 --site http://127.0.0.1:4321 --fixture <dir> --shots <dir>
+```
+
+`scripts/generator-e2e.mjs` drives the page in headless Chrome through the DevTools protocol: the editor in both
+outputs, a dropped folder (Leaflet with `@types/geojson` in its `node_modules`), the npm mode over the network, the
+share link, keyboard use and downloads, and screenshots at 1440 and 390 px in light and dark. The script's header
+explains how to start Chrome (with a throwaway profile) and the site.
+
 ## Licence
 
 Apache-2.0, like dart_bindgen itself. The example declarations under `examples/` are trimmed from the h3-js typings

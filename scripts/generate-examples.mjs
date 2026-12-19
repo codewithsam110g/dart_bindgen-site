@@ -14,6 +14,24 @@ const cliPackage = require.resolve("dart_bindgen/package.json");
 const cliVersion = JSON.parse(readFileSync(cliPackage, "utf8")).version;
 const cli = join(cliPackage, "..", "dist", "cli.js");
 
+// The Generator page names the build from src/data/generator-source.json, which
+// scripts/use-local-generator.mjs writes when it installs one. Refuse to run when
+// the file and the installed package disagree, so the page never names a build it
+// does not run.
+const sourcePath = join(root, "src", "data", "generator-source.json");
+let generatorSource;
+try {
+  generatorSource = JSON.parse(readFileSync(sourcePath, "utf8"));
+} catch {
+  throw new Error("src/data/generator-source.json is missing. Run: node scripts/use-local-generator.mjs");
+}
+if (generatorSource.version !== cliVersion) {
+  throw new Error(
+    `src/data/generator-source.json says dart_bindgen ${generatorSource.version} but ${cliVersion} is installed. ` +
+      "Run: node scripts/use-local-generator.mjs (or add --published)",
+  );
+}
+
 const examples = [
   { id: "h3", label: "h3-js", file: "h3.d.ts", source: "h3-js", args: [] },
   { id: "leaflet", label: "Leaflet", file: "leaflet.d.ts", source: "@types/leaflet", args: [] },
