@@ -1,0 +1,80 @@
+---
+import Base from "../../layouts/Base.astro";
+import { generatorBuild, loadDemos, withCode } from "../../data/demos";
+import "../../styles/demos.css";
+
+export async function getStaticPaths() {
+  const demos = await loadDemos();
+  return demos.map((demo) => ({ params: { id: demo.id }, props: { demo } }));
+}
+
+const { demo } = Astro.props;
+const build = generatorBuild();
+const base = `/demos/${demo.id}`;
+---
+
+<Base title={`${demo.title}: live demo, dart_bindgen`} description={demo.pitch}>
+  <div class="wrap demo" data-demo-root data-demo-id={demo.id} data-state="loading">
+    <header class="demo-head">
+      <h1>{demo.title}</h1>
+      <p class="muted">{demo.intro}</p>
+    </header>
+
+    <noscript><p class="demo-noscript">This demo is a program that runs in your browser, so it needs JavaScript.</p></noscript>
+    <p class="demo-problem" data-demo="problem" role="alert" hidden></p>
+
+    <div class="demo-work">
+      <section class="demo-play" aria-label="The running demo">
+        <Fragment set:html={demo.stageHtml} />
+        <p class="demo-status small muted" data-demo="status" role="status">Loading the demo.</p>
+      </section>
+      <section class="codeblock codeblock--dart demo-code" aria-label="Dart source of the demo">
+        <div class="codeblock-head"><span>main.dart</span><span>Dart</span></div>
+        <div class="code" set:html={demo.sourceHtml} />
+      </section>
+    </div>
+
+    <section class="demo-facts" aria-labelledby="demo-facts-title">
+      <h2 id="demo-facts-title">How it runs</h2>
+      <ul class="demo-notes">
+        {demo.notes.map((note) => <li set:html={withCode(note)} />)}
+      </ul>
+      <dl>
+        <div>
+          <dt>JavaScript library</dt>
+          <dd>
+            <code>{demo.library.package}</code>
+            {demo.library.version}, served from this site and not from a CDN, under its {demo.library.license} licence (<a
+              href={`${base}/lib/LICENSE`}>LICENSE</a
+            >).
+          </dd>
+        </div>
+        <div>
+          <dt>Bindings</dt>
+          <dd>
+            Generated from <code>{demo.typings.package}</code>
+            {demo.typings.version} by {build}. Read the generated file:
+            <a href={`${base}/bindings/${demo.bindings.library}`} data-demo="bindings-link">{demo.bindings.library}</a><span
+              data-demo="bindings-size"></span
+            >. The typings' {demo.typings.license} licence is in <a href={`${base}/bindings/LICENSE`}>the same folder</a>.
+          </dd>
+        </div>
+        <div>
+          <dt>Compiled with</dt>
+          <dd data-demo="compiler">Not loaded yet.</dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+
+  <script is:inline>
+    // The demo's own colours are read once when its program starts, so a change of
+    // theme while the page is open needs a fresh start.
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => location.reload());
+  </script>
+  <style is:inline set:html={demo.stageCss}></style>
+</Base>
+
+<script>
+  import "../../scripts/demos/run.ts";
+</script>

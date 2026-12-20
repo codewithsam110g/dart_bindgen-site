@@ -1,0 +1,260 @@
+/* The demo pages. A demo's own controls live in demos/<id>/stage.html and use the
+   classes below; the colours its program reads are in demos/<id>/stage.css. */
+
+/* -- The index ---------------------------------------------------------------- */
+
+.demo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--ink);
+}
+
+.demo-list li {
+  border-bottom: 1px solid var(--line);
+}
+
+.demo-list a {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+  gap: 0.35rem 2rem;
+  align-items: baseline;
+  padding-block: 1.25rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.demo-list-title {
+  font-size: var(--text-heading);
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  transition: color 160ms var(--ease);
+}
+
+.demo-list a:hover .demo-list-title {
+  color: var(--accent);
+}
+
+.demo-list-text {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.demo-list-text span:not(:first-child) {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 44rem) {
+  .demo-list a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* -- A demo page ---------------------------------------------------------------- */
+
+.demo {
+  --demo-col: 27rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+/* The title sits over the board and the intro over the source, on the same columns. */
+.demo-head {
+  display: grid;
+  grid-template-columns: minmax(0, var(--demo-col)) minmax(0, 1fr);
+  align-items: end;
+  gap: 0.5rem clamp(1.5rem, 3vw, 2.5rem);
+  padding-block: clamp(1.25rem, 2.5vw, 2rem) 0.25rem;
+}
+
+.demo-head h1 {
+  font-size: var(--text-heading);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.demo-head p {
+  max-width: 68ch;
+}
+
+.demo-noscript,
+.demo-problem {
+  max-width: none;
+  padding-left: 0.75rem;
+  border-left: 3px solid #b3261e;
+  font-weight: 560;
+}
+
+@media (prefers-color-scheme: dark) {
+  .demo-noscript,
+  .demo-problem {
+    border-left-color: #ff8a80;
+  }
+}
+
+.demo-work {
+  display: grid;
+  grid-template-columns: minmax(0, var(--demo-col)) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* The board stays in view while the source scrolls past it. */
+.demo-play {
+  position: sticky;
+  top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.demo-board {
+  max-width: calc((100dvh - 12rem) * 0.75);
+  min-width: min(100%, 20rem);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* matter-js sizes its canvas in pixels; the board scales it to the column. */
+.demo-board canvas {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+}
+
+.demo-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+}
+
+.demo-readout p {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.demo-readout output {
+  min-width: 2ch;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-readout .demo-btn {
+  margin-left: auto;
+}
+
+.demo-btn {
+  padding: 0.5rem 1.1rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 680;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 160ms var(--ease), background-color 160ms var(--ease);
+}
+
+.demo-btn:hover {
+  filter: brightness(1.1);
+}
+
+.demo-btn--quiet {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+.demo-status {
+  max-width: none;
+}
+
+.demo-code {
+  min-width: 0;
+}
+
+.demo-code .code pre {
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 60rem) {
+  .demo-head,
+  .demo-work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .demo-play {
+    position: static;
+  }
+
+  .demo-board {
+    max-width: none;
+  }
+}
+
+/* -- How it runs ---------------------------------------------------------------- */
+
+.demo-facts {
+  display: grid;
+  gap: 1.5rem;
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.demo-facts dl {
+  display: grid;
+  margin: 0;
+  border-top: 2px solid var(--ink);
+}
+
+.demo-facts dl > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
+  gap: 0.25rem 2rem;
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.demo-facts dt {
+  color: var(--muted);
+  font-weight: 560;
+}
+
+.demo-facts dd {
+  margin: 0;
+  max-width: 68ch;
+}
+
+.demo-notes {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.demo-notes li {
+  max-width: 68ch;
+}
+
+@media (max-width: 40rem) {
+  .demo-facts dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

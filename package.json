@@ -11,6 +11,10 @@
     "build": "astro build && node scripts/check-text.mjs",
     "preview": "astro preview",
     "check": "node scripts/check-text.mjs",
+    "demos:build": "node scripts/build-demos.mjs",
+    "demos:test": "node --test scripts/test-demos.mjs",
+    "check:deploy": "node scripts/check-deployable.mjs",
+    "build:deploy": "pnpm demos:build && pnpm build && pnpm check:deploy",
     "generator:local": "node scripts/use-local-generator.mjs",
     "generator:published": "node scripts/use-local-generator.mjs --published"
   },
@@ -21,6 +25,8 @@
     "fflate": "0.8.3"
   },
   "devDependencies": {
+    "@types/matter-js": "0.20.2",
+    "matter-js": "0.20.0",
     "shiki": "4.6.0"
   }
 }

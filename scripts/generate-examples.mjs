@@ -57,21 +57,8 @@ const targets = [
   { id: "package_js", flag: "package:js" },
 ];
 
-const theme = {
-  name: "bindgen",
-  type: "dark",
-  colors: { "editor.foreground": "#E9F1F7", "editor.background": "#00000000" },
-  tokenColors: [
-    { scope: ["comment", "punctuation.definition.comment"], settings: { foreground: "#9DB4C6" } },
-    { scope: ["keyword", "storage", "storage.type", "storage.modifier", "keyword.declaration"], settings: { foreground: "#FFCF80" } },
-    { scope: ["entity.name.type", "entity.name.class", "support.class", "support.type", "entity.other.inherited-class"], settings: { foreground: "#9EE6D9" } },
-    { scope: ["entity.name.function", "support.function", "meta.function-call"], settings: { foreground: "#A9D4FF" } },
-    { scope: ["string", "string.quoted"], settings: { foreground: "#C9F2A6" } },
-    { scope: ["constant.numeric", "constant.language"], settings: { foreground: "#FFB4A2" } },
-    { scope: ["storage.type.annotation", "meta.annotation", "punctuation.definition.annotation"], settings: { foreground: "#FFCF80" } },
-    { scope: ["punctuation", "keyword.operator"], settings: { foreground: "#C7D5E0" } },
-  ],
-};
+// The code colours are shared with the demo pages (src/data/demos.ts).
+const theme = JSON.parse(readFileSync(join(root, "src", "data", "shiki-theme.json"), "utf8"));
 
 const highlighter = await createHighlighter({ themes: [theme], langs: ["typescript", "dart"] });
 const highlight = (code, lang) => highlighter.codeToHtml(code, { lang, theme: "bindgen" });

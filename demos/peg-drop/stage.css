@@ -1,0 +1,12 @@
+/* The colours main.dart reads from the board (getComputedStyle on #stage). */
+[data-demo-id="peg-drop"] {
+  --peg: var(--ts-field);
+  --piece: var(--accent);
+  --rail: var(--muted);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-demo-id="peg-drop"] {
+    --peg: #5b9be0;
+  }
+}
