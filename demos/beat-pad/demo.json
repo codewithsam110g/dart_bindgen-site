@@ -7,7 +7,7 @@
   "shows": "overloaded methods that read and write the same setting, sound ids passed both ways, and a callback for the end of each sound",
   "notes": [
     "`Howl.play` returns the id of that one playing sound. The program gives the same id back to `rate` and to `once('end', …)`, so each pad stays lit for exactly as long as its own sound plays.",
-    "howler's `rate` reads or writes depending on its arguments, and `once` has four overloads, one for each kind of callback. The generator numbers them: `rate_1` reads, `rate_2` writes and `once_3` is the one for the end of a sound. The program keeps those names in four short helper functions.",
+    "howler's `rate` reads or writes depending on its arguments, and `once` has four overloads. The generator names an overload after its event only when at least two overloads each name a single event, and howler's declarations do not, so the numbers stay: `rate_1` reads, `rate_2` writes and `once_3` is the one for the end of a sound. The program keeps those names in four short helper functions.",
     "In Dart, `is` cannot tell one JavaScript type from another, because every JavaScript object is a `JSObject` there. Before it handles a key press, the program asks `isA<HTMLInputElement>()`, which makes the browser do the check."
   ],
   "libraries": [

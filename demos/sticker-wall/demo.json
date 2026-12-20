@@ -8,7 +8,7 @@
   "notes": [
     "`Star`, `Circle` and `Rect` are separate types in the bindings, and each one implements `Shape`, which implements `Node`, as the classes do in konva. A sticker is passed to `Group.add` as a `Shape` without a cast.",
     "konva's getter-setter methods, such as `width(...)` and `nodes(...)`, are typed `GetSet`, which is a JavaScript function in the bindings, so the program calls them with `callAsFunction` and gives the object first. Most of konva's config types have no typed factory, so the program builds them from maps with `jsify()`.",
-    "Events from every sticker bubble up to the stage, so one handler registered with `on_1` serves all of them. `Node.toJSON` and `Node.create` carry the whole layout to JavaScript and back as text."
+    "Events from every sticker bubble up to the stage, so one handler registered with `on_1` serves all of them. konva's overloads of `on` differ by their parameters, not by event names, so they keep numbers. `Node.toJSON` and `Node.create` carry the whole layout to JavaScript and back as text."
   ],
   "libraries": [
     {

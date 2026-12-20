@@ -73,6 +73,7 @@ void main() {
 
   var step = 0;
   var lastLit = steps - 1;
+  var running = false;
 
   // Tone.js calls this with the time, in audio-clock seconds, at which the step
   // must sound. The sounds are scheduled for that time, so they do not drift.
@@ -93,6 +94,9 @@ void main() {
     // highlight moves with what you hear.
     getDraw().schedule(
       (() {
+        // Tone.js stops its transport a moment after stop(), so a step can
+        // still be scheduled after Stop; its highlight is not shown.
+        if (!running) return;
         for (var row = 0; row < rows.length; row++) {
           cells[row][lastLit].classList.remove('now');
           cells[row][shown].classList.add('now');
@@ -107,7 +111,6 @@ void main() {
 
   final play = find('#play') as web.HTMLButtonElement;
   var started = false;
-  var running = false;
 
   // The audio context may only start after a click, and start() returns a
   // Promise.
@@ -123,8 +126,6 @@ void main() {
       getTransport().start();
     } else {
       getTransport().stop();
-      // Drop the highlights that are still waiting for their time.
-      getDraw().cancel();
       for (final line in cells) {
         line[lastLit].classList.remove('now');
       }

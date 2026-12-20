@@ -20,9 +20,9 @@ void setText(String selector, Object value) =>
 String token(String name) =>
     web.window.getComputedStyle(find('#stage')).getPropertyValue(name).trim();
 
-// Graphics.fill is overloaded, and the generator numbers the overloads: fill_2
-// takes a colour and an alpha. This is the only place that uses the numbered
-// name.
+// Graphics.fill is overloaded by its parameter types, so the generator keeps
+// numbers: fill_2 takes a colour and an alpha. This is the only place that uses
+// the numbered name.
 Graphics disc(Graphics g, double radius, String colour, double alpha) {
   g.circle(0, 0, radius);
   return g.fill_2(colour.toJS, alpha);

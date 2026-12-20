@@ -8,7 +8,7 @@
   "notes": [
     "Two libraries, two packages. `cellToBoundary` from h3-js returns the corners of a hexagon as a JavaScript array of `[lat, lng]` pairs, and Leaflet's `polygon` takes that same array, so the program passes it on without converting it.",
     "`fetch` and `json` return Promises, which `.toDart` turns into Futures. Leaflet's typings import the GeoJSON typings, and dart_bindgen generated those too, so the loaded file can be treated as a `FeatureCollection` and its features counted.",
-    "Leaflet's `on` has sixteen overloads, one for each kind of handler, and dart_bindgen numbers them. The program uses `on_9`, the one for mouse events, in a single helper."
+    "Leaflet's `on` has sixteen overloads. Six of them name a single event, such as `resize` or `tileerror`, and dart_bindgen names each after its event. The overload for mouse events lists nine event names, so it keeps its number, `on_9`, which the program uses in a single helper."
   ],
   "libraries": [
     {

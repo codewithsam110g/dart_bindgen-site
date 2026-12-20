@@ -3,6 +3,15 @@ export const ready = "window.Konva && Konva.stages.length === 1 && document.quer
 
 const layout = (page) => page.eval("JSON.parse(document.querySelector('#layout').value)");
 
+// A point (as fractions of the stage) at least 80 units away from every sticker, so that a click there
+// stamps a new one instead of selecting an old one or grabbing its resize handles.
+async function emptySpot(page, candidates) {
+  const taken = (await layout(page)).children.map((child) => [child.attrs.x, child.attrs.y]);
+  const free = candidates.find(([u, v]) => taken.every(([x, y]) => Math.hypot(x - u * 480, y - v * 360) > 80));
+  if (!free) throw new Error("no empty spot left on the wall for a click");
+  return free;
+}
+
 // Stamps a circle, a square and two stars, so the wall has something on it.
 export async function interact(page, { sleep }) {
   await page.eval("document.querySelector('#sticker-circle').click()");
@@ -11,8 +20,12 @@ export async function interact(page, { sleep }) {
   await page.eval("document.querySelector('#stamp').click()");
   await page.eval("document.querySelector('#sticker-star').click()");
   const box = await page.box("#stage");
-  await page.click(box.x + box.width * 0.3, box.y + box.height * 0.3);
-  await page.click(box.x + box.width * 0.7, box.y + box.height * 0.65);
+  const spots = [0.3, 0.7, 0.5, 0.15, 0.85].flatMap((u) => [0.3, 0.65, 0.5, 0.2, 0.8].map((v) => [u, v]));
+  for (let stamped = 2; stamped < 4; stamped++) {
+    const [u, v] = await emptySpot(page, spots);
+    await page.click(box.x + box.width * u, box.y + box.height * v);
+    await page.waitFor(`JSON.parse(document.querySelector('#layout').value).children.length === ${stamped + 1}`, 5000);
+  }
   await sleep(300);
 }
 

@@ -229,7 +229,7 @@ loader does not depend on them), and the text type of the `.dart` bindings files
 `demo.json` (the versions and licences must match `package.json` and the packages), `web/main.dart`, `stage.html`,
 `stage.css` and `check.mjs`; run `pnpm demos:build <id>`, then look at `/demos/<id>` and run
 `scripts/demos-e2e.mjs --demo <id>`. Put every numbered overload call in a helper at the top of the file, so that a
-rename of the generator's overload names touches one place per demo.
+change to the generator's overload names touches one place per demo.
 
 ### The demos (DM-2)
 
@@ -252,47 +252,49 @@ Rulings applied: no map tiles (the land is Natural Earth's 1:110m GeoJSON, uncha
 sounds are synthesised at build time by `demos/beat-pad/prepare.mjs` from sine waves and noise, CC0, with a licence
 note, so no sample is borrowed; three.js has its own budget with the reason written next to it; Phaser stays out.
 
-### Numbered overload calls, for the rename that brief OVL brings
+### Numbered overload calls, after brief OVL (D-57)
 
-Every numbered call is in one helper per demo, except Peg drop's, which keep the places Phase A put them. After the
-rename these names change or stay, as OVL decides.
+The local generator is the one with OVL (D-57): an overload gets a literal name when two or more overloads of its group
+each give a single string literal in their first distinguishing parameter, and every other overload keeps its number.
+The demos were rebuilt against it. Every numbered call is in one helper per demo, except Peg drop's, which keep the
+places Phase A put them. One call changed name; the rest keep their numbers, for the reasons below.
 
-| Demo | Calls | Where |
-|---|---|---|
-| Peg drop | `Events.on_14` (`collisionStart`), `Events.on_9` (`afterRender`), `Runner.run_1` (stays) | in `main()`, three lines |
-| Sticker wall | `Node.on_1` (event names and a handler; `on_2` would add a selector) | helper `onEvent` |
-| Hexagon map | `JS$Map.on_9` (the overload for mouse event handlers) | helper `onMouse` |
-| Sort race | none | |
-| Pocket sequencer | none | |
-| Beat pad | `Howl.rate_1` (read), `Howl.rate_2` (write, with and without a sound id), `Howl.once_3` (end-of-sound callback) | helpers `getRate`, `setRate`, `setSoundRate`, `onEnd` |
-| Wobbly planet | none | |
-| Firefly jar | `Graphics.fill_2` (colour and alpha) | helper `disc` |
+| Demo | Call | Now | Why |
+|---|---|---|---|
+| Peg drop | `Events.on_14` | `Events.on_collisionStart` | the event is a single literal and the name is free |
+| Peg drop | `Events.on_9` | stays `on_9` | matter-js declares `afterRender` twice, so the literal clashes and both overloads fall back (`on_9` and `on_19`) |
+| Peg drop | `Runner.run_1` | stays | the overloads differ by arity, not by a literal |
+| Sticker wall | `Node.on_1` | stays | konva's `on` is generic over the event name and the overloads differ by parameters |
+| Hexagon map | `JS$Map.on_9` | stays | the overload for mouse events lists nine event names in a union; six other overloads of Leaflet's `on` did get names (`on_resize`, `on_tileerror` and so on) |
+| Beat pad | `Howl.rate_1`, `rate_2`, `once_3` | stay | `rate` differs by arguments; of howler's `once` overloads only one is a single literal (`"load"`), and a name needs two |
+| Firefly jar | `Graphics.fill_2` | stays | the overloads differ by parameter types |
+| Sort race, Pocket sequencer, Wobbly planet | none | | |
 
 ### What the demos found in the generator and its inputs
 
 Each item has a reproduction in the report of the round that made this list; none is fixed here, because the generator
 repository is not changed from this one.
 
-1. **A barrel that re-exports a name explicitly loses it.** chart.js's `dist/types.d.ts` has `export * from './index.js'`
+1. **A barrel that re-exports a name explicitly loses it** (registered as I-17). chart.js's `dist/types.d.ts` has `export * from './index.js'`
    and `export * from './types/index.js'` and settles the clash with `export { Chart, … } from './types/index.js'`. The
    generated `types.dart` hides `Chart` from both exports, so the entry library has no `Chart`; Sort race imports
    `types/index.dart` instead. Minimal case: `entry.d.ts` with `export * from './index'; export { Chart } from
    './types/index'; export * from './types/index'`, where both files declare `Chart`, gives `export 'index.dart' hide
    Chart; export 'types/index.dart' hide Chart;`.
-2. **An interface merged with a class of the same name becomes two unrelated types.** pixi.js declares `Container` and
+2. **An interface merged with a class of the same name becomes two unrelated types** (I-20). pixi.js declares `Container` and
    `Application` that way. The class becomes `Container_2` and `Application_2` (with the constructor and the members),
    the interface keeps the name, and a subclass such as `Graphics` implements only the interface, so it has no `x`,
    `y`, `alpha` or `addChild`. Minimal case: `export interface Box { tag: string } export declare class Box<T = unknown>
    { constructor(); value: T } export declare class Crate extends Box { size: number }` gives `Box`, `Box_2<T>` and
    `Crate implements Box`, which has no `value`. Firefly jar casts between the halves.
-3. **The output tree of a linked typings package contains the package manager's folders.** Leaflet's output holds
+3. **The output tree of a linked typings package contains the package manager's folders** (RS-30). Leaflet's output holds
    `.pnpm/@types+geojson@7946.0.16/node_modules/@types/geojson/index.dart`, and pixi.js's holds
    `.pnpm/eventemitter3@5.0.4/…`, so the import path in Hexagon map is that long. Under a different install layout the
    path would differ, which makes imports depend on how the typings were installed.
-4. **Konva's `default` export is bound at `Konva.default`.** The typings end in `export default Konva`, and the bindings
+4. **Konva's `default` export is bound at `Konva.default`** (I-16). The typings end in `export default Konva`, and the bindings
    expose a getter on `Konva.default`, which the browser file does not define. The classes work because they are bound
    at `Konva.Stage` and so on; the getter was not used. (Checked in the page: `typeof Konva.default` is `undefined`.)
-5. **Several config types have no typed factory** (konva's `StageConfig` and shape configs, three.js's
+5. **Several config types have no typed factory** (RS-33) (konva's `StageConfig` and shape configs, three.js's
    `MeshStandardMaterialParameters`), and chart.js's option types are named placeholders (`DeepPartial` and others). The
    demos build those objects from maps with `jsify()`. This is how the bindings work today, listed so that it is a known
    limit and not a surprise.

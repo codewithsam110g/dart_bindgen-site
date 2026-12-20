@@ -1045,7 +1045,7 @@ packages:
     engines: {node: ^10 || ^12.20.0 || ^14.13.0 || >=15.0.0, npm: '>=7.0.0'}
 
   dart_bindgen@file:.local/dart_bindgen.tgz:
-    resolution: {integrity: sha512-/68XJUZHfb9pj08++XH5FucqwEzR0pv0UefyWCAotuxIvTzoiHNO084/1I35eu403t67QGkJXC1gUh/wNBRw7g==, tarball: file:.local/dart_bindgen.tgz}
+    resolution: {integrity: sha512-refpgvLa3edpth0pAuOjLNR96PRzkJUBDMVbeJd97+s4d0Wa3otVhrCjpXrtDCqOSbPVXFunItEx4NgbWDECkw==, tarball: file:.local/dart_bindgen.tgz}
     version: 1.1.1
     engines: {node: ^22.12.0 || >=24}
     hasBin: true

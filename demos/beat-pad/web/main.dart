@@ -16,8 +16,9 @@ web.Element find(String selector) => web.document.querySelector(selector)!;
 void setText(String selector, Object value) =>
     find(selector).textContent = '$value';
 
-// howler's rate and once are overloaded, and the generator numbers the
-// overloads. These helpers are the only places that use the numbered names.
+// howler's rate and once are overloaded. Their overloads differ by parameters
+// or by lists of event names, not by one event each, so the generator keeps
+// their numbers. These helpers are the only places that use them.
 double getRate(Howl howl) => howl.rate_1().toDouble();
 void setRate(Howl howl, double rate) => howl.rate_2(rate);
 void setSoundRate(Howl howl, double rate, num id) => howl.rate_2(rate, id);

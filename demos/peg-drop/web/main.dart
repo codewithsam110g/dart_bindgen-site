@@ -85,8 +85,8 @@ void main() {
   ];
   Composite.add(world, board.toJS);
 
-  // matter-js calls this Dart function for every new collision. The generated
-  // name on_14 is the overload of on typed for an engine's collisionStart.
+  // matter-js calls this Dart function for every new collision. The overload of
+  // on for an engine's collisionStart is named after that event.
   void onCollision(IEventCollision<Engine> event) {
     for (final pair in event.pairs.toDart) {
       for (final (a, b) in [
@@ -104,7 +104,7 @@ void main() {
     }
   }
 
-  Events.on_14(engine, 'collisionStart', onCollision.toJS);
+  Events.on_collisionStart(engine, 'collisionStart', onCollision.toJS);
 
   // After each frame, write the value of every bin on the canvas.
   void drawBinValues(JSAny? _) {
@@ -118,6 +118,8 @@ void main() {
     }
   }
 
+  // matter-js declares afterRender twice, so these overloads of on keep their
+  // numbers: on_9 is the first one, for a Render.
   Events.on_9(render, 'afterRender', drawBinValues.toJS);
 
   void drop(double x) {

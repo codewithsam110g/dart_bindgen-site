@@ -31,8 +31,9 @@ void setText(String selector, Object value) =>
 String token(String name) =>
     web.window.getComputedStyle(find('#stage')).getPropertyValue(name).trim();
 
-// Leaflet's on has sixteen overloads, one for each kind of handler; the one for
-// mouse events is the only numbered name this program uses.
+// Leaflet's on has sixteen overloads. Six name one event each and are named
+// after it. The one for mouse events lists nine event names, so it keeps its
+// number, and this helper is the only place that uses it.
 void onMouse(leaflet.JS$Map map, String event, JSFunction handler) =>
     map.on_9(event, handler);
 

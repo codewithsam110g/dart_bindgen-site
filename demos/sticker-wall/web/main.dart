@@ -16,8 +16,9 @@ import 'package:bindgen_konva/shapes/Transformer.dart';
 import 'package:bindgen_konva/types.dart' show Vector2d;
 import 'package:web/web.dart' as web;
 
-// The overloads of konva's on that the generator numbers (on_1 takes an event
-// name and a handler, on_2 adds a selector) are used in this one place.
+// konva's on is overloaded by its parameters, not by event names, so the
+// generator keeps numbers: on_1 takes an event name and a handler, on_2 adds a
+// selector. This is the one place that uses them.
 void onEvent(Node target, String names, JSFunction handler) =>
     target.on_1(names.toJS, handler);
 
