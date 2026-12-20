@@ -2,7 +2,9 @@
 // Dart SDK 3.13.7, package:js 0.6.7 and package:web 1.1.2, by tools/realPackages.ts).
 // `packageJsErrors` is the analyzer error count for package:js output; 0 means it
 // also compiled under dart2js. Every package compiled in js_interop output with
-// zero analyzer errors.
+// zero analyzer errors from an npm install; through pnpm or another symlinked
+// folder, phaser failed in 1.1.1 (fixed in 2.0.0). In 2.0.0 all 26 compile in
+// both outputs.
 export interface PackageResult {
   name: string;
   version: string;

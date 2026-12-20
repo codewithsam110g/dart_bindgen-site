@@ -32,7 +32,7 @@ import Docs from "../../layouts/Docs.astro";
         <tr>
           <th scope="row">On 26 real npm packages</th>
           <td>All 26 compile</td>
-          <td>9 compile today, and the rest are planned</td>
+          <td>9 compile in 1.1.1, and all 26 from 2.0.0</td>
         </tr>
         <tr>
           <th scope="row">How to select it</th>
@@ -60,14 +60,15 @@ import Docs from "../../layouts/Docs.astro";
 
   <h2>Why package:js output compiles less often</h2>
   <p>
-    <code>package:js</code> output fails more often because its bindings are Dart classes, and Dart checks classes more
+    In 1.1.1, <code>package:js</code> output fails more often because its bindings are Dart classes, and Dart checks classes more
     strictly than TypeScript checks the declarations they come from. In a Dart class, an overriding method must accept
     at least the types that the method it overrides accepts, a field cannot share its name with a method, and a class
     cannot inherit from itself. TypeScript allows all three, and large libraries use them.
   </p>
   <p>
     Extension types, which <code>dart:js_interop</code> output uses, do not have these rules, and the few rules they do
-    have were handled one by one. The same work for <code>package:js</code> output is planned, so that both outputs
-    compile for the same libraries.
+    have were handled one by one. 2.0.0 does the same for <code>package:js</code> output: where Dart's class rules leave
+    no other way, it leaves out a supertype or widens a type argument, and says so in a comment and a named
+    diagnostic. All 26 packages then compile in both outputs.
   </p>
 </Docs>

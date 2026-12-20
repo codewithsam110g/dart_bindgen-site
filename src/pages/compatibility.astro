@@ -18,10 +18,14 @@ const packageJsStatus = (errors: number) =>
   <section class="wrap page-head">
     <h1>Compatibility with 26 npm packages</h1>
     <p class="muted">
-      All 26 packages compile without analyzer errors in dart:js_interop output, and 9 of them compile in package:js
-      output today. Making the other 17 compile in package:js output is planned for 2.0.0. For each package, bindings
-      were generated in both outputs, checked with dart analyze, and compiled with dart2js in a program that imports
-      every generated library.
+      In 1.1.1, all 26 packages compile without analyzer errors in dart:js_interop output, and 9 of them compile in
+      package:js output. In 2.0.0, all 26 compile in both outputs. For each package, bindings were generated in both
+      outputs, checked with dart analyze, and compiled with dart2js in a program that imports every generated library.
+    </p>
+    <p class="muted">
+      One exception in 1.1.1: phaser does not compile in dart:js_interop output when it is installed with pnpm or read
+      through another symlinked folder, because the link makes dart_bindgen read its typings twice. 2.0.0 reads each
+      file once, and all 26 packages compile from a pnpm install too.
     </p>
     <p class="muted">
       The bindings from these runs are test output and cannot be downloaded here. Ready-made bindings for openly
@@ -71,11 +75,12 @@ const packageJsStatus = (errors: number) =>
   </section>
 
   <section class="wrap section" aria-labelledby="table-title">
-    <h2 id="table-title">Results for each package</h2>
+    <h2 id="table-title">Results for each package in 1.1.1</h2>
     <p class="muted">
-      In package:js output, {packageJsCompiles} of the 26 packages compile. Most of the others fail because Dart checks
-        classes more strictly than extension types, and <a href="/docs/outputs">Choosing an output</a> explains that
-        difference and when each output fits.
+      In 1.1.1's package:js output, {packageJsCompiles} of the 26 packages compile. Most of the others fail because Dart
+        checks classes more strictly than extension types. 2.0.0 makes all 26 compile: where Dart's class rules leave no
+        other way, it leaves out a supertype or widens a type argument, and says so in a comment and a named diagnostic.
+        <a href="/docs/outputs">Choosing an output</a> explains the difference and when each output fits.
     </p>
     <div class="table-scroll">
       <table>
