@@ -33,7 +33,7 @@
       },
       "bindings": {
         "package": "bindgen_chart_js",
-        "library": "types/index.dart"
+        "library": "types.dart"
       }
     }
   ],

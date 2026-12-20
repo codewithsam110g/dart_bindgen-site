@@ -8,7 +8,7 @@
   "notes": [
     "`app.init` returns a JavaScript Promise. `.toDart` turns it into a Future, so the program can `await` it before it touches the canvas.",
     "`app.ticker.add` takes a Dart function, passed with `.toJS`, and pixi.js calls it every frame with the `Ticker`, whose `deltaMS` is the time step. Catching a firefly is a listener on that firefly's own display object, `shape.on('pointerdown', ...)`.",
-    "pixi.js declares `Container` and `Application` each as an interface plus a class of the same name, and the generator keeps the two halves as separate types, `Container` and `Container_2`, `Application` and `Application_2`. Both halves describe one JavaScript object, so the program views it through the half that has the member it needs, with `as`."
+    "`Application` and `Container` are each one type in the bindings, as they are in pixi.js, so a `Graphics` has the `x`, `y`, `alpha` and `scale` of a `Container`, and the program creates the `Application`, reads its `stage` and `ticker` and adds children to the stage without a cast between types. Two casts remain, both for placeholders: the canvas, which pixi.js types through the renderer's type parameter, and the options object, which is built from a map."
   ],
   "libraries": [
     {

@@ -246,7 +246,7 @@ bindings decided what was possible; the right-hand column says what the finished
 | Pocket sequencer | Sound | A 16-step drum and bass pattern that you edit by clicking cells. | tone 15.1.22 (ships its types) | `await` on `Tone.start()`, a callback that Tone.js schedules and Dart answers on every step, the instrument class chain, a grid built with `package:web` |
 | Beat pad | Sound | Eight pads and eight keys that play drum sounds, with a speed control. | howler 2.2.4 (`@types/howler` 2.2.13), sounds made at build time | Overloaded methods (`rate` reads and writes), sound ids passed both ways, end-of-sound events, `isA` |
 | Wobbly planet | 3D and games | A planet whose surface breathes under your pointer, with sliders for the detail and the size of the waves. | three 0.187.0 (`@types/three` 0.187.0) | Dart writing every vertex into a typed array each frame, the `Object3D` hierarchy, an ES-module library loaded through a shim, the double-versus-int difference under dart2wasm |
-| Firefly jar | 3D and games | Fireflies drift around a jar and blink out after a few seconds; catch as many as you can. | pixi.js 8.23.0 (8.24.0 is the newest; ships its types) | `await` on `app.init()`, a ticker callback that receives the time step, pointer events on display objects, and the interface-plus-class split of pixi.js's types |
+| Firefly jar | 3D and games | Fireflies drift around a jar and blink out after a few seconds; catch as many as you can. | pixi.js 8.23.0 (8.24.0 is the newest; ships its types) | `await` on `app.init()`, a ticker callback that receives the time step, pointer events on display objects, `Graphics`, `Container` and `Application` as single merged types |
 
 Rulings applied: no map tiles (the land is Natural Earth's 1:110m GeoJSON, unchanged, with its licence note); Beat pad's
 sounds are synthesised at build time by `demos/beat-pad/prepare.mjs` from sine waves and noise, CC0, with a licence
@@ -272,31 +272,39 @@ places Phase A put them. One call changed name; the rest keep their numbers, for
 
 ### What the demos found in the generator and its inputs
 
-Each item has a reproduction in the report of the round that made this list; none is fixed here, because the generator
-repository is not changed from this one.
+Found while building the demos and registered in the generator repository. The state below is the one after its EXP
+and I-20 briefs (D-58, D-59, D-60), with the demos rebuilt on the generator's `dev` at `c4d8545`. Each fix was checked
+by running the minimal case again.
 
-1. **A barrel that re-exports a name explicitly loses it** (registered as I-17). chart.js's `dist/types.d.ts` has `export * from './index.js'`
-   and `export * from './types/index.js'` and settles the clash with `export { Chart, … } from './types/index.js'`. The
-   generated `types.dart` hides `Chart` from both exports, so the entry library has no `Chart`; Sort race imports
-   `types/index.dart` instead. Minimal case: `entry.d.ts` with `export * from './index'; export { Chart } from
-   './types/index'; export * from './types/index'`, where both files declare `Chart`, gives `export 'index.dart' hide
-   Chart; export 'types/index.dart' hide Chart;`.
-2. **An interface merged with a class of the same name becomes two unrelated types** (I-20). pixi.js declares `Container` and
-   `Application` that way. The class becomes `Container_2` and `Application_2` (with the constructor and the members),
-   the interface keeps the name, and a subclass such as `Graphics` implements only the interface, so it has no `x`,
-   `y`, `alpha` or `addChild`. Minimal case: `export interface Box { tag: string } export declare class Box<T = unknown>
-   { constructor(); value: T } export declare class Crate extends Box { size: number }` gives `Box`, `Box_2<T>` and
-   `Crate implements Box`, which has no `value`. Firefly jar casts between the halves.
-3. **The output tree of a linked typings package contains the package manager's folders** (RS-30). Leaflet's output holds
-   `.pnpm/@types+geojson@7946.0.16/node_modules/@types/geojson/index.dart`, and pixi.js's holds
+1. **A barrel that re-exports a name explicitly lost it (I-17): fixed (D-59).** chart.js's `dist/types.d.ts` settles a
+   clash between two `export *` lines with `export { Chart, … } from ./types/index.js`. The generated `types.dart` used
+   to hide `Chart` from both exports, so the entry library had no `Chart`. It now exports it, and Sort race imports
+   `types.dart`. The minimal case (`entry.d.ts` with `export * from ./index; export { Chart } from ./types/index;
+   export * from ./types/index`, both files declaring `Chart`) now gives `export index.dart hide Chart; export
+   types/index.dart;`.
+2. **An interface merged with a class of the same name became two unrelated types (I-20): fixed (D-60).** pixi.js
+   declares `Container` and `Application` that way. They are single types now, `Graphics` has `x`, `y`, `alpha`,
+   `scale`, `eventMode` and `cursor`, `Container` has `addChild`, and Firefly jar has no casts between halves. The minimal case
+   (`export interface Box { tag: string } export declare class Box<T = unknown> { constructor(); value: T } export declare
+   class Crate extends Box { size: number }`) gives one `Box<T>` with `value` and `tag`, and `Crate implements Box`.
+3. **The output tree of a linked typings package contains the package manager's folders (RS-30): open.** Leaflet's output
+   holds `.pnpm/@types+geojson@7946.0.16/node_modules/@types/geojson/index.dart`, and pixi.js's holds
    `.pnpm/eventemitter3@5.0.4/…`, so the import path in Hexagon map is that long. Under a different install layout the
    path would differ, which makes imports depend on how the typings were installed.
-4. **Konva's `default` export is bound at `Konva.default`** (I-16). The typings end in `export default Konva`, and the bindings
-   expose a getter on `Konva.default`, which the browser file does not define. The classes work because they are bound
-   at `Konva.Stage` and so on; the getter was not used. (Checked in the page: `typeof Konva.default` is `undefined`.)
-5. **Several config types have no typed factory** (RS-33) (konva's `StageConfig` and shape configs, three.js's
+4. **Konva's `default` export was bound at `Konva.default` (I-16): fixed by `--root-is-default` (D-58), which these demos do
+   not need.** The bindings' `Konva` accessor binds `Konva.default` without the option and `Konva` with it (checked in
+   the page: `typeof Konva.default` is `undefined`). It is the only difference between the two outputs: the other 33
+   files are identical, and every class Sticker wall uses binds as `Konva.Stage`, `Konva.Layer` and so on either way.
+   The demo never reads the accessor, so its build is unchanged. The generator's own real-package run generates konva
+   with the option (`tools/realPackages.ts`); if the ready-made package is built the same way, the demo's downloadable
+   bindings differ from it in that one line. The
+   output also has an `index.dart` now (I-18) that exports the accessor; the demo imports the class files directly.
+5. **Several config types have no typed factory (RS-33): open** (konva's `StageConfig` and shape configs, three.js's
    `MeshStandardMaterialParameters`), and chart.js's option types are named placeholders (`DeepPartial` and others). The
-   demos build those objects from maps with `jsify()`. This is how the bindings work today, listed so that it is a known
-   limit and not a surprise.
+   demos build those objects from maps with `jsify()`, and Sort race keeps its hand-written `Dataset` extension type
+   for the same reason.
 6. **A typings error carried into the bindings.** `@types/matter-js` 0.20.2 declares `Runner.run(engine)`, which
-   matter-js 0.20.0 no longer accepts (found in Phase A).
+   matter-js 0.20.0 no longer accepts (found in Phase A). Not a generator matter.
+7. **A placeholder that is not registered.** pixi.js types `Application.canvas` as `R["canvas"]`, an indexed access on
+   the renderer's type parameter, and the bindings name it `UnrepresentableRCanvas`, so Firefly jar casts it to
+   `HTMLCanvasElement`. It is the one cast that is left between pixi.js types and the DOM.

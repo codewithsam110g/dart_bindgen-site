@@ -28,13 +28,6 @@ Graphics disc(Graphics g, double radius, String colour, double alpha) {
   return g.fill_2(colour.toJS, alpha);
 }
 
-// pixi.js declares Container and Application as an interface plus a class of
-// the same name, and the bindings keep the two halves as separate types:
-// Container and Container_2, Application and Application_2. Both describe one
-// JavaScript object, so the program views it through the half that has the
-// member it needs.
-typedef Node = Container_2<JSAny?>;
-
 class Firefly {
   Firefly(this.shape)
     : x = 40 + random.nextDouble() * (width - 80),
@@ -44,7 +37,6 @@ class Firefly {
       phase = random.nextDouble() * 2 * pi;
 
   final Graphics shape;
-  late final node = shape as Node;
   double x, y, angle, life, phase;
   double age = 0;
   bool caught = false;
@@ -57,7 +49,7 @@ class Firefly {
 }
 
 void main() async {
-  final app = Application_2<JSAny?>();
+  final app = Application<JSAny?>();
   // init is asynchronous in pixi.js 8: a JavaScript Promise, awaited as a
   // Future.
   await app
@@ -73,7 +65,9 @@ void main() async {
             as ApplicationOptions,
       )
       .toDart;
-  final stage = app.stage as Node;
+  final stage = app.stage;
+  // The canvas is typed by the renderer's type parameter, which Dart cannot
+  // spell, so the bindings name it with a placeholder and it is cast here.
   find('#stage').append(app.canvas as web.HTMLCanvasElement);
   // Lets the PixiJS devtools extension find the application.
   web.window.setProperty('__PIXI_APP__'.toJS, app);
@@ -91,7 +85,7 @@ void main() async {
     final shape = Graphics();
     disc(shape, 20, token('--glow'), 0.18);
     disc(shape, 5, token('--firefly'), 1);
-    (shape as FederatedOptions)
+    shape
       ..eventMode = 'static'
       ..cursor = 'pointer'.toJS;
     final firefly = Firefly(shape);
@@ -123,7 +117,7 @@ void main() async {
           : f.age > f.life
           ? 1 - (f.age - f.life) / 500
           : 1.0;
-      f.node
+      f.shape
         ..x = f.x
         ..y = f.y
         ..alpha = (blink * fade).clamp(0, 1)
@@ -139,7 +133,7 @@ void main() async {
     }
   }
 
-  (app as Application).ticker.add(tick.toJS);
+  app.ticker.add(tick.toJS);
 
   find('#catch-one').addEventListener(
     'click',

@@ -3,9 +3,7 @@
 import 'dart:js_interop';
 import 'dart:math';
 
-// The entry file types.dart does not export Chart yet (a generator defect), so
-// this imports the file that declares it.
-import 'package:bindgen_chart_js/types/index.dart';
+import 'package:bindgen_chart_js/types.dart';
 import 'package:web/web.dart' as web;
 
 // Each algorithm is a generator: it sorts the list in place and yields the two
