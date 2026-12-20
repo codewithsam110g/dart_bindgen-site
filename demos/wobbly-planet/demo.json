@@ -1,0 +1,51 @@
+{
+  "id": "wobbly-planet",
+  "title": "Wobbly planet",
+  "order": 7,
+  "pitch": "A planet whose surface breathes under your pointer, with sliders for the detail and the size of the waves.",
+  "intro": "Move the pointer over the planet to push its surface, and use the sliders to change how finely it is cut and how high the waves go. The planet is drawn by three.js, a JavaScript library, and the Dart program that shapes it is shown with the planet.",
+  "shows": "Dart writing the vertices of a three.js mesh into a typed array on every frame, and a Dart class hierarchy that follows three.js",
+  "notes": [
+    "On every frame the program moves each vertex, keeps the new positions in a `Float32List` and hands the list to `BufferAttribute.copyArray` with `.toJS`. A number read back from JavaScript, such as `position.count`, is a double under dart2wasm, so the program turns it into an int before it prints it.",
+    "The lights, the mesh and the scene are all `Object3D` in the bindings, as they are in three.js, so one `add` takes them all. `WebGLRendererParameters` has a typed factory, but `MeshStandardMaterialParameters` has none, so the material's options are a map turned into a JavaScript object with `jsify()`.",
+    "three.js ships only ES modules, and the bindings address a global called `THREE`. The demo build writes a short module that imports three.js and sets that global, and the page loads it like any other script."
+  ],
+  "libraries": [
+    {
+      "package": "three",
+      "version": "0.187.0",
+      "license": "MIT",
+      "global": "THREE",
+      "shim": {
+        "entry": "build/three.module.js",
+        "with": [
+          "build/three.core.js"
+        ]
+      },
+      "typings": {
+        "package": "@types/three",
+        "version": "0.187.0",
+        "license": "MIT",
+        "entries": [
+          "index.d.ts"
+        ],
+        "flags": [
+          "--js-root",
+          "THREE"
+        ]
+      },
+      "bindings": {
+        "package": "bindgen_types_three",
+        "library": "index.dart"
+      }
+    }
+  ],
+  "compilers": [
+    "wasm",
+    "js"
+  ],
+  "budget": {
+    "kb": 350,
+    "reason": "three.js ships its browser build unminified (no .min file): 2.0 MB raw, 307 KB compressed, nine tenths of the download"
+  }
+}

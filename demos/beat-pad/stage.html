@@ -1,0 +1,20 @@
+<div class="demo-bar">
+  <label class="demo-field">
+    <span class="muted">Speed</span>
+    <input class="demo-range" type="range" id="speed" min="0.5" max="2" step="0.05" value="1" aria-label="Playback speed" />
+    <output id="speed-out">1.00</output>
+  </label>
+  <p class="demo-score"><span class="muted">Hits</span> <output id="hits">0</output></p>
+</div>
+<div class="demo-board pads" id="stage" role="group" aria-label="Drum pads">
+  <button type="button" class="pad" data-sound="kick" data-key="q" disabled><span class="pad-name">Kick</span><kbd>Q</kbd></button>
+  <button type="button" class="pad" data-sound="snare" data-key="w" disabled><span class="pad-name">Snare</span><kbd>W</kbd></button>
+  <button type="button" class="pad" data-sound="hat" data-key="e" disabled><span class="pad-name">Hat</span><kbd>E</kbd></button>
+  <button type="button" class="pad" data-sound="open hat" data-key="r" disabled><span class="pad-name">Open hat</span><kbd>R</kbd></button>
+  <button type="button" class="pad" data-sound="clap" data-key="a" disabled><span class="pad-name">Clap</span><kbd>A</kbd></button>
+  <button type="button" class="pad" data-sound="low tom" data-key="s" disabled><span class="pad-name">Low tom</span><kbd>S</kbd></button>
+  <button type="button" class="pad" data-sound="high tom" data-key="d" disabled><span class="pad-name">High tom</span><kbd>D</kbd></button>
+  <button type="button" class="pad" data-sound="bell" data-key="f" disabled><span class="pad-name">Bell</span><kbd>F</kbd></button>
+</div>
+<p class="demo-result" id="note" role="status">Loading the sounds.</p>
+<p class="demo-result muted small" id="last-line">Last sound id <output id="last">none yet</output></p>

@@ -1,0 +1,27 @@
+/* The colours main.dart reads from the page. */
+[data-demo-id="wobbly-planet"] {
+  --demo-aspect: 1;
+  --sea: #17406f;
+  --land: #0a6f69;
+  --peak: #e1eaf0;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-demo-id="wobbly-planet"] {
+    --sea: #3f7fc4;
+    --land: #4fd1c5;
+    --peak: #ffffff;
+  }
+}
+
+[data-demo-id="wobbly-planet"] .planet {
+  aspect-ratio: 1 / 1;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+[data-demo-id="wobbly-planet"] .planet canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}

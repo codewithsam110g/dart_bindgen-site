@@ -1,0 +1,48 @@
+{
+  "id": "firefly-jar",
+  "title": "Firefly jar",
+  "order": 8,
+  "pitch": "Fireflies drift around a jar and blink out after a few seconds; catch as many as you can.",
+  "intro": "Click or tap a firefly to catch it. The ones you miss fade away. The scene is drawn by pixi.js, a JavaScript library, and the Dart program that runs the game is shown with the jar.",
+  "shows": "an `await` on a JavaScript Promise, a ticker callback that receives the time step, and pointer events on display objects",
+  "notes": [
+    "`app.init` returns a JavaScript Promise. `.toDart` turns it into a Future, so the program can `await` it before it touches the canvas.",
+    "`app.ticker.add` takes a Dart function, passed with `.toJS`, and pixi.js calls it every frame with the `Ticker`, whose `deltaMS` is the time step. Catching a firefly is a listener on that firefly's own display object, `shape.on('pointerdown', ...)`.",
+    "pixi.js declares `Container` and `Application` each as an interface plus a class of the same name, and the generator keeps the two halves as separate types, `Container` and `Container_2`, `Application` and `Application_2`. Both halves describe one JavaScript object, so the program views it through the half that has the member it needs, with `as`."
+  ],
+  "libraries": [
+    {
+      "package": "pixi.js",
+      "version": "8.23.0",
+      "license": "MIT",
+      "global": "PIXI",
+      "scripts": [
+        "dist/pixi.min.js"
+      ],
+      "typings": {
+        "package": "pixi.js",
+        "version": "8.23.0",
+        "license": "MIT",
+        "entries": [
+          "lib/index.d.ts"
+        ],
+        "flags": [
+          "--js-root",
+          "PIXI"
+        ]
+      },
+      "bindings": {
+        "package": "bindgen_pixi_js",
+        "library": "index.dart"
+      }
+    }
+  ],
+  "compilers": [
+    "wasm",
+    "js"
+  ],
+  "budget": {
+    "kb": 250,
+    "reason": "pixi.js is a rendering engine: its browser file is 198.6 KB compressed, nine tenths of the download"
+  }
+}

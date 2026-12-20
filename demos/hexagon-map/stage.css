@@ -1,0 +1,55 @@
+/* The colours main.dart reads from the page, and Leaflet's container in the site's colours. */
+[data-demo-id="hexagon-map"] {
+  --demo-aspect: 1;
+  --sea: #cfe0ea;
+  --land: #b7cbd6;
+  --hex: #0a6f69;
+  --ring: #0a6f69;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-demo-id="hexagon-map"] {
+    --sea: #0f2433;
+    --land: #27465c;
+    --hex: #4fd1c5;
+    --ring: #4fd1c5;
+  }
+}
+
+[data-demo-id="hexagon-map"] .hexmap {
+  aspect-ratio: 1 / 1;
+  cursor: crosshair;
+}
+
+[data-demo-id="hexagon-map"] .hexmap.leaflet-container {
+  background: var(--sea);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+[data-demo-id="hexagon-map"] .hexmap .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  color: var(--muted);
+}
+
+[data-demo-id="hexagon-map"] .hexmap .leaflet-control-attribution a {
+  color: var(--accent);
+}
+
+[data-demo-id="hexagon-map"] .hexmap-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+[data-demo-id="hexagon-map"] .hexmap-facts dt {
+  color: var(--muted);
+}
+
+[data-demo-id="hexagon-map"] .hexmap-facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

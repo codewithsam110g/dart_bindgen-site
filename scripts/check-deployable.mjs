@@ -9,9 +9,9 @@
 // built with `pnpm demos:build` against a local generator is refused here, so it
 // cannot be uploaded by mistake.
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { deployProblems, listDemoIds, readDemo, sha384 } from "./lib/demos.mjs";
+import { deployProblems, listDemoIds, readDemo, sha384, walkFiles } from "./lib/demos.mjs";
 
 const { values } = parseArgs({ options: { root: { type: "string" } } });
 const root = resolve(values.root ?? join(import.meta.dirname, ".."));
@@ -42,21 +42,27 @@ for (const id of ids) {
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   for (const reason of deployProblems(manifest, generatorSource)) problems.push(`${where}: ${reason}`);
 
-  const listed = [
-    ...manifest.library.files,
-    ...Object.values(manifest.builds).flatMap((build) => build?.files ?? []),
-  ];
-  for (const file of listed) {
-    const path = join(root, "dist", "demos", id, file.path);
+  // The files in dist/ must be exactly the files the build listed: none missing, none changed, none added.
+  const folder = join(root, "dist", "demos", id);
+  const listed = new Map(manifest.files.map((file) => [file.path, file]));
+  for (const file of manifest.files) {
+    const path = join(folder, file.path);
     if (!existsSync(path)) {
       problems.push(`${where}: ${file.path} is listed in the manifest but missing from dist/`);
     } else if (statSync(path).size !== file.bytes || sha384(readFileSync(path)) !== file.sha384) {
       problems.push(`${where}: ${file.path} in dist/ is not the file the manifest describes`);
     }
   }
-  const budget = readDemo(root, id).budget.kb * 1024;
-  if (manifest.budget?.worstPathBrotli > budget) {
-    problems.push(`${where}: ${(manifest.budget.worstPathBrotli / 1024).toFixed(1)} KB compressed is over its ${budget / 1024} KB budget`);
+  // manifest.json describes the rest, and index.html is the demo's page, which Astro writes into the same folder.
+  for (const path of walkFiles(folder).map((file) => relative(folder, file))) {
+    if (path !== "manifest.json" && path !== "index.html" && !listed.has(path)) problems.push(`${where}: ${path} is in dist/ but the build did not write it`);
+  }
+  const budget = readDemo(root, id).budget;
+  if (manifest.budget?.worstPathBrotli > budget.kb * 1024) {
+    problems.push(`${where}: ${(manifest.budget.worstPathBrotli / 1024).toFixed(1)} KB compressed is over its ${budget.kb} KB budget`);
+  }
+  if (budget.assetsKb && manifest.budget?.assetsBrotli > budget.assetsKb * 1024) {
+    problems.push(`${where}: its data is ${(manifest.budget.assetsBrotli / 1024).toFixed(1)} KB compressed, over its ${budget.assetsKb} KB budget`);
   }
 }
 

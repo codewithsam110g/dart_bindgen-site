@@ -3,16 +3,24 @@
 // WebAssembly, makes no request outside the site, and is photographed at desktop
 // and phone widths in light and dark.
 //
-//   Start Chrome yourself, with a throwaway profile, for example:
+//   Start Chrome yourself, with a throwaway profile, for example (the autoplay flag lets the
+//   sound demos start their audio without a real click):
 //     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
-//       --no-first-run --user-data-dir=/tmp/demo1-chrome --remote-debugging-port=9444 about:blank
+//       --no-first-run --autoplay-policy=no-user-gesture-required --user-data-dir=/tmp/demo1-chrome \
+//       --remote-debugging-port=9444 about:blank
 //   Build the demos (pnpm demos:build) and serve the site (pnpm dev or pnpm preview), then:
 //     node scripts/demos-e2e.mjs --port 9444 --site http://127.0.0.1:4321 --shots /tmp/demo1-shots \
-//       [--only run,fallback,shots]
+//       [--demo peg-drop,sort-race] [--only run,fallback,shots]
+//
+// Each demo has a check.mjs next to its demo.json. It exports `ready` (a JavaScript expression that
+// is true once the demo's own controls are live), `interact(page)` (puts the demo in a state worth
+// photographing; `settle` is how many milliseconds to wait before the photograph, 1500 by default) and `check(page)` (uses the demo and throws when it does not behave; it returns a
+// sentence about what it saw).
 //
 // Scenarios print what they saw, and the process exits non-zero when one fails.
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
 const { values: options } = parseArgs({
@@ -20,13 +28,13 @@ const { values: options } = parseArgs({
     port: { type: "string", default: "9444" },
     site: { type: "string", default: "http://127.0.0.1:4321" },
     shots: { type: "string", default: "/tmp/demo1-shots" },
-    demo: { type: "string", default: "peg-drop" },
+    demo: { type: "string", default: "all" },
     only: { type: "string", default: "run,fallback,shots" },
   },
 });
 const scenarios = options.only.split(",");
 const base = `http://127.0.0.1:${options.port}`;
-const demoUrl = (query = "") => `${options.site}/demos/${options.demo}${query}`;
+const demoUrl = (id, query = "") => `${options.site}/demos/${id}${query}`;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // -- A minimal DevTools client ------------------------------------------------
@@ -107,6 +115,29 @@ async function openPage({ beforeLoad } = {}) {
       writeFileSync(path, Buffer.from(data, "base64"));
       return path;
     },
+    // Trusted mouse input through the DevTools protocol, for libraries that ignore synthetic events.
+    async mouse(type, x, y) {
+      await send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
+    },
+    async click(x, y) {
+      await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+      await page.mouse("mousePressed", x, y);
+      await page.mouse("mouseReleased", x, y);
+    },
+    async drag(x, y, toX, toY, steps = 8) {
+      await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+      await page.mouse("mousePressed", x, y);
+      for (let i = 1; i <= steps; i++) await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + ((toX - x) * i) / steps, y: y + ((toY - y) * i) / steps, button: "left", buttons: 1 });
+      await page.mouse("mouseReleased", toX, toY);
+    },
+    async key(key) {
+      await send("Input.dispatchKeyEvent", { type: "keyDown", key, text: key });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", key });
+    },
+    // The element's box in page coordinates.
+    async box(selector) {
+      return page.eval(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; })()`);
+    },
     async close() {
       socket.close();
       await fetch(`${base}/json/close/${target.id}`).catch(() => undefined);
@@ -139,92 +170,95 @@ function problems(page) {
   return [...page.log.filter((line) => !line.includes("favicon")), ...outside.map((url) => `request outside the site: ${url}`)];
 }
 
-// Drops pieces with the Drop button and by clicking the board, then waits for the score to move.
-async function play(page) {
-  await page.waitFor("document.querySelector('#stage canvas')", 20000);
-  for (let i = 0; i < 8; i++) {
-    await page.eval("document.querySelector('#drop').click()");
-    await sleep(120);
-  }
-  await page.eval("document.querySelector('input[value=block]').click()");
-  await page.eval("document.querySelector('#stage').dispatchEvent(new MouseEvent('click', { clientX: 150, clientY: 200, bubbles: true }))");
-  await page.eval("document.querySelector('input[value=hexagon]').click()");
-  await page.eval("document.querySelector('#stage').dispatchEvent(new MouseEvent('click', { clientX: 250, clientY: 200, bubbles: true }))");
-  await page.waitFor("Number(document.querySelector('#score').textContent) > 0", 30000);
-  return page.eval("({ score: Number(document.querySelector('#score').textContent), dropped: Number(document.querySelector('#dropped').textContent) })");
+// Loads demos/<id>/check.mjs.
+async function load(id) {
+  const file = join(import.meta.dirname, "..", "demos", id, "check.mjs");
+  if (!existsSync(file)) throw new Error(`demos/${id}/check.mjs is missing`);
+  return import(pathToFileURL(file).href);
+}
+
+const all = readdirSync(join(import.meta.dirname, "..", "demos"), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && existsSync(join(import.meta.dirname, "..", "demos", entry.name, "demo.json")))
+  .map((entry) => entry.name)
+  .sort();
+const ids = options.demo === "all" ? all : options.demo.split(",");
+const helpers = { sleep };
+
+async function started(page, id, query = "") {
+  const demo = await load(id);
+  await page.goto(demoUrl(id, query));
+  await page.waitFor(`${root}.dataset.state === "running"`, 30000);
+  await page.waitFor(demo.ready, 30000);
+  return demo;
 }
 
 // -- Scenarios ---------------------------------------------------------------------
 
-for (const compiler of ["wasm", "js"]) {
-  await scenario(`run:${compiler}`, async () => {
-    const page = await openPage();
+for (const id of ids) {
+  for (const compiler of ["wasm", "js"]) {
+    await scenario(`run:${id}:${compiler}`, async () => {
+      const page = await openPage();
+      try {
+        await page.viewport(1280, 900);
+        const demo = await started(page, id, `?compiler=${compiler}`);
+        const used = await page.eval(`${root}.dataset.compiler`);
+        if (used !== compiler) throw new Error(`asked for ${compiler}, got ${used}`);
+        const saw = await demo.check(page, helpers);
+        const extra = problems(page);
+        if (extra.length) throw new Error(extra.join("; "));
+        return `  ${compiler}: ${saw}; no errors, no outside requests`;
+      } finally {
+        await page.close();
+      }
+    });
+  }
+
+  await scenario(`fallback:${id}:no-wasm-gc`, async () => {
+    // A browser without WebAssembly garbage collection: both feature probes fail.
+    const page = await openPage({ beforeLoad: "WebAssembly.validate = () => false;" });
     try {
       await page.viewport(1280, 900);
-      await page.goto(demoUrl(`?compiler=${compiler}`));
-      await page.waitFor(`${root}.dataset.state === "running"`, 30000);
+      const demo = await started(page, id);
       const used = await page.eval(`${root}.dataset.compiler`);
-      if (used !== compiler) throw new Error(`asked for ${compiler}, got ${used}`);
-      const played = await play(page);
-      if (played.dropped < 10) throw new Error(`dropped counter says ${played.dropped}, expected 10`);
-      await page.eval("document.querySelector('#reset').click()");
-      const after = await page.eval("document.querySelector('#score').textContent + '/' + document.querySelector('#dropped').textContent");
-      if (after !== "0/0") throw new Error(`Reset left score/dropped at ${after}`);
+      if (used !== "js") throw new Error(`expected the dart2js build, got ${used}`);
+      const saw = await demo.check(page, helpers);
       const extra = problems(page);
       if (extra.length) throw new Error(extra.join("; "));
-      return `  ${compiler}: ${played.dropped} dropped, score ${played.score}, reset to 0/0, no errors, no outside requests`;
+      return `  automatic choice was dart2js; ${saw}`;
+    } finally {
+      await page.close();
+    }
+  });
+
+  await scenario(`fallback:${id}:wasm-fails`, async () => {
+    // A browser that passes the probes but cannot compile the module.
+    const page = await openPage({ beforeLoad: "WebAssembly.compileStreaming = () => Promise.reject(new TypeError('no'));" });
+    try {
+      await page.viewport(1280, 900);
+      const demo = await started(page, id);
+      const used = await page.eval(`${root}.dataset.compiler`);
+      if (used !== "js") throw new Error(`expected the dart2js build, got ${used}`);
+      const note = await page.eval("document.querySelector('[data-demo=compiler]').textContent");
+      if (!/could not run the WebAssembly build/.test(note)) throw new Error(`the page does not say why: ${note}`);
+      await demo.check(page, helpers);
+      return "  compileStreaming rejected, so the page started dart2js and said so";
+    } finally {
+      await page.close();
+    }
+  });
+
+  await scenario(`run:${id}:automatic`, async () => {
+    const page = await openPage();
+    try {
+      await started(page, id);
+      const used = await page.eval(`${root}.dataset.compiler`);
+      const facts = await page.eval("document.querySelector('[data-demo=compiler]').textContent");
+      return `  automatic choice: ${used}\n  "${facts}"`;
     } finally {
       await page.close();
     }
   });
 }
-
-await scenario("fallback:no-wasm-gc", async () => {
-  // A browser without WebAssembly garbage collection: both feature probes fail.
-  const page = await openPage({ beforeLoad: "WebAssembly.validate = () => false;" });
-  try {
-    await page.goto(demoUrl());
-    await page.waitFor(`${root}.dataset.state === "running"`, 30000);
-    const used = await page.eval(`${root}.dataset.compiler`);
-    if (used !== "js") throw new Error(`expected the dart2js build, got ${used}`);
-    const played = await play(page);
-    const extra = problems(page);
-    if (extra.length) throw new Error(extra.join("; "));
-    return `  automatic choice was dart2js, ${played.dropped} dropped, score ${played.score}`;
-  } finally {
-    await page.close();
-  }
-});
-
-await scenario("fallback:wasm-fails", async () => {
-  // A browser that passes the probes but cannot compile the module.
-  const page = await openPage({ beforeLoad: "WebAssembly.compileStreaming = () => Promise.reject(new TypeError('no'));" });
-  try {
-    await page.goto(demoUrl());
-    await page.waitFor(`${root}.dataset.state === "running"`, 30000);
-    const used = await page.eval(`${root}.dataset.compiler`);
-    if (used !== "js") throw new Error(`expected the dart2js build, got ${used}`);
-    const note = await page.eval("document.querySelector('[data-demo=compiler]').textContent");
-    if (!/could not run the WebAssembly build/.test(note)) throw new Error(`the page does not say why: ${note}`);
-    await play(page);
-    return "  compileStreaming rejected, so the page started dart2js and said so";
-  } finally {
-    await page.close();
-  }
-});
-
-await scenario("run:automatic", async () => {
-  const page = await openPage();
-  try {
-    await page.goto(demoUrl());
-    await page.waitFor(`${root}.dataset.state === "running"`, 30000);
-    const used = await page.eval(`${root}.dataset.compiler`);
-    const facts = await page.eval("document.querySelector('[data-demo=compiler]').textContent");
-    return `  automatic choice: ${used}\n  "${facts}"`;
-  } finally {
-    await page.close();
-  }
-});
 
 mkdirSync(options.shots, { recursive: true });
 for (const [width, height, label, mobile] of [
@@ -232,23 +266,13 @@ for (const [width, height, label, mobile] of [
   [390, 844, "phone", true],
 ]) {
   for (const scheme of ["light", "dark"]) {
-    await scenario(`shots:${label}-${scheme}`, async () => {
+    await scenario(`shots:index-${label}-${scheme}`, async () => {
       const page = await openPage();
       try {
         await page.viewport(width, height, mobile);
         await page.colorScheme(scheme);
         await page.goto(`${options.site}/demos`);
         await page.screenshot(join(options.shots, `index-${label}-${scheme}.png`), { fullPage: true });
-        await page.goto(demoUrl());
-        await page.waitFor(`${root}.dataset.state === "running"`, 30000);
-        await page.waitFor("document.querySelector('#stage canvas')");
-        for (let i = 0; i < 6; i++) {
-          await page.eval("document.querySelector('#drop').click()");
-          await sleep(250);
-        }
-        await sleep(2500);
-        await page.screenshot(join(options.shots, `demo-${label}-${scheme}.png`));
-        await page.screenshot(join(options.shots, `demo-${label}-${scheme}-full.png`), { fullPage: true });
         const overflow = await page.eval("document.documentElement.scrollWidth - document.documentElement.clientWidth");
         if (overflow > 0) throw new Error(`the page scrolls sideways by ${overflow}px`);
         return `  ${label} ${scheme}: no sideways scroll`;
@@ -256,6 +280,25 @@ for (const [width, height, label, mobile] of [
         await page.close();
       }
     });
+    for (const id of ids) {
+      await scenario(`shots:${id}-${label}-${scheme}`, async () => {
+        const page = await openPage();
+        try {
+          await page.viewport(width, height, mobile);
+          await page.colorScheme(scheme);
+          const demo = await started(page, id);
+          await demo.interact(page, helpers);
+          await sleep(demo.settle ?? 1500);
+          await page.screenshot(join(options.shots, `${id}-${label}-${scheme}.png`));
+          await page.screenshot(join(options.shots, `${id}-${label}-${scheme}-full.png`), { fullPage: true });
+          const overflow = await page.eval("document.documentElement.scrollWidth - document.documentElement.clientWidth");
+          if (overflow > 0) throw new Error(`the page scrolls sideways by ${overflow}px`);
+          return `  ${label} ${scheme}: no sideways scroll`;
+        } finally {
+          await page.close();
+        }
+      });
+    }
   }
 }
 

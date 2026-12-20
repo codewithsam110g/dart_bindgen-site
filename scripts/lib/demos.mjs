@@ -5,6 +5,14 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
+// Every file under a folder, as absolute paths, in a stable order.
+export function walkFiles(dir) {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name))
+    .sort();
+}
+
 export const sha384 = (bytes) => `sha384-${createHash("sha384").update(bytes).digest("base64")}`;
 export const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
@@ -19,10 +27,13 @@ export function listDemoIds(root) {
 
 export function readDemo(root, id) {
   const demo = JSON.parse(readFileSync(join(root, "demos", id, "demo.json"), "utf8"));
-  const missing = ["id", "title", "pitch", "library", "typings", "bindings", "compilers", "budget"].filter(
-    (key) => demo[key] === undefined,
-  );
+  const missing = ["id", "title", "pitch", "libraries", "compilers", "budget"].filter((key) => demo[key] === undefined);
   if (missing.length > 0) throw new Error(`demos/${id}/demo.json is missing: ${missing.join(", ")}`);
+  for (const lib of demo.libraries) {
+    for (const key of ["package", "version", "license", "global", "typings", "bindings"]) {
+      if (lib[key] === undefined) throw new Error(`demos/${id}/demo.json: a library is missing "${key}"`);
+    }
+  }
   if (demo.id !== id) throw new Error(`demos/${id}/demo.json has id "${demo.id}", but its folder is "${id}"`);
   return demo;
 }

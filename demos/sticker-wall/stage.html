@@ -1,0 +1,26 @@
+<div class="demo-bar">
+  <fieldset class="segmented">
+    <legend>Sticker to stamp</legend>
+    <input type="radio" name="sticker" id="sticker-star" value="star" checked />
+    <label for="sticker-star">Star</label>
+    <input type="radio" name="sticker" id="sticker-circle" value="circle" />
+    <label for="sticker-circle">Circle</label>
+    <input type="radio" name="sticker" id="sticker-square" value="square" />
+    <label for="sticker-square">Square</label>
+  </fieldset>
+  <button type="button" class="demo-btn" id="stamp">Stamp</button>
+</div>
+<div class="demo-board wall" id="stage" role="group" aria-label="Sticker wall. Click an empty spot to stamp the chosen sticker, drag a sticker to move it, or click it to resize and turn it."></div>
+<div class="demo-readout">
+  <p><span class="muted">Stickers</span> <output id="count">0</output></p>
+  <span class="demo-buttons demo-buttons--end">
+    <button type="button" class="demo-btn demo-btn--quiet" id="remove" disabled>Remove</button>
+    <button type="button" class="demo-btn demo-btn--quiet" id="clear">Clear</button>
+  </span>
+</div>
+<label class="demo-stack">
+  <span class="muted">Layout as JSON. Edit it and press Load to apply it.</span>
+  <textarea class="demo-text" id="layout" rows="5" spellcheck="false" autocomplete="off"></textarea>
+</label>
+<button type="button" class="demo-btn demo-btn--quiet demo-btn--start" id="load">Load layout</button>
+<p class="demo-result" id="note" role="status"></p>

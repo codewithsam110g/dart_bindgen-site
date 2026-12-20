@@ -1,0 +1,47 @@
+{
+  "id": "pocket-sequencer",
+  "title": "Pocket sequencer",
+  "order": 5,
+  "pitch": "A 16-step drum and bass pattern that you edit by clicking cells.",
+  "intro": "Click cells to switch steps on and off, then press Play. The sound is made by Tone.js, a JavaScript library, which calls back into the Dart program on every step. The Dart program is shown with the grid.",
+  "shows": "an `await` on a JavaScript Promise, a callback that JavaScript schedules and Dart answers on every step, and a hierarchy of instrument classes",
+  "notes": [
+    "The audio context may only start after a click, and `start()` returns a JavaScript Promise. The program awaits it with `.toDart`, then asks Tone.js to call `onStep`, a Dart function passed with `.toJS`, every sixteenth note. Tone.js passes the time at which the step must sound, and the Dart function schedules each instrument for that time.",
+    "`MembraneSynth` is a `Synth`, which is a `Monophonic`, which is an `Instrument`, and the bindings follow that chain, so each instrument has the `triggerAttackRelease` of its own class. The grid is built in Dart with the browser's DOM types from `package:web`.",
+    "A Dart `async` function cannot be passed to JavaScript, so the click handler starts `toggle()` and returns. An interop member also cannot be passed around as a function: `group.append` as a tear-off is refused by the compiler, so the program calls it in a loop."
+  ],
+  "libraries": [
+    {
+      "package": "tone",
+      "version": "15.1.22",
+      "license": "MIT",
+      "global": "Tone",
+      "scripts": [
+        "build/Tone.js"
+      ],
+      "typings": {
+        "package": "tone",
+        "version": "15.1.22",
+        "license": "MIT",
+        "entries": [
+          "build/esm/index.d.ts"
+        ],
+        "flags": [
+          "--js-root",
+          "Tone"
+        ]
+      },
+      "bindings": {
+        "package": "bindgen_tone",
+        "library": "index.dart"
+      }
+    }
+  ],
+  "compilers": [
+    "wasm",
+    "js"
+  ],
+  "budget": {
+    "kb": 105
+  }
+}

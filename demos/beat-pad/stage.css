@@ -1,0 +1,75 @@
+/* Pads, in the site's colours. */
+[data-demo-id="beat-pad"] {
+  --demo-aspect: 2;
+}
+
+[data-demo-id="beat-pad"] .pads {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: 0.75rem;
+  cursor: default;
+}
+
+[data-demo-id="beat-pad"] .pad {
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  min-height: 5.5rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 640;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms var(--ease), color 120ms var(--ease), transform 120ms var(--ease);
+}
+
+[data-demo-id="beat-pad"] .pad kbd {
+  padding: 0.05rem 0.4rem;
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+[data-demo-id="beat-pad"] .pad:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+[data-demo-id="beat-pad"] .pad.playing {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  transform: scale(0.97);
+}
+
+[data-demo-id="beat-pad"] .pad.playing kbd {
+  background: rgb(255 255 255 / 0.22);
+  color: inherit;
+}
+
+[data-demo-id="beat-pad"] .demo-score {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  max-width: none;
+  font-size: var(--text-sm);
+}
+
+[data-demo-id="beat-pad"] .demo-score output {
+  min-width: 2ch;
+  font-weight: 700;
+}
+
+@media (max-width: 30rem) {
+  [data-demo-id="beat-pad"] .pad {
+    min-height: 4.5rem;
+  }
+}

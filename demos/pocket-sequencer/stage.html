@@ -1,0 +1,17 @@
+<div class="demo-bar">
+  <button type="button" class="demo-btn" id="play" aria-pressed="false">Play</button>
+  <label class="demo-field">
+    <span class="muted">Tempo</span>
+    <input class="demo-range" type="range" id="bpm" min="60" max="180" step="5" value="110" />
+    <output id="bpm-out">110</output>
+  </label>
+</div>
+<div class="demo-board seq" id="stage" role="group" aria-label="Pattern grid. Each row is one instrument, each cell one step."></div>
+<div class="demo-readout">
+  <p><span class="muted">Step</span> <output id="step">none</output></p>
+  <span class="demo-buttons demo-buttons--end">
+    <button type="button" class="demo-btn demo-btn--quiet" id="shuffle">Shuffle</button>
+    <button type="button" class="demo-btn demo-btn--quiet" id="clear">Clear</button>
+  </span>
+</div>
+<p class="demo-result" id="note" role="status">Press Play to start the sound.</p>

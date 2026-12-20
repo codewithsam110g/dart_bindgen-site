@@ -1,0 +1,19 @@
+<div class="demo-bar">
+  <label class="demo-field">
+    <span class="muted">Resolution</span>
+    <input class="demo-range" type="range" id="res" min="0" max="6" step="1" value="2" />
+    <output id="res-out">2</output>
+  </label>
+  <label class="demo-field">
+    <span class="muted">Place</span>
+    <select class="demo-select" id="place" aria-label="Pick a place"></select>
+  </label>
+</div>
+<div class="demo-board hexmap" id="stage" role="application" aria-label="Map of the world. Click it to see the H3 hexagon around the point, or pick a place from the list."></div>
+<dl class="hexmap-facts">
+  <div><dt>Cell</dt><dd><output id="cell">none yet</output></dd></div>
+  <div><dt>Point</dt><dd><output id="point">click the map</output></dd></div>
+  <div><dt>Average area</dt><dd><output id="area">none yet</output></dd></div>
+  <div><dt>Cells on Earth</dt><dd><output id="cells">none yet</output></dd></div>
+</dl>
+<p class="demo-result" id="note" role="status">Loading the map.</p>

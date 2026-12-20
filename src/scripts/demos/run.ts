@@ -1,6 +1,6 @@
 // Starts a demo on its page: reads the manifest the demo build wrote, loads the
-// pinned JavaScript library from this site (checked against the hash in the
-// manifest), then starts the Dart program as WebAssembly (dart2wasm) when the
+// pinned JavaScript libraries from this site (each file checked against the hash in
+// the manifest), then starts the Dart program as WebAssembly (dart2wasm) when the
 // browser supports it and as JavaScript (dart2js) when it does not.
 //
 // The page is marked with data-state: loading, running, missing (the demo was
@@ -12,19 +12,38 @@ interface FileInfo {
   brotli: number;
   sha384: string;
 }
+interface LibraryInfo {
+  package: string;
+  version: string;
+  global: string;
+  scripts: FileInfo[];
+  styles: FileInfo[];
+  module: FileInfo | null;
+  loaded: FileInfo[];
+}
+interface BindingsInfo {
+  package: string;
+  archive: string | null;
+  files: number;
+  lines: number;
+}
 interface Manifest {
-  library: { package: string; version: string; global: string; files: FileInfo[] };
-  bindings: { files: { path: string; lines: number }[] };
+  libraries: LibraryInfo[];
+  bindings: { packages: BindingsInfo[] };
   builds: {
     js: { files: FileInfo[]; brotli: number };
     wasm: { files: FileInfo[]; brotli: number; probes: number[][] } | null;
   };
+  assets: FileInfo[];
 }
 type Compiler = "wasm" | "js";
 
 const root = document.querySelector<HTMLElement>("[data-demo-root]")!;
 const id = root.dataset.demoId!;
 const base = `/demos/${id}/`;
+// Each file is requested with its hash in the address, so a copy cached from an earlier
+// build is never used next to a newer manifest.
+const versioned = (file: FileInfo) => `${base}${file.path}?v=${encodeURIComponent(file.sha384.slice(7, 19))}`;
 const part = (name: string) => root.querySelector<HTMLElement>(`[data-demo="${name}"]`);
 
 function say(text: string) {
@@ -46,16 +65,39 @@ function stop(state: "missing" | "failed", message: string) {
 
 const kb = (bytes: number) => `${(bytes / 1024).toFixed(bytes < 10240 ? 1 : 0)} KB`;
 
-// A classic script, checked against the manifest's hash, so a stale or altered copy is refused.
-function loadScript(file: FileInfo): Promise<void> {
+// A script, checked against the manifest's hash, so a stale or altered copy is refused.
+// A module (the shim for a library that ships only ES modules) resolves once it has run.
+function loadScript(file: FileInfo, type?: "module"): Promise<void> {
   return new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = base + file.path;
+    if (type) script.type = type;
+    script.src = versioned(file);
     script.integrity = file.sha384;
     script.onload = () => resolve();
     script.onerror = () => reject(new Error(`${file.path} did not load, or did not match its hash`));
     document.head.append(script);
   });
+}
+
+function loadStyle(file: FileInfo): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = versioned(file);
+    link.integrity = file.sha384;
+    link.onload = () => resolve();
+    link.onerror = () => reject(new Error(`${file.path} did not load, or did not match its hash`));
+    document.head.append(link);
+  });
+}
+
+// Styles first (in parallel), then the scripts in the order the demo lists them, then the
+// module shim, then a check that the global the bindings address exists.
+async function loadLibrary(library: LibraryInfo): Promise<void> {
+  await Promise.all(library.styles.map(loadStyle));
+  for (const file of library.scripts) await loadScript(file);
+  if (library.module) await loadScript(library.module, "module");
+  if (!(library.global in globalThis)) throw new Error(`${library.package} loaded, but it did not define ${library.global}`);
 }
 
 // The same two checks dart2wasm's own main.support.js makes: WebAssembly garbage
@@ -105,7 +147,7 @@ function startWasm(manifest: Manifest): Promise<void> {
     );
     const script = document.createElement("script");
     script.type = "module";
-    const query = new URLSearchParams({ dir: base, loader: loader.path, module: module.path, integrity: module.sha384 });
+    const query = new URLSearchParams({ dir: base, loader: versioned(loader).slice(base.length), module: versioned(module).slice(base.length), integrity: module.sha384 });
     script.src = `/demo-wasm-start.mjs?${query}`;
     script.onerror = () => reject(new StartError("the WebAssembly starter did not load", "load"));
     document.head.append(script);
@@ -118,7 +160,9 @@ async function startJs(manifest: Manifest): Promise<void> {
 
 function describe(manifest: Manifest, compiler: Compiler, fellBack: boolean) {
   const dart = manifest.builds[compiler]!;
-  const library = manifest.library.files.reduce((sum, file) => sum + file.brotli, 0);
+  const libraries = manifest.libraries.reduce((total, library) => total + library.loaded.reduce((sum, file) => sum + file.brotli, 0), 0);
+  const names = manifest.libraries.map((library) => library.package);
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
   const name = compiler === "wasm" ? "dart2wasm, to WebAssembly" : "dart2js, to JavaScript";
   const other = compiler === "wasm" ? "js" : "wasm";
   const element = part("compiler");
@@ -126,8 +170,9 @@ function describe(manifest: Manifest, compiler: Compiler, fellBack: boolean) {
     element.textContent = "";
     const lead = document.createElement("span");
     lead.textContent =
-      `${name}. The program is about ${kb(dart.brotli)} compressed and ${manifest.library.package} ` +
-      `about ${kb(library)}.${fellBack ? " This browser could not run the WebAssembly build, so it runs the JavaScript one." : ""}`;
+      `${name}. The program is about ${kb(dart.brotli)} compressed and ${list} about ${kb(libraries)}.` +
+      (manifest.assets.length ? ` Its data is about ${kb(manifest.assets.reduce((sum, file) => sum + file.brotli, 0))}.` : "") +
+      (fellBack ? " This browser could not run the WebAssembly build, so it runs the JavaScript one." : "");
     element.append(lead);
     if (manifest.builds[other]) {
       const link = document.createElement("a");
@@ -137,9 +182,16 @@ function describe(manifest: Manifest, compiler: Compiler, fellBack: boolean) {
     }
   }
   say(`Running, compiled with ${compiler === "wasm" ? "dart2wasm" : "dart2js"}.`);
-  const bindingsSize = part("bindings-size");
-  if (bindingsSize && manifest.bindings.files[0]) {
-    bindingsSize.textContent = `, ${manifest.bindings.files[0].lines.toLocaleString("en")} lines`;
+  for (const bindings of manifest.bindings.packages) {
+    const size = root.querySelector<HTMLElement>(`[data-demo-bindings="${bindings.package}"]`);
+    if (size) {
+      size.textContent =
+        bindings.files === 1
+          ? `, ${bindings.lines.toLocaleString("en")} lines`
+          : `, one of ${bindings.files.toLocaleString("en")} files with ${bindings.lines.toLocaleString("en")} lines in all`;
+    }
+    const archive = root.querySelector<HTMLElement>(`[data-demo-archive="${bindings.package}"]`);
+    if (archive && bindings.archive) archive.hidden = false;
   }
 }
 
@@ -155,13 +207,10 @@ async function main() {
   }
 
   try {
-    say("Loading the library.");
-    for (const file of manifest.library.files) await loadScript(file);
-    if (!(manifest.library.global in globalThis)) {
-      throw new Error(`${manifest.library.package} loaded, but it did not define ${manifest.library.global}`);
-    }
+    say("Loading the libraries.");
+    for (const library of manifest.libraries) await loadLibrary(library);
   } catch (error) {
-    stop("failed", `The JavaScript library could not be loaded: ${(error as Error).message}.`);
+    stop("failed", `A JavaScript library could not be loaded: ${(error as Error).message}.`);
     return;
   }
 

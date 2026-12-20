@@ -1,6 +1,7 @@
 {
   "id": "peg-drop",
   "title": "Peg drop",
+  "order": 1,
   "pitch": "Drop coins, blocks and hexagons onto a board of pegs and see which bin they land in.",
   "intro": "Click the board to drop a coin, a block or a hexagon. The physics comes from matter-js, a JavaScript library. The Dart program that calls it is shown with the board.",
   "shows": "a Dart function that JavaScript calls on every collision, and values passed in both directions",
@@ -9,26 +10,30 @@
     "Values cross in both directions. `Vector.create` makes a vector inside JavaScript for `Body.setVelocity`, `event.pairs.toDart` turns a JavaScript array of `Pair` objects into a Dart list, and `a.label` reads a string back out of a body.",
     "The options matter-js expects are plain JavaScript objects. `IChamferableBodyDefinition` and `IBodyRenderOptions` build them with typed fields, so the Dart analyzer reports a misspelled option or a wrong type before the program runs."
   ],
-  "library": {
-    "package": "matter-js",
-    "version": "0.20.0",
-    "global": "Matter",
-    "files": [
-      "build/matter.min.js"
-    ],
-    "license": "MIT"
-  },
-  "typings": {
-    "package": "@types/matter-js",
-    "version": "0.20.2",
-    "entry": "index.d.ts",
-    "license": "MIT"
-  },
-  "bindings": {
-    "package": "bindgen_matter_js",
-    "library": "index.dart",
-    "flags": []
-  },
+  "libraries": [
+    {
+      "package": "matter-js",
+      "version": "0.20.0",
+      "license": "MIT",
+      "global": "Matter",
+      "scripts": [
+        "build/matter.min.js"
+      ],
+      "typings": {
+        "package": "@types/matter-js",
+        "version": "0.20.2",
+        "license": "MIT",
+        "entries": [
+          "index.d.ts"
+        ],
+        "flags": []
+      },
+      "bindings": {
+        "package": "bindgen_types_matter_js",
+        "library": "index.dart"
+      }
+    }
+  ],
   "compilers": [
     "wasm",
     "js"

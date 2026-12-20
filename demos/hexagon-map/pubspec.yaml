@@ -1,0 +1,18 @@
+name: hexagon_map
+description: Click a map and see the H3 hexagon around the point, with Leaflet and h3-js, for the dart_bindgen site.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  web: 1.1.2
+  # The ready-made bindings (D-47, D-52). Until that repository serves them, the
+  # demo build writes a git-ignored pubspec_overrides.yaml that points these
+  # dependencies at bindings it generated itself (scripts/build-demos.mjs).
+  bindgen_types_leaflet:
+    hosted: https://dart-bindgen.ssrk.dev/pub
+    version: ^1.9.0
+  bindgen_h3_js:
+    hosted: https://dart-bindgen.ssrk.dev/pub
+    version: ^4.5.0

@@ -102,12 +102,18 @@
   gap: 1.5rem clamp(1.5rem, 3vw, 2.5rem);
 }
 
-/* The board stays in view while the source scrolls past it. */
 .demo-play {
-  position: sticky;
-  top: 1rem;
   display: grid;
   gap: 0.75rem;
+}
+
+/* The board stays in view while the source scrolls past it, when the window is tall
+   enough to show all of it. */
+@media (min-width: 60.01rem) and (min-height: 50rem) {
+  .demo-play {
+    position: sticky;
+    top: 1rem;
+  }
 }
 
 .demo-bar {
@@ -119,7 +125,7 @@
 }
 
 .demo-board {
-  max-width: calc((100dvh - 12rem) * 0.75);
+  max-width: calc((100dvh - 12rem) * var(--demo-aspect, 0.75));
   min-width: min(100%, 20rem);
   border-radius: 12px;
   background: var(--surface);
@@ -182,6 +188,79 @@
   color: var(--ink);
 }
 
+/* Controls shared by the demos. */
+.demo-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+}
+
+.demo-field output {
+  min-width: 2ch;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-select {
+  max-width: 100%;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.demo-range {
+  width: 8rem;
+  accent-color: var(--accent);
+}
+
+.demo-buttons {
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.demo-result {
+  max-width: none;
+  min-height: 1.6em;
+}
+
+.demo-buttons--end {
+  margin-left: auto;
+}
+
+.demo-btn--start {
+  justify-self: start;
+}
+
+.demo-stack {
+  display: grid;
+  gap: 0.35rem;
+  font-size: var(--text-sm);
+}
+
+.demo-text {
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-variation-settings: "MONO" 1, "CASL" 0;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.demo-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .demo-status {
   max-width: none;
 }
@@ -198,10 +277,6 @@
   .demo-head,
   .demo-work {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .demo-play {
-    position: static;
   }
 
   .demo-board {
@@ -239,6 +314,14 @@
 .demo-facts dd {
   margin: 0;
   max-width: 68ch;
+}
+
+.demo-facts dd > span {
+  display: block;
+}
+
+.demo-facts dd > span + span {
+  margin-top: 0.4rem;
 }
 
 .demo-notes {

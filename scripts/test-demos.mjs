@@ -19,7 +19,7 @@ const published = { kind: "published", version: "2.0.0" };
 const local = { kind: "local", version: "2.0.0", commit: "ed3d099ab6bffa9903427d168c4d8e575f1da77b", branch: "dev", dirty: false };
 
 // A site with one demo whose build matches `generator`, unless the case changes something.
-function site({ generator = published, built = generator, source, deployable, files = {}, budgetKb = 100, omitManifest = false } = {}) {
+function site({ generator = published, built = generator, source, deployable, files = {}, budgetKb = 100, assetsKb, assetsBrotli = 0, omitManifest = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), "demo-guard-"));
   roots.push(root);
   mkdirSync(join(root, "src", "data"), { recursive: true });
@@ -27,7 +27,7 @@ function site({ generator = published, built = generator, source, deployable, fi
   mkdirSync(join(root, "demos", "toy"), { recursive: true });
   writeFileSync(
     join(root, "demos", "toy", "demo.json"),
-    JSON.stringify({ id: "toy", title: "Toy", pitch: "x", library: {}, typings: {}, bindings: {}, compilers: ["js"], budget: { kb: budgetKb } }),
+    JSON.stringify({ id: "toy", title: "Toy", pitch: "x", libraries: [], compilers: ["js"], budget: { kb: budgetKb, ...(assetsKb ? { assetsKb } : {}) } }),
   );
   const out = join(root, "dist", "demos", "toy");
   mkdirSync(join(out, "js"), { recursive: true });
@@ -41,12 +41,16 @@ function site({ generator = published, built = generator, source, deployable, fi
     id: "toy",
     generator: built,
     bindings: { source: bindingsSource },
-    library: { files: [{ path: "lib/lib.js", bytes: library.length, sha384: sha384(library) }] },
-    builds: { js: { files: [{ path: "js/main.dart.js", bytes: program.length, sha384: sha384(program) }] }, wasm: null },
-    budget: { kb: budgetKb, worstPathBrotli: 40 * 1024 },
+    files: [
+      { path: "js/main.dart.js", bytes: program.length, sha384: sha384(program) },
+      { path: "lib/lib.js", bytes: library.length, sha384: sha384(library) },
+    ],
+    budget: { kb: budgetKb, worstPathBrotli: 40 * 1024, assetsBrotli },
     deployable: deployable ?? bindingsSource !== "local-build",
   };
   if (!omitManifest) writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest));
+  // Astro writes the demo's page into the same folder as the build's files.
+  writeFileSync(join(out, "index.html"), "<!doctype html>");
   return root;
 }
 
@@ -90,6 +94,37 @@ test("a file in dist/ that differs from the manifest is refused", () => {
   const result = run(site({ files: { "js/main.dart.js": Buffer.from("main(){evil()}") } }));
   assert.equal(result.status, 1);
   assert.match(result.text, /is not the file the manifest describes/);
+});
+
+test("a file in dist/ that the build did not write is refused", () => {
+  const root = site();
+  writeFileSync(join(root, "dist", "demos", "toy", "lib", "extra.js"), "alert(1)");
+  const result = run(root);
+  assert.equal(result.status, 1);
+  assert.match(result.text, /lib\/extra\.js is in dist\/ but the build did not write it/);
+});
+
+test("an index.html anywhere but the demo's own folder root is refused", () => {
+  const root = site();
+  writeFileSync(join(root, "dist", "demos", "toy", "lib", "index.html"), "<script>alert(1)</script>");
+  const result = run(root);
+  assert.equal(result.status, 1);
+  assert.match(result.text, /lib\/index\.html is in dist\/ but the build did not write it/);
+});
+
+test("a file listed in the manifest but missing from dist/ is refused", () => {
+  const root = site();
+  rmSync(join(root, "dist", "demos", "toy", "lib", "lib.js"));
+  const result = run(root);
+  assert.equal(result.status, 1);
+  assert.match(result.text, /listed in the manifest but missing/);
+});
+
+test("a demo whose data is over its budget is refused", () => {
+  const root = site({ assetsKb: 5, assetsBrotli: 9 * 1024 });
+  const result = run(root);
+  assert.equal(result.status, 1);
+  assert.match(result.text, /its data is 9\.0 KB compressed, over its 5 KB budget/);
 });
 
 test("a demo over its size budget is refused", () => {

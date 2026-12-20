@@ -1,0 +1,55 @@
+{
+  "id": "beat-pad",
+  "title": "Beat pad",
+  "order": 6,
+  "pitch": "Eight pads and eight keys that play drum sounds, with a speed control.",
+  "intro": "Click a pad, tap it, or press the key shown on it. Each pad plays one drum sound at the speed you set. The sound is played by howler.js, a JavaScript library, and the Dart program that drives it is shown with the pads.",
+  "shows": "overloaded methods that read and write the same setting, sound ids passed both ways, and a callback for the end of each sound",
+  "notes": [
+    "`Howl.play` returns the id of that one playing sound. The program gives the same id back to `rate` and to `once('end', …)`, so each pad stays lit for exactly as long as its own sound plays.",
+    "howler's `rate` reads or writes depending on its arguments, and `once` has four overloads, one for each kind of callback. The generator numbers them: `rate_1` reads, `rate_2` writes and `once_3` is the one for the end of a sound. The program keeps those names in four short helper functions.",
+    "In Dart, `is` cannot tell one JavaScript type from another, because every JavaScript object is a `JSObject` there. Before it handles a key press, the program asks `isA<HTMLInputElement>()`, which makes the browser do the check."
+  ],
+  "libraries": [
+    {
+      "package": "howler",
+      "version": "2.2.4",
+      "license": "MIT",
+      "global": "Howl",
+      "scripts": [
+        "dist/howler.min.js"
+      ],
+      "typings": {
+        "package": "@types/howler",
+        "version": "2.2.13",
+        "license": "MIT",
+        "entries": [
+          "index.d.ts"
+        ],
+        "flags": []
+      },
+      "bindings": {
+        "package": "bindgen_types_howler",
+        "library": "index.dart"
+      }
+    }
+  ],
+  "assets": [
+    {
+      "title": "Drum sounds",
+      "path": "assets/pad-sounds.wav",
+      "description": "All eight sounds (kick, snare, hat, open hat, clap, low tom, high tom and bell) are drawn from sine waves and noise by a script in this demo's folder when the demo is built. No recording is used.",
+      "source": "made for this site, in demos/beat-pad/prepare.mjs",
+      "license": "CC0 1.0",
+      "licenseFile": "assets/SOUNDS.txt"
+    }
+  ],
+  "compilers": [
+    "wasm",
+    "js"
+  ],
+  "budget": {
+    "kb": 35,
+    "assetsKb": 100
+  }
+}

@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { loadDemos } from "../../data/demos";
+import { libraryList, loadDemos, withCode } from "../../data/demos";
 import "../../styles/demos.css";
 
 const demos = await loadDemos();
@@ -26,9 +26,7 @@ const demos = await loadDemos();
               <span class="demo-list-title">{demo.title}</span>
               <span class="demo-list-text">
                 <span>{demo.pitch}</span>
-                <span>
-                  {demo.library.package} {demo.library.version}, showing {demo.shows}.
-                </span>
+                <span set:html={withCode(`${libraryList(demo)}, showing ${demo.shows}.`)} />
               </span>
             </a>
           </li>

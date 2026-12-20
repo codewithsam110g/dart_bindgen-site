@@ -1,0 +1,47 @@
+{
+  "id": "sticker-wall",
+  "title": "Sticker wall",
+  "order": 2,
+  "pitch": "Stamp stars, circles and squares onto a canvas, drag them around and resize them with handles; the layout is saved as text you can paste back in.",
+  "intro": "Choose a sticker and click an empty spot to stamp it. Drag a sticker to move it, or click it to resize and turn it. The canvas is konva, a JavaScript library, and the Dart program that drives it is shown with the canvas.",
+  "shows": "Dart types that follow a JavaScript class hierarchy, events that bubble from shapes to a layer, and a layout passed to JavaScript and back as JSON text",
+  "notes": [
+    "`Star`, `Circle` and `Rect` are separate types in the bindings, and each one implements `Shape`, which implements `Node`, as the classes do in konva. A sticker is passed to `Group.add` as a `Shape` without a cast.",
+    "konva's getter-setter methods, such as `width(...)` and `nodes(...)`, are typed `GetSet`, which is a JavaScript function in the bindings, so the program calls them with `callAsFunction` and gives the object first. Most of konva's config types have no typed factory, so the program builds them from maps with `jsify()`.",
+    "Events from every sticker bubble up to the stage, so one handler registered with `on_1` serves all of them. `Node.toJSON` and `Node.create` carry the whole layout to JavaScript and back as text."
+  ],
+  "libraries": [
+    {
+      "package": "konva",
+      "version": "10.14.0",
+      "license": "MIT",
+      "global": "Konva",
+      "scripts": [
+        "konva.min.js"
+      ],
+      "typings": {
+        "package": "konva",
+        "version": "10.14.0",
+        "license": "MIT",
+        "entries": [
+          "lib/index.d.ts"
+        ],
+        "flags": [
+          "--js-root",
+          "Konva"
+        ]
+      },
+      "bindings": {
+        "package": "bindgen_konva",
+        "library": "Stage.dart"
+      }
+    }
+  ],
+  "compilers": [
+    "wasm",
+    "js"
+  ],
+  "budget": {
+    "kb": 85
+  }
+}

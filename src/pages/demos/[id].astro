@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { generatorBuild, loadDemos, withCode } from "../../data/demos";
+import { generatorBuild, licenceSlug, loadDemos, withCode } from "../../data/demos";
 import "../../styles/demos.css";
 
 export async function getStaticPaths() {
@@ -40,25 +40,47 @@ const base = `/demos/${demo.id}`;
         {demo.notes.map((note) => <li set:html={withCode(note)} />)}
       </ul>
       <dl>
-        <div>
-          <dt>JavaScript library</dt>
-          <dd>
-            <code>{demo.library.package}</code>
-            {demo.library.version}, served from this site and not from a CDN, under its {demo.library.license} licence (<a
-              href={`${base}/lib/LICENSE`}>LICENSE</a
-            >).
-          </dd>
-        </div>
-        <div>
-          <dt>Bindings</dt>
-          <dd>
-            Generated from <code>{demo.typings.package}</code>
-            {demo.typings.version} by {build}. Read the generated file:
-            <a href={`${base}/bindings/${demo.bindings.library}`} data-demo="bindings-link">{demo.bindings.library}</a><span
-              data-demo="bindings-size"></span
-            >. The typings' {demo.typings.license} licence is in <a href={`${base}/bindings/LICENSE`}>the same folder</a>.
-          </dd>
-        </div>
+        {
+          demo.libraries.map((library) => {
+            const own = library.typings.package === library.package;
+            const linked = library.typings.linked ?? [];
+            return (
+              <div>
+                <dt>{library.package}</dt>
+                <dd>
+                  <span>
+                    Version {library.version}, served from this site and not from a CDN, under its {library.license} licence (<a
+                      href={`${base}/lib/LICENSE-${licenceSlug(library.package)}`}>LICENSE</a
+                    >).
+                  </span>
+                  <span set:html={withCode(`Its bindings were generated from ${own ? "the typings it ships" : `\`${library.typings.package}\` ${library.typings.version}`} by ${build}.`)} />
+                  <span>
+                    Read the generated file: <a href={`${base}/bindings/${library.bindings.package}/${library.bindings.library}`}>{library.bindings.library}</a
+                    ><span data-demo-bindings={library.bindings.package} />
+                    .<span data-demo-archive={library.bindings.package} hidden>
+                      The whole set is in <a href={`${base}/bindings/${library.bindings.package}.zip`}>one zip file</a>.
+                    </span>
+                  </span>
+                  <span>
+                    The typings are {library.typings.license}-licensed{linked.length ? `, and so is ${linked.map((item) => item.package).join(" and ")}` : ""}; the licence texts are in <a
+                      href={`${base}/bindings/${library.bindings.package}/LICENSE`}>the bindings folder</a
+                    >.
+                  </span>
+                </dd>
+              </div>
+            );
+          })
+        }
+        {
+          (demo.assets ?? []).map((asset) => (
+            <div>
+              <dt>{asset.title}</dt>
+              <dd>
+                {asset.description} Source: {asset.source}. Licence: {asset.license} (<a href={`${base}/${asset.licenseFile}`}>licence note</a>).
+              </dd>
+            </div>
+          ))
+        }
         <div>
           <dt>Compiled with</dt>
           <dd data-demo="compiler">Not loaded yet.</dd>

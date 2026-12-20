@@ -4,7 +4,7 @@ import 'dart:async';
 import 'dart:js_interop';
 import 'dart:math';
 
-import 'package:bindgen_matter_js/index.dart';
+import 'package:bindgen_types_matter_js/index.dart';
 import 'package:web/web.dart' as web;
 
 const width = 480.0;
@@ -86,7 +86,7 @@ void main() {
   Composite.add(world, board.toJS);
 
   // matter-js calls this Dart function for every new collision. The generated
-  // name on_14 is the overload of `on` typed for an engine's collisionStart.
+  // name on_14 is the overload of on typed for an engine's collisionStart.
   void onCollision(IEventCollision<Engine> event) {
     for (final pair in event.pairs.toDart) {
       for (final (a, b) in [

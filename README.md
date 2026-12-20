@@ -40,14 +40,14 @@ needs the Dart SDK (3.13 or newer) on the path; `pnpm build` does not. The desig
 ```bash
 pnpm demos:build            # generate the bindings, compile with dart2js and dart2wasm, write public/demos/<id>/
 pnpm demos:build peg-drop   # one demo; add --force to rebuild when nothing has changed
-pnpm demos:test             # the tests of the deploy guard
+pnpm demos:test             # the tests of the deploy guard (thirteen)
 pnpm build:deploy           # demos:build, build, then check:deploy (what the deploy job runs)
-node scripts/demos-e2e.mjs --port 9444 --site http://127.0.0.1:4321 --shots /tmp/demo-shots
+node scripts/demos-e2e.mjs --port 9444 --site http://127.0.0.1:4321 --shots /tmp/demo-shots   # every demo; --demo peg-drop,beat-pad for some
 ```
 
 `pnpm check:deploy` refuses a site or a demo that was built with a local, unpublished dart_bindgen (D-46). Run it after
 `pnpm build`; a build made with `pnpm generator:local` always fails it. The header of `scripts/demos-e2e.mjs` says how
-to start headless Chrome for the browser checks.
+to start headless Chrome for the browser checks (the sound demos need the autoplay flag and the 3D demos need WebGL).
 
 ## Testing the Generator page
 

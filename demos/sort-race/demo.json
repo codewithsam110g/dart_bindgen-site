@@ -1,0 +1,47 @@
+{
+  "id": "sort-race",
+  "title": "Sort race",
+  "order": 4,
+  "pitch": "Two sorting algorithms written in Dart race on the same shuffled bars, drawn by a chart.",
+  "intro": "Pick two algorithms, shuffle the bars and press Race. The sorting is Dart. The bars are drawn by chart.js, a JavaScript library, and the Dart program that drives it is shown with the chart.",
+  "shows": "a Dart generator that feeds a JavaScript chart one frame at a time, and an extension type written by hand where the generated one is a placeholder",
+  "notes": [
+    "Each algorithm is a Dart generator (`sync*`). It sorts a list in place and yields the two positions it is looking at. A `requestAnimationFrame` callback, passed to JavaScript with `.toJS`, takes three steps per frame and redraws the bars.",
+    "`Chart` and its `update` method come from the generated bindings. chart.js declares its options with conditional types that Dart cannot spell, so the bindings give them named placeholders such as `DeepPartial`, and the program builds the configuration from a map with `jsify()`. `Dataset`, a three-line extension type, names the two properties the program changes.",
+    "A `List<int>` becomes a JavaScript array with `.toJS` each frame, and the bar colours are read from the page's CSS."
+  ],
+  "libraries": [
+    {
+      "package": "chart.js",
+      "version": "4.6.3",
+      "license": "MIT",
+      "global": "Chart",
+      "scripts": [
+        "dist/chart.umd.min.js"
+      ],
+      "typings": {
+        "package": "chart.js",
+        "version": "4.6.3",
+        "license": "MIT",
+        "entries": [
+          "dist/types.d.ts"
+        ],
+        "flags": [
+          "--js-root",
+          "Chart"
+        ]
+      },
+      "bindings": {
+        "package": "bindgen_chart_js",
+        "library": "types/index.dart"
+      }
+    }
+  ],
+  "compilers": [
+    "wasm",
+    "js"
+  ],
+  "budget": {
+    "kb": 110
+  }
+}

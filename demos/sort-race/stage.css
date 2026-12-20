@@ -1,0 +1,45 @@
+/* The colours main.dart reads from the page, and the layout of the two charts. */
+[data-demo-id="sort-race"] {
+  --demo-aspect: 0.8;
+  --bar: var(--ts-field);
+  --bar-hot: var(--accent);
+  --bar-done: var(--muted);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-demo-id="sort-race"] {
+    --bar: #5b9be0;
+    --bar-done: #9db0bf;
+  }
+}
+
+[data-demo-id="sort-race"] .race {
+  display: grid;
+  gap: 1rem;
+  padding: 0.75rem 0.9rem 0.9rem;
+  cursor: default;
+}
+
+[data-demo-id="sort-race"] .race-lane {
+  display: grid;
+  gap: 0.35rem;
+}
+
+[data-demo-id="sort-race"] .race-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  max-width: none;
+  font-size: var(--text-sm);
+}
+
+[data-demo-id="sort-race"] .race-chart {
+  position: relative;
+  height: 9.5rem;
+}
+
+[data-demo-id="sort-race"] .race-chart canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}

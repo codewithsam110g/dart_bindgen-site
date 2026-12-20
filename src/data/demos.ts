@@ -6,28 +6,51 @@ import { createHighlighter, type ThemeRegistration } from "shiki";
 import theme from "./shiki-theme.json";
 import sourceJson from "./generator-source.json";
 
+export interface DemoLibrary {
+  package: string;
+  version: string;
+  license: string;
+  global: string;
+  typings: {
+    package: string;
+    version: string;
+    license: string;
+    entries: string[];
+    linked?: { package: string; version: string; license: string }[];
+  };
+  bindings: { package: string; library: string };
+}
+
+export interface DemoAsset {
+  title: string;
+  path: string;
+  description: string;
+  source: string;
+  license: string;
+  licenseFile: string;
+}
+
 export interface Demo {
   id: string;
   title: string;
+  order: number;
   pitch: string;
   intro: string;
   shows: string;
   notes: string[];
-  library: { package: string; version: string; license: string; global: string; files: string[] };
-  typings: { package: string; version: string; license: string; entry: string };
-  bindings: { package: string; library: string; flags: string[] };
+  libraries: DemoLibrary[];
+  assets?: DemoAsset[];
   compilers: string[];
-  budget: { kb: number };
+  budget: { kb: number; assetsKb?: number; reason?: string };
   source: string;
   sourceHtml: string;
   stageHtml: string;
   stageCss: string;
 }
 
-const demoFiles = import.meta.glob<Omit<Demo, "source" | "sourceHtml" | "stageHtml" | "stageCss">>("../../demos/*/demo.json", {
-  eager: true,
-  import: "default",
-});
+type DemoJson = Omit<Demo, "source" | "sourceHtml" | "stageHtml" | "stageCss">;
+
+const demoFiles = import.meta.glob<DemoJson>("../../demos/*/demo.json", { eager: true, import: "default" });
 const dartFiles = import.meta.glob<string>("../../demos/*/web/main.dart", { eager: true, query: "?raw", import: "default" });
 const stageHtmlFiles = import.meta.glob<string>("../../demos/*/stage.html", { eager: true, query: "?raw", import: "default" });
 const stageCssFiles = import.meta.glob<string>("../../demos/*/stage.css", { eager: true, query: "?raw", import: "default" });
@@ -48,8 +71,17 @@ export async function loadDemos(): Promise<Demo[]> {
       stageCss: pick(stageCssFiles, "stage.css"),
     };
   });
-  return demos.sort((a, b) => a.title.localeCompare(b.title));
+  return demos.sort((a, b) => a.order - b.order);
 }
+
+// "matter-js 0.20.0" or "leaflet 1.9.4 and h3-js 4.5.0".
+export function libraryList(demo: Demo): string {
+  const names = demo.libraries.map((library) => `${library.package} ${library.version}`);
+  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}
+
+// The name build-demos.mjs gives a library's licence file in the demo's lib/ folder.
+export const licenceSlug = (name: string) => name.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "");
 
 // Which dart_bindgen this site was built with, in a sentence, for pages that say
 // what generated the bindings. The same file the Generator page prints.
