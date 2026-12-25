@@ -8,7 +8,7 @@
 // The output goes to public/demos/<id>/ (git-ignored; Astro copies it into dist/).
 // Needs the Dart SDK on PATH. `pnpm build` does not run this, so the site builds
 // without Dart; the deploy build runs this first and then scripts/check-deployable.mjs.
-// The design and the alternatives turned down are in docs/plan.md ("Live demos").
+// The design and the alternatives turned down are in docs/demos.md.
 import { execFileSync, spawnSync } from "node:child_process";
 import { brotliCompressSync, constants } from "node:zlib";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";

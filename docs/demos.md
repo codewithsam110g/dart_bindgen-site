@@ -1,76 +1,9 @@
-# dart_bindgen site: plan
+# Live demos
 
-The public site for [dart_bindgen](https://github.com/codewithsam110g/dart_bindgen), served at
-`dart-bindgen.ssrk.dev`. The generator repository's decisions D-39 and D-41 set the ground rules:
+*Written before this repository had its own decisions: a bare D-NN here is a decision of the generator repository (D-05).*
 
-- This site uses dart_bindgen **only as a published npm package**, never the generator's source. It is an outside
-  consumer, so it tests what users actually get.
-- It is **fully static** and hosted on **Cloudflare** (static assets). Generation for visitors runs in their browser;
-  anything that needs the Dart SDK is built ahead of time in this repository's CI.
-- Ready-made, verified bindings for popular packages are built and published from here (D-41).
-
-## Audience and job
-
-Dart and Flutter web developers who want to call a JavaScript library (maps, 3D, charts, editors) from Dart with real
-types instead of `dynamic`. The site's job: show in seconds that real TypeScript declarations become correct, typed
-Dart, then get them to install it or try it on their own `.d.ts`.
-
-## Pages
-
-| Page | What it shows | Needs |
-|---|---|---|
-| Home `/` | What it does, the install command, one real declaration above the Dart it becomes, and an index of the other pages | Example outputs generated at build time by the published CLI |
-| Examples `/examples` | Real h3-js, Leaflet and three.js declarations next to their Dart, both outputs, with a note on what to notice in each | Same |
-| Packages `/packages` | A chart of Dart libraries per package and the full results table for the 26 real packages | Data from the generator repo's `docs/v2-real-packages.md` |
-| Docs `/docs/*` | Overview, Get started (verified against @types/leaflet and @types/three), Choosing an output, How it works (pipeline diagram), TypeScript to Dart (ten constructs generated at build time), Coming from js_facade_gen, Command line, Library API (planned; replaced by a generated reference at 2.0.0), Known limitations | Facts from the generator repo's README and docs; construct outputs from the pinned CLI |
-| Use cases `/use-cases` | Five situations dart_bindgen is built for, each with the output to use | Same |
-| Generator `/generator` | Type a `.d.ts` and see the Dart and the diagnostics as you type; drop several files or a folder; or enter an npm package name and fetch its typings from a CDN; all in the browser | `dart_bindgen` 1.2.0 library API (`generate()` in a web worker) |
-| Bindings `/bindings` | Ready-made, verifiable bindings for supported libraries; how they are distributed is being decided (replacing D-41) | Pending decision |
-| Live demos `/demos` | An index, and a page per demo: a small Dart program compiled with dart2wasm (dart2js as the fallback) that drives a real library in the page, with its source shown beside it (see Live demos below) | The Dart SDK in the deploy job; `pnpm demos:build` |
-
-Every page is its own static HTML document; there is no client-side routing.
-
-**Phase 1 (now):** the pages above, and a Generator page that shows the examples until the generator runs (D-46: developed against a local build of dart_bindgen `dev`, deployed only with a published version).
-**Phase 2 (with 2.0.0):** the working Generator.
-**Phase 3:** Live demos (a fun and quirky subset of the supported libraries), built in CI. The bindings catalogue follows the distribution decision.
-**Later, maybe:** an in-browser terminal (just-bash) running the real CLI against a virtual file system.
-
-## Design
-
-Grounded in the subject: two languages and the translation between them.
-
-- **Colour.** Cool gallery light, not cream. The two code fields take their colour from the two languages: a deep
-  TypeScript blue for input, a deep Dart teal for output. One interactive accent (teal). Dark mode keeps the same
-  fields on a marine-ink page.
-
-  | Token | Light | Dark |
-  |---|---|---|
-  | `--paper` | `#EEF3F6` | `#0B1620` |
-  | `--surface` | `#E1EAF0` | `#12212D` |
-  | `--ink` | `#0F2231` | `#E4EDF3` |
-  | `--muted` | `#46596A` | `#9DB0BF` |
-  | `--accent` | `#0A6F69` | `#4FD1C5` |
-  | `--ts-field` | `#17406F` | `#143A63` |
-  | `--dart-field` | `#0A4A46` | `#0B4C47` |
-
-- **Type.** One family, **Recursive** (self-hosted, variable): its `MONO` axis gives prose, headings and code the same
-  letters. Sizes: hero display, `2rem` headings, `1.0625rem` body, `0.875rem` small and code.
-- **Motion.** No load animation (an earlier headline morph between monospace and proportional re-wrapped the lines and
-  read as a glitch). The only motion is a short fade when a visitor switches examples, plus hover states.
-- **Layout.** Home: centered headline and install command, then the interlinear pair (TypeScript field above Dart
-  field), then a typographic index of the pages. Inner pages: a large left-aligned title, then content. Numbered steps
-  appear only where the content is a real sequence.
-- **Restraint.** The two code fields are the bold element and recur on every page; everything else is quiet. Visual
-  additions carry real information only: the pipeline diagram, the packages chart. No eyebrow labels, badges, stat
-  strips or card grids.
-
-## Stack
-
-Astro (static output) with no client framework for phase 1; Shiki highlighting done at build time with a custom
-theme; Recursive via Fontsource; pnpm. Example outputs come from the pinned `dart_bindgen` devDependency, run as a
-CLI by `scripts/generate-examples.mjs` before every dev and build run. Nothing on the page is hand-edited output.
-
-## Live demos
+The rules that hold are D-12 to D-15 in [decisions.md](decisions.md); this page has the reasons, the measurements and what was
+turned down.
 
 Small Dart programs that call real JavaScript libraries in the visitor's browser through generated `dart:js_interop`
 bindings, with the Dart source shown next to the running program. The owner chose four kinds for the first set, each
@@ -79,7 +12,7 @@ fun and a little quirky rather than a tour of features: physics and drawing, map
 **Where it stands (brief DEMO-1, phases A and B).** The pipeline below is built and all eight demos of the list run on
 it, each under both compilers, in headless Chrome. Nothing here is deployed (D-46).
 
-### How a demo is laid out
+## How a demo is laid out
 
 ```
 demos/<id>/
@@ -107,7 +40,7 @@ guard in order. `/demos` and `/demos/<id>` are generated from the folders; the l
 The whole set builds in about 40 s on this machine (3 to 8 s each: generate the bindings, `dart pub get`, `dart analyze`,
 both compilers, the libraries and the data).
 
-### Design (DM-1)
+## Design (DM-1)
 
 **1. Where the bindings come from.** A demo's committed `pubspec.yaml` depends on `bindgen_<library>`, hosted at
 `https://dart-bindgen.ssrk.dev/pub` (D-47, D-52), with the package names BND-1 gives (`bindgen_types_matter_js` for
@@ -231,7 +164,7 @@ loader does not depend on them), and the text type of the `.dart` bindings files
 `scripts/demos-e2e.mjs --demo <id>`. Put every numbered overload call in a helper at the top of the file, so that a
 change to the generator's overload names touches one place per demo.
 
-### The demos (DM-2)
+## The demos (DM-2)
 
 Eight demos, two for each kind, all built. The versions are the ones checked in the generator repository's
 `docs/v2-real-packages.md`. What each shows differs in places from the pitch the list first had, because the generated
@@ -252,7 +185,7 @@ Rulings applied: no map tiles (the land is Natural Earth's 1:110m GeoJSON, uncha
 sounds are synthesised at build time by `demos/beat-pad/prepare.mjs` from sine waves and noise, CC0, with a licence
 note, so no sample is borrowed; three.js has its own budget with the reason written next to it; Phaser stays out.
 
-### Numbered overload calls, after brief OVL (D-57)
+## Numbered overload calls, after brief OVL (D-57)
 
 The local generator is the one with OVL (D-57): an overload gets a literal name when two or more overloads of its group
 each give a single string literal in their first distinguishing parameter, and every other overload keeps its number.
@@ -270,7 +203,7 @@ places Phase A put them. One call changed name; the rest keep their numbers, for
 | Firefly jar | `Graphics.fill_2` | stays | the overloads differ by parameter types |
 | Sort race, Pocket sequencer, Wobbly planet | none | | |
 
-### What the demos found in the generator and its inputs
+## What the demos found in the generator and its inputs
 
 Found while building the demos and registered in the generator repository. The state below is the one after its EXP
 and I-20 briefs (D-58, D-59, D-60), with the demos rebuilt on the generator's `dev` at `c4d8545`. Each fix was checked
