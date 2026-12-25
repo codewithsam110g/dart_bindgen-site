@@ -1,0 +1,3 @@
+# Headers for Cloudflare static assets. The dart pub index files have no extension.
+/pub/api/packages/*
+  Content-Type: application/vnd.pub.v2+json

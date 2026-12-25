@@ -1,0 +1,55 @@
+# Unit tests and a build of the site, for pushes to dev and for pull requests.
+# It deploys nothing and has no secrets.
+#
+# Every action is pinned to a commit SHA; its version is in the comment beside it.
+
+name: check
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: corepack enable
+
+      # While the site uses an unpublished generator, build it from the recorded commit
+      # (scripts/ci-local-generator.mjs says why this keeps generator D-46).
+      - id: generator
+        run: |
+          set -euo pipefail
+          commit="$(node scripts/ci-local-generator.mjs --commit)"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.generator.outputs.commit != ''
+        with:
+          repository: codewithsam110g/dart_bindgen
+          ref: ${{ steps.generator.outputs.commit }}
+          path: .generator
+          persist-credentials: false
+      - if: steps.generator.outputs.commit != ''
+        run: node scripts/ci-local-generator.mjs .generator
+
+      - run: pnpm install --frozen-lockfile
+      - name: Unit tests of the Generator page
+        run: node --test scripts/test-generator.mjs
+      - name: Build the site and check its text
+        run: pnpm build
+      - name: Tests of the deploy guard
+        run: pnpm demos:test

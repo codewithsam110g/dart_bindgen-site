@@ -2,6 +2,8 @@
 import Base from "../layouts/Base.astro";
 import Pair from "../components/Pair.astro";
 import data from "../data/examples.json";
+import bindings from "../data/bindings.json";
+import { released, writtenBy } from "../data/release";
 
 const install = "npm install -g dart_bindgen";
 const next = [
@@ -14,6 +16,21 @@ const next = [
     href: "/examples",
     title: "Examples",
     text: "Declarations from h3-js, Leaflet and three.js next to the Dart that dart_bindgen writes for them, in both outputs.",
+  },
+  {
+    href: "/demos",
+    title: "Demos",
+    text: "Small Dart programs that call real JavaScript libraries in your browser, with their source next to them.",
+  },
+  {
+    href: "/generator",
+    title: "Generator",
+    text: "Type a declaration, drop files or name an npm package, and read the Dart in your browser.",
+  },
+  {
+    href: "/bindings",
+    title: "Bindings",
+    text: `Ready-made Dart packages for ${bindings.libraries.length} npm libraries${bindings.released ? "" : ", which come with 2.0.0"}, and how to check them.`,
   },
   {
     href: "/use-cases",
@@ -52,7 +69,7 @@ const next = [
   <section class="wrap specimen" aria-label="One declaration and the Dart it becomes">
     <Pair {...data.specimen} size="large" />
     <p class="small muted caption">
-      This is a declaration from the h3-js library and the Dart that dart_bindgen {data.cliVersion} writes for it. You
+      This is a declaration from the h3-js library and the Dart that {writtenBy} writes for it. You
       can find more on the <a href="/examples">examples</a> page.
     </p>
   </section>
@@ -100,7 +117,7 @@ const next = [
         <p>
           Every change to dart_bindgen is tested by generating bindings for h3-js, Leaflet and three.js and running the
           Dart against the real libraries. In a wider test on 26 popular npm packages, all 26 compile in dart:js_interop
-          output, and from 2.0.0 in package:js output too.
+          output, and from 2.0.0{!released && ", which is not released yet,"} in package:js output too.
         </p>
       </div>
     </div>

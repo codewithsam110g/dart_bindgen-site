@@ -1,0 +1,260 @@
+---
+import Base from "../layouts/Base.astro";
+import data from "../data/bindings.json";
+
+// Everything that depends on whether the packages can be installed follows this one field.
+const { released, commit, libraries } = data;
+
+const repo = "https://github.com/codewithsam110g/dart_bindgen-bindings";
+const index = "https://dart-bindgen.ssrk.dev/pub";
+const configUrl = (name: string) => `${repo}/blob/${commit}/libraries/${name}/library.json`;
+
+// The install and check commands use one real package from the list.
+const example = libraries.find((library) => library.npm === "h3-js")!;
+const [major, minor] = example.version.split(".").map(Number);
+const range = `>=${major}.${minor}.0 <${major}.${minor + 1}.0`;
+
+const addCommand = `dart pub add "${example.name}@{hosted: ${index}, version: '${range}'}"`;
+const pubspec = `dependencies:
+  ${example.name}:
+    hosted: ${index}
+    version: "${range}"`;
+const lockCommand = "dart pub get --enforce-lockfile";
+const verifyCommand = `gh release download ${example.name}-v${example.version} --repo codewithsam110g/dart_bindgen-bindings --pattern "*.tar.gz"
+gh attestation verify ${example.name}-${example.version}.tar.gz --repo codewithsam110g/dart_bindgen-bindings`;
+
+const linkedText = (linked: { npm: string }[]) =>
+  linked.length === 0 ? "" : linked.length > 3 ? `with ${linked.length} linked typings packages` : `with ${linked.map((item) => item.npm).join(", ")}`;
+---
+
+<Base
+  title="Bindings: dart_bindgen"
+  description={`Ready-made dart:js_interop bindings for ${libraries.length} npm libraries, built from recorded inputs so that you can check them.`}
+>
+  <section class="wrap page-head">
+    <h1>Ready-made bindings</h1>
+    <p class="muted">
+      Dart packages with the <code>dart:js_interop</code> bindings of {libraries.length} npm libraries. Every one is
+      built from inputs written down in a <a href={repo}>public repository</a>, so you can check what you install.
+    </p>
+    {
+      !released && (
+        <p class="state">
+          The packages come with dart_bindgen 2.0.0, which is not released yet, so they cannot be installed yet. The
+          commands on this page show how installing and checking will work.
+        </p>
+      )
+    }
+  </section>
+
+  <section class="wrap part" aria-labelledby="install-title">
+    <h2 id="install-title">Install a package</h2>
+    <p>
+      The packages {released ? "come" : "will come"} from a package repository that this site serves, not from pub.dev.
+      Add the one you need with <code>dart pub add</code>.
+    </p>
+    <div class="codeblock codeblock--dart">
+      <div class="codeblock-head"><span>Terminal</span></div>
+      <pre class="commands"><code>{addCommand}</code></pre>
+    </div>
+    <p>That writes this dependency into your <code>pubspec.yaml</code>, and you can also write it yourself.</p>
+    <div class="codeblock codeblock--dart">
+      <div class="codeblock-head"><span>pubspec.yaml</span></div>
+      <pre class="commands"><code>{pubspec}</code></pre>
+    </div>
+    <p>
+      A package holds bindings only. The JavaScript library is not included, so your page has to load it, as it would
+      without Dart. A package needs Dart 3.4 or later and <code>package:web</code>, which <code>dart pub get</code> adds
+      by itself. The first two numbers of its version are the library's, and the last counts revisions of the bindings.
+    </p>
+  </section>
+
+  <section class="wrap part" aria-labelledby="check-title">
+    <h2 id="check-title">Check a package</h2>
+    <p>
+      <code>dart pub</code> compares each archive it downloads with the SHA-256 hash that the package repository lists,
+      stops if they differ, and writes the hash to <code>pubspec.lock</code>. Where installs must repeat, such as in
+      CI, use this command, which also stops when an archive does not match your lock file.
+    </p>
+    <div class="codeblock codeblock--dart">
+      <div class="codeblock-head"><span>Terminal</span></div>
+      <pre class="commands"><code>{lockCommand}</code></pre>
+    </div>
+    <p>
+      A plain <code>dart pub get</code> is weaker. If an archive and its hash in the package repository are both changed,
+      it can accept the new archive and rewrite the hash in your lock file.
+    </p>
+    <p>
+      The independent proof is the build attestation, a signed statement from GitHub that names the workflow and the
+      commit that built the archive. {released ? "Download" : "After the release, you download"} the archive and verify it
+      with the GitHub command-line tool.
+    </p>
+    <div class="codeblock codeblock--dart">
+      <div class="codeblock-head"><span>Terminal</span></div>
+      <pre class="commands"><code>{verifyCommand}</code></pre>
+    </div>
+  </section>
+
+  <section class="wrap part" aria-labelledby="list-title">
+    <h2 id="list-title">The {libraries.length} libraries</h2>
+    <p>
+      Each config records the exact npm versions, their integrity hashes, their licences and the generator options.
+      The licence is that of the typings, and it travels inside the package.
+    </p>
+    <table class="list">
+      <thead>
+        <tr>
+          <th scope="col">Package</th>
+          <th scope="col">Version</th>
+          <th scope="col">Built from</th>
+          <th scope="col">Licence</th>
+          <th scope="col">Config</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          libraries.map((library) => (
+            <tr>
+              <th scope="row">{library.name}</th>
+              <td data-label="Version">{library.version}</td>
+              <td data-label="Built from">
+                <span>{library.npm} {library.npmVersion}{library.linked.length > 0 && <span class="muted">, {linkedText(library.linked)}</span>}</span>
+              </td>
+              <td data-label="Licence">{library.license}</td>
+              <td data-label="Config">
+                <a href={configUrl(library.name)} aria-label={`Config of ${library.name}`}>
+                  library.json
+                </a>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="wrap part" aria-labelledby="bar-title">
+    <h2 id="bar-title">What a package has to pass</h2>
+    <p>
+      <code>dart analyze</code> must report nothing, not even an info, and dart2js and dart2wasm must both compile the
+      package. A test program is then compiled with dart2js and run in headless Chrome against the real library, and its
+      answers must match those of the same calls made from JavaScript. Two builds from the same inputs must give the
+      same archive. The archive holds the Dart files, <code>pubspec.yaml</code>, the licence, a README and a changelog,
+      and nothing else, so installing it runs no code from the package.
+    </p>
+
+    <h2 class="later">Left out</h2>
+    <p>
+      Four of the <a href="/compatibility">26 packages</a> the generator is tested on are not offered. The library
+      behind <code>@types/google.maps</code> is not distributed on npm, and highlight.js's npm package has no build that
+      the test can load in a browser. The declarations in <code>@types/lodash</code> add to other modules in a way
+      dart_bindgen leaves out, so its bindings are nearly empty. A typings package that maplibre-gl needs states one
+      licence in its metadata and ships the text of another. The
+      <a href={`${repo}/blob/${commit}/docs/design.md`}>design notes</a> give the details.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .state {
+    max-width: 65ch;
+    padding-left: 1rem;
+    border-left: 3px solid var(--accent);
+    font-weight: 620;
+  }
+
+  .part {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .part .codeblock {
+    max-width: 60rem;
+  }
+
+  .commands {
+    margin: 0;
+    padding: 1rem 1.25rem 1.15rem;
+    font-size: var(--text-sm);
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .later {
+    margin-top: 2rem;
+  }
+
+  .list {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 2px solid var(--ink);
+    font-size: var(--text-sm);
+  }
+
+  .list th,
+  .list td {
+    padding: 0.65rem 1.25rem 0.65rem 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .list thead th {
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .list tbody th {
+    font-weight: 700;
+    font-variation-settings: "MONO" 1, "CASL" 0;
+    overflow-wrap: anywhere;
+  }
+
+  .list a {
+    white-space: nowrap;
+  }
+
+  /* On a narrow screen each row becomes a short list, so nothing scrolls sideways. */
+  @media (max-width: 52rem) {
+    .list,
+    .list tbody,
+    .list tr,
+    .list tbody th,
+    .list td {
+      display: block;
+    }
+
+    .list thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .list tr {
+      padding-block: 0.85rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .list th,
+    .list td {
+      padding: 0.1rem 0;
+      border: 0;
+    }
+
+    .list td {
+      display: grid;
+      grid-template-columns: 6rem minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    .list td::before {
+      content: attr(data-label);
+      color: var(--muted);
+    }
+  }
+</style>

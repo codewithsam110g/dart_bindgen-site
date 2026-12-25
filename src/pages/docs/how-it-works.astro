@@ -9,7 +9,8 @@ import data from "../../data/examples.json";
   <p>
     dart_bindgen reads your declaration files with TypeScript's own type checker, builds one model of the whole
     library in which every name points to the declaration it means, and writes Dart from that model. Both outputs are
-    written from the same model, so they agree on names and on what each type refers to.
+    written from the same model, so they agree on what each type refers to, and on names except for
+    <a href="/docs/typescript-to-dart#overloads">overloads named after a string literal</a>.
   </p>
   <Pipeline />
 
@@ -29,6 +30,6 @@ import data from "../../data/examples.json";
   <h2>How the output is checked</h2>
   <p>
     Every change to dart_bindgen is checked by its test suite, which runs <code>dart analyze</code> on the generated
-    Dart, compiles it with dart2js and dart2wasm, and runs it against the real h3-js, Leaflet and three.js libraries. The <a href=\"/compatibility\">compatibility</a> page shows the dart analyze and dart2js results on 26 npm packages.
+    Dart, compiles it with dart2js and dart2wasm, and runs it against the real h3-js, Leaflet and three.js libraries. The <a href="/compatibility">compatibility</a> page shows the dart analyze and dart2js results on 26 npm packages.
   </p>
 </Docs>

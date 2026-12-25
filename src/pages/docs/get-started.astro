@@ -1,5 +1,6 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+import { released } from "../../data/release";
 ---
 
 <Docs title="Get started" description="Install dart_bindgen and generate Dart bindings for a real JavaScript library.">
@@ -10,6 +11,7 @@ import Docs from "../../layouts/Docs.astro";
 
   <h2>Install</h2>
   <pre class="snippet"><code>npm install -g dart_bindgen</code></pre>
+  {!released && <p>This installs 1.1.1 today, because 2.0.0 is not released yet.</p>}
 
   <h2>Generate bindings for Leaflet</h2>
   <p>

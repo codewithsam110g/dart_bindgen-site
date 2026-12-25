@@ -1,6 +1,12 @@
 ---
 import Base from "../layouts/Base.astro";
 import { packages, runDate, dartVersion } from "../data/packages";
+import bindings from "../data/bindings.json";
+import { released } from "../data/release";
+
+// The packages whose ready-made bindings are also run against the real library.
+const runtimeTested = new Set(bindings.libraries.filter((l) => l.runtimeTest).map((l) => l.npm));
+const testedCount = packages.filter((p) => runtimeTested.has(p.name)).length;
 
 const total = packages.reduce((sum, p) => sum + p.libraries, 0);
 const packageJsCompiles = packages.filter((p) => p.packageJsErrors === 0).length;
@@ -19,7 +25,7 @@ const packageJsStatus = (errors: number) =>
     <h1>Compatibility with 26 npm packages</h1>
     <p class="muted">
       In 1.1.1, all 26 packages compile without analyzer errors in dart:js_interop output, and 9 of them compile in
-      package:js output. In 2.0.0, all 26 compile in both outputs. For each package, bindings were generated in both
+      package:js output. In 2.0.0{!released && ", which is not released yet,"} all 26 compile in both outputs. For each package, bindings were generated in both
       outputs, checked with dart analyze, and compiled with dart2js in a program that imports every generated library.
     </p>
     <p class="muted">
@@ -28,8 +34,9 @@ const packageJsStatus = (errors: number) =>
       file once, and all 26 packages compile from a pnpm install too.
     </p>
     <p class="muted">
-      The bindings from these runs are test output and cannot be downloaded here. Ready-made bindings for openly
-      licensed packages, each tested on its own, are planned.
+      Compiling does not show that a binding works when the program runs. {testedCount} of the 26 packages also have a
+      runtime test, in which a Dart program uses their bindings against the real library in headless Chrome. They are
+      the packages offered as <a href="/bindings">ready-made bindings</a>{!bindings.released && ", which cannot be installed yet"}.
     </p>
   </section>
 
@@ -91,6 +98,7 @@ const packageJsStatus = (errors: number) =>
             <th scope="col" class="num">Dart libraries</th>
             <th scope="col">dart:js_interop</th>
             <th scope="col">package:js</th>
+            <th scope="col">Runtime test</th>
           </tr>
         </thead>
         <tbody>
@@ -102,6 +110,7 @@ const packageJsStatus = (errors: number) =>
                 <td class="num">{p.libraries}</td>
                 <td>Compiles</td>
                 <td class={p.packageJsErrors === 0 ? "" : "muted"}>{packageJsStatus(p.packageJsErrors)}</td>
+                <td class={runtimeTested.has(p.name) ? "" : "muted"}>{runtimeTested.has(p.name) ? "Yes" : "No"}</td>
               </tr>
             ))
           }
@@ -253,7 +262,7 @@ const packageJsStatus = (errors: number) =>
 
   table {
     width: 100%;
-    min-width: 38rem;
+    min-width: 44rem;
     border-collapse: collapse;
     font-size: var(--text-sm);
   }

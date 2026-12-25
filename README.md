@@ -9,7 +9,7 @@ and the design rules are in [docs/plan.md](docs/plan.md).
 
 ## Running it
 
-Node 22.12 or newer and pnpm are needed.
+Node 22.19 or newer and pnpm are needed.
 
 ```bash
 pnpm install
@@ -31,6 +31,65 @@ pnpm generator:published   # installs the latest published dart_bindgen instead 
 Both write `src/data/generator-source.json`, which the Generator page prints, and `pnpm dev` and `pnpm build` refuse
 to run when it disagrees with the installed package. A public deployment uses only the `--published` form. A fresh
 clone needs `pnpm generator:local` once before `pnpm install`, because `package.json` points at `.local/`.
+
+## The Bindings page's data
+
+`src/data/bindings.json` lists the packages of the
+[bindings repository](https://github.com/codewithsam110g/dart_bindgen-bindings). It is committed, so a build does not
+need that repository. After a library is added or changed there, write it again:
+
+```bash
+node scripts/generate-bindings-data.mjs             # reads ../dart_bindgen-bindings, or give its folder
+node scripts/generate-bindings-data.mjs --released  # once the packages can be installed
+```
+
+Its `released` field decides whether the site says the packages can be installed. A run without a flag keeps it.
+
+## Workflows
+
+- `.github/workflows/check.yml` runs on pushes to `dev` and on pull requests: install, the tests of the Generator page
+  and of the deploy guard, and a build. While the site uses a local generator, it first rebuilds that generator from
+  the commit in `src/data/generator-source.json` (`scripts/ci-local-generator.mjs`), so that commit has to be pushed to
+  the generator repository and built from a clean checkout. It has no secrets and deploys nothing.
+- `.github/workflows/deploy.yml` runs on pushes to `main` and by hand on `main`: the D-46 guard, every demo in headless
+  Chrome, the `dart pub` index from the bindings repository's `pub-index` branch at `/pub`, then the upload.
+
+The versions they use are in `.node-version`, `.dart-version` and `package.json`. wrangler needs Node 22.19 or newer.
+
+## Setting up the deployment
+
+None of this exists yet, and nothing has been deployed.
+
+In Cloudflare:
+
+1. Check that the zone `ssrk.dev` is active in your account, and that there is no DNS record for
+   `dart-bindgen.ssrk.dev`. An existing CNAME on that name blocks the custom domain.
+2. Note the account ID, shown in the dashboard.
+3. Create an API token from the template "Edit Cloudflare Workers". Limit its account resources to this account and
+   its zone resources to `ssrk.dev`. The template has to allow Workers Scripts (edit, account) and Workers Routes
+   (edit, zone). Cloudflare's documentation does not say what a custom domain needs beyond that, so if the first upload
+   fails at the domain, add the permission its message names.
+
+You do not create the Worker, the DNS record or the certificate yourself. The first upload creates them, from
+`wrangler.jsonc` (the Worker `dart-bindgen-site` and its custom domain).
+
+In GitHub, in this repository, under Settings, Secrets and variables, Actions, add two repository secrets:
+
+| Secret | Value |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | the token from step 3 |
+| `CLOUDFLARE_ACCOUNT_ID` | the account ID from step 2 |
+
+Before the first run of the deploy workflow:
+
+1. dart_bindgen 2.0.0 is published on npm, and `pnpm generator:published` has been run and committed.
+2. The bindings repository has made its releases, so its `pub-index` branch exists.
+3. `node scripts/generate-bindings-data.mjs --released` has been run and committed.
+
+Then merge to `main`. A manual run is offered in the Actions tab once the workflow file is on the default branch.
+
+Until all of the above is done the deploy workflow fails before it uploads anything: at the generator check, or at the
+package index. A push to `main` earlier than that does no harm.
 
 ## Live demos
 

@@ -1,5 +1,6 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+import { released } from "../../data/release";
 ---
 
 <Docs title="Choosing an output" description="dart:js_interop or package:js: what each dart_bindgen output writes and when to use it.">
@@ -55,7 +56,8 @@ import Docs from "../../layouts/Docs.astro";
     can switch to dart_bindgen, keep the same style of bindings, and move to <code>dart:js_interop</code> output when
     they are ready. That later move is smaller because both outputs are written from the same model of the
     library and give the same names, so a binding called <code>LatLng</code> in one is <code>LatLng</code> in the
-    other.
+    other. The exception is an overload named after a string literal, which only <code>dart:js_interop</code> output
+    does (<a href="/docs/typescript-to-dart#overloads">an example</a>).
   </p>
 
   <h2>Why package:js output compiles less often</h2>
@@ -67,7 +69,7 @@ import Docs from "../../layouts/Docs.astro";
   </p>
   <p>
     Extension types, which <code>dart:js_interop</code> output uses, do not have these rules, and the few rules they do
-    have were handled one by one. 2.0.0 does the same for <code>package:js</code> output: where Dart's class rules leave
+    have were handled one by one. 2.0.0{!released && ", which is not released yet,"} does the same for <code>package:js</code> output: where Dart's class rules leave
     no other way, it leaves out a supertype or widens a type argument, and says so in a comment and a named
     diagnostic. All 26 packages then compile in both outputs.
   </p>

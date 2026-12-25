@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import { released } from "../data/release";
 ---
 
 <Base
@@ -79,13 +80,12 @@ import Base from "../layouts/Base.astro";
     <section class="case">
       <h2>Build tools and browser tooling</h2>
       <p>
-        From 2.0.0, which is still being prepared, a program or a web page will be able to generate the same bindings
-          through the library API. It works with files in memory or on disk, can link in other packages' typings, and
-          returns every diagnostic as data. The site's generator will run on it.
+        From 2.0.0{!released && ", which is not released yet,"} a program or a web page can generate the same
+          bindings through the library API. It works with files in memory or on disk, can link in other packages'
+          typings, and returns every diagnostic as data. The <a href="/generator">generator</a> on this site runs on it.
       </p>
       <p class="meta muted">
-        The API offers the same choice of output as the command line. <a href="/docs/api">Library API</a> describes what
-          is planned.
+        The API offers the same choice of output as the command line. <a href="/docs/api">Library API</a> describes it.
       </p>
     </section>
   </section>

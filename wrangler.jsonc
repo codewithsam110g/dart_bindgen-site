@@ -1,0 +1,11 @@
+// Cloudflare Workers static assets: dist/ is uploaded as it is, with no Worker code.
+// README.md, "Setting up the deployment", says what has to exist first.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dart-bindgen-site",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "dart-bindgen.ssrk.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

@@ -51,6 +51,7 @@ const constructs = [
   { id: "promises-dates", label: "Promise and Date", file: "promises-dates.d.ts" },
   { id: "readonly", label: "Readonly properties", file: "readonly.d.ts" },
   { id: "callbacks", label: "Callbacks", file: "callbacks.d.ts" },
+  { id: "overloads", label: "Overloads", file: "overloads.d.ts" },
 ];
 const targets = [
   { id: "js_interop", flag: "js_interop" },

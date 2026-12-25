@@ -1,0 +1,85 @@
+# Builds the site with its demos, checks it in a browser and uploads it to
+# Cloudflare. docs/architecture.md and docs/demos.md have the design, README.md the setup.
+#
+# It deploys only a published dart_bindgen (generator D-46): package.json must name a version
+# from npm, and check-deployable.mjs refuses anything else.
+#
+# Every action is pinned to a commit SHA; its version is in the comment beside it.
+
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# An upload that has started is left to finish.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # A manual run from another branch does nothing.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - id: dart-version
+        run: echo "version=$(cat .dart-version)" >> "$GITHUB_OUTPUT"
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        with:
+          sdk: ${{ steps.dart-version.outputs.version }}
+      - run: corepack enable
+
+      - name: Refuse a local generator early
+        run: |
+          set -euo pipefail
+          node -e 'if (require("./src/data/generator-source.json").kind !== "published") { console.error("::error::The site is set to a local dart_bindgen build, which is never deployed (generator D-46)."); process.exit(1); }'
+
+      - run: pnpm install --frozen-lockfile
+      - run: node --test scripts/test-generator.mjs
+      - run: pnpm demos:test
+      - name: Build the demos and the site, then generator D-46 guard
+        run: pnpm build:deploy
+
+      - name: Run every demo in headless Chrome against the built site
+        run: |
+          set -euo pipefail
+          # Astro directly and in the foreground, so that the kill below reaches the server.
+          node_modules/.bin/astro preview --ignore-lock --host 127.0.0.1 --port 4321 > "$RUNNER_TEMP/preview.log" 2>&1 &
+          preview=$!
+          # The runner's Chrome sandbox needs privileges it does not get; the only pages loaded are this build.
+          google-chrome --headless=new --no-sandbox --no-first-run --disable-gpu --enable-unsafe-swiftshader \
+            --autoplay-policy=no-user-gesture-required --user-data-dir="$RUNNER_TEMP/chrome" \
+            --remote-debugging-port=9444 about:blank > "$RUNNER_TEMP/chrome.log" 2>&1 &
+          chrome=$!
+          trap 'kill "$preview" "$chrome" 2>/dev/null || true' EXIT
+          curl --silent --fail --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:4321/ > /dev/null
+          curl --silent --fail --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:9444/json/version > /dev/null
+          node scripts/demos-e2e.mjs --port 9444 --site http://127.0.0.1:4321 --shots "$RUNNER_TEMP/demo-shots"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: codewithsam110g/dart_bindgen-bindings
+          ref: pub-index
+          path: .pub-index
+          persist-credentials: false
+      - name: Add the dart pub index at /pub
+        run: node scripts/copy-pub-index.mjs .pub-index
+
+      - name: Upload to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: pnpm exec wrangler deploy

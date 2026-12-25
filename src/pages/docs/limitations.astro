@@ -30,6 +30,24 @@ import Docs from "../../layouts/Docs.astro";
           </td>
         </tr>
         <tr>
+          <td>Bindings generated from a pnpm install that uses another package's typings</td>
+          <td>
+            The dependency's Dart files are written under <code>.pnpm/&lt;package&gt;@&lt;version&gt;/…</code>, and the
+              imports name that path. The code compiles, but <code>dart pub publish</code> leaves out folders whose names
+              start with a dot. Generate from an npm install if you publish the bindings.
+          </td>
+        </tr>
+        <tr>
+          <td>
+            With <code>--js-root</code>, a default export that the library keeps below the root, such as ol's
+              <code>Tile</code> layer at <code>ol.layer.Tile</code>
+          </td>
+          <td>
+            The binding says <code>ol.default</code>, which does not exist, and fails when the program runs. Generate from
+              a file that re-exports the class by name, if the library has one.
+          </td>
+        </tr>
+        <tr>
           <td>A dependency's typings use syntax newer than the TypeScript dart_bindgen bundles</td>
           <td>
             The run fails, because a syntax error in any file dart_bindgen reads fails it. Such a package cannot be
@@ -72,6 +90,31 @@ import Docs from "../../layouts/Docs.astro";
     </table>
   </div>
 
+  <h2>dart:js_interop output</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Situation</th>
+          <th scope="col">What happens</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A configuration object that a library takes, such as konva's shape settings</td>
+          <td>
+            Many of these interfaces get no typed way to build them. Build the object from a Dart map with
+              <code>jsify()</code>.
+          </td>
+        </tr>
+        <tr>
+          <td>A property read from a type parameter, such as <code>R["canvas"]</code> in pixi.js</td>
+          <td>It becomes a named, documented typedef, and you cast it to the type you expect.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
   <h2>package:js output</h2>
   <div class="table-scroll">
     <table>
@@ -91,6 +134,17 @@ import Docs from "../../layouts/Docs.astro";
               declarations add to an existing type is typed with a bare type parameter instead of a concrete list
               type.
           </td>
+        </tr>
+        <tr>
+          <td>Types where Dart's class rules forbid what TypeScript allows</td>
+          <td>
+            A supertype is left out, or a type argument is widened to its bound, with a comment and a named diagnostic.
+              Calls do not change, but the value cannot be assigned to the supertype that was left out.
+          </td>
+        </tr>
+        <tr>
+          <td>A type that clashes with a member of a <code>dart:html</code> class other than <code>EventTarget</code></td>
+          <td>The clash is not detected, so the generated code may not compile.</td>
         </tr>
         <tr>
           <td>A member typed <code>this</code> that the declarations add to <code>Array&lt;T&gt;</code></td>
