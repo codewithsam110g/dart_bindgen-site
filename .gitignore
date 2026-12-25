@@ -4,3 +4,11 @@ dist/
 .cache/
 src/data/examples.json
 .DS_Store
+.local/
+public/demos/
+demos/*/pubspec_overrides.yaml
+demos/*/pubspec.lock
+demos/*/.dart_tool/
+/.claude/worktrees/
+/audit/
+/dossier/

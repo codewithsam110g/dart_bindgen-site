@@ -10,14 +10,35 @@
     "prebuild": "node scripts/generate-examples.mjs",
     "build": "astro build && node scripts/check-text.mjs",
     "preview": "astro preview",
-    "check": "node scripts/check-text.mjs"
+    "check": "node scripts/check-text.mjs",
+    "demos:build": "node scripts/build-demos.mjs",
+    "demos:test": "node --test scripts/test-demos.mjs",
+    "check:deploy": "node scripts/check-deployable.mjs",
+    "build:deploy": "pnpm demos:build && pnpm build && pnpm check:deploy",
+    "generator:local": "node scripts/use-local-generator.mjs",
+    "generator:published": "node scripts/use-local-generator.mjs --published"
   },
   "dependencies": {
     "@fontsource-variable/recursive": "5.3.1",
-    "astro": "7.4.14"
+    "astro": "7.4.14",
+    "dart_bindgen": "2.0.1",
+    "fflate": "0.8.3"
   },
   "devDependencies": {
-    "dart_bindgen": "1.1.1",
-    "shiki": "4.6.0"
+    "@types/howler": "2.2.13",
+    "@types/leaflet": "1.9.23",
+    "@types/matter-js": "0.20.2",
+    "@types/three": "0.187.0",
+    "chart.js": "4.6.3",
+    "h3-js": "4.5.0",
+    "howler": "2.2.4",
+    "konva": "10.14.0",
+    "leaflet": "1.9.4",
+    "matter-js": "0.20.0",
+    "pixi.js": "8.23.0",
+    "shiki": "4.6.0",
+    "three": "0.187.0",
+    "tone": "15.1.22",
+    "wrangler": "4.177.0"
   }
 }

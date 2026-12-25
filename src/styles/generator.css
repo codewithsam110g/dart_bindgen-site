@@ -1,0 +1,690 @@
+/* The Generator page. The page's markup and the rows its script builds both use
+   these classes, so they are global and prefixed gen-. Colours come from the
+   site's tokens (global.css); the two status colours below exist only here. */
+
+.gen {
+  --gen-error: #b3261e;
+  --gen-warning: #8a5a00;
+  --gen-on-field-error: #ffb4a2;
+  --gen-on-field-warning: #ffcf80;
+  --gen-pane-h: clamp(26rem, calc(100dvh - 21rem), 50rem);
+  --gen-hairline: rgb(255 255 255 / 0.14);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  position: relative;
+}
+
+@media (prefers-color-scheme: dark) {
+  .gen {
+    --gen-error: #ff8a80;
+    --gen-warning: #ffcf80;
+  }
+}
+
+/* -- Heading and options ------------------------------------------------ */
+
+.gen-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  align-items: end;
+  gap: 0.75rem 3rem;
+  padding-block: clamp(1.25rem, 2.5vw, 2rem) 0.25rem;
+}
+
+.gen-intro {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.gen-head h1 {
+  font-size: var(--text-heading);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.gen-head p {
+  max-width: 62ch;
+}
+
+.gen-facts {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.gen-notice {
+  max-width: none;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--gen-error);
+  font-size: var(--text-sm);
+  font-weight: 560;
+}
+
+.gen-noscript {
+  color: var(--gen-error);
+}
+
+.gen-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.gen-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.gen-label {
+  font-size: var(--text-sm);
+  font-weight: 560;
+  color: var(--muted);
+}
+
+.gen-input {
+  min-width: 0;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-variation-settings: "MONO" 1, "CASL" 0;
+}
+
+.gen-input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.gen-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.gen-share {
+  margin-left: auto;
+}
+
+/* -- Buttons ---------------------------------------------------------------- */
+
+.gen-btn {
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 680;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 160ms var(--ease), background-color 160ms var(--ease);
+}
+
+.gen-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.gen-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gen-btn--quiet {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+.gen-btn--onfield {
+  background: rgb(255 255 255 / 0.13);
+  color: var(--field-ink);
+  font-weight: 620;
+}
+
+.gen-btn--invert {
+  background: var(--field-ink);
+  color: var(--ts-field);
+}
+
+.gen-btn--small {
+  padding: 0.25rem 0.7rem;
+}
+
+.gen-btn--onfield:focus-visible,
+.gen-btn--invert:focus-visible,
+.gen-link--onfield:focus-visible,
+.gen-file:focus-visible {
+  outline-color: var(--field-ink);
+}
+
+/* A button that reads as a link: a diagnostic's location, the package suggestions. */
+.gen-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: inherit;
+  font-variation-settings: "MONO" 1, "CASL" 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.gen-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.gen-link--onfield {
+  color: var(--field-ink);
+}
+
+/* -- The two panes ----------------------------------------------------------- */
+
+.gen-panes {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.gen-pane {
+  display: flex;
+  flex-direction: column;
+  height: var(--gen-pane-h);
+  min-width: 0;
+}
+
+.gen-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.gen-panel[hidden] {
+  display: none;
+}
+
+.gen-pane .codeblock-head {
+  align-items: center;
+  min-height: 2.6rem;
+}
+
+.gen-filename {
+  min-width: 0;
+  width: 18ch;
+  padding: 0.1rem 0.35rem;
+  margin-left: -0.35rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--field-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 620;
+  font-variation-settings: "MONO" 1, "CASL" 0;
+}
+
+.gen-filename:hover {
+  border-color: var(--gen-hairline);
+}
+
+.gen-filename:focus-visible {
+  outline: 2px solid var(--field-ink);
+  outline-offset: 1px;
+}
+
+.gen-text {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-radius: 0;
+  resize: none;
+  overflow: auto;
+  background: transparent;
+  color: var(--field-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-variation-settings: "MONO" 1, "CASL" 0;
+  line-height: 1.65;
+  tab-size: 2;
+  white-space: pre;
+}
+
+.gen-text:focus-visible {
+  outline: 2px solid var(--field-ink);
+  outline-offset: -4px;
+}
+
+.gen-hint {
+  margin: 0;
+  max-width: none;
+  padding: 0.5rem 1.25rem;
+  border-top: 1px solid var(--gen-hairline);
+  color: var(--field-muted);
+  font-size: var(--text-sm);
+}
+
+.gen-hint-esc,
+.gen-hint[data-escaped] .gen-hint-tab {
+  display: none;
+}
+
+.gen-hint[data-escaped] .gen-hint-esc {
+  display: inline;
+}
+
+.gen-scroll {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 0.9rem;
+  min-height: 0;
+  padding: 1rem 1.25rem 1.25rem;
+  overflow: auto;
+}
+
+.gen-scroll p {
+  max-width: 60ch;
+}
+
+.gen-drop {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  padding: 1.1rem 1.25rem;
+  border: 1.5px dashed rgb(233 241 247 / 0.4);
+  border-radius: 10px;
+}
+
+.gen-drop-title {
+  font-weight: 700;
+}
+
+.gen-drop-text {
+  color: var(--field-muted);
+  font-size: var(--text-sm);
+}
+
+.gen-drop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.gen-summary {
+  font-size: var(--text-sm);
+  font-weight: 620;
+}
+
+.gen-scroll > .gen-btn {
+  justify-self: start;
+}
+
+.gen-plainlist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gen-scroll .gen-plainlist li {
+  padding-block: 0.1rem;
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+  font-variation-settings: "MONO" 1, "CASL" 0;
+}
+
+.gen-scroll .gen-notes li {
+  color: var(--gen-on-field-warning);
+  font-variation-settings: "MONO" 0, "CASL" 0;
+}
+
+.gen-npm-form {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.gen-npm-form label {
+  font-size: var(--text-sm);
+  font-weight: 620;
+}
+
+.gen-npm-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.gen-input--onfield {
+  flex: 1;
+  border-color: rgb(255 255 255 / 0.28);
+  background: rgb(0 0 0 / 0.22);
+  color: var(--field-ink);
+}
+
+.gen-input--onfield::placeholder {
+  color: var(--field-muted);
+}
+
+.gen-input--onfield:focus-visible {
+  outline-color: var(--field-ink);
+}
+
+.gen-progress {
+  color: var(--field-muted);
+  font-size: var(--text-sm);
+}
+
+.gen-error {
+  color: var(--gen-on-field-error);
+  font-size: var(--text-sm);
+  font-weight: 620;
+}
+
+.gen-fetched {
+  display: grid;
+  gap: 0.6rem;
+  font-size: var(--text-sm);
+}
+
+.gen-fetched ul {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.gen-note {
+  color: var(--gen-on-field-warning);
+}
+
+/* The output side: the current file's name and tools, the file list, the code. */
+
+.gen-out-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gen-out-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.gen-out-tools > span {
+  margin-right: 0.25rem;
+  color: var(--field-muted);
+  font-weight: 400;
+}
+
+.gen-outlist {
+  flex: none;
+  max-height: 7.5rem;
+  padding: 0.25rem;
+  overflow: auto;
+  border-bottom: 1px solid var(--gen-hairline);
+}
+
+.gen-file {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.25rem 0.9rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--field-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-variation-settings: "MONO" 1, "CASL" 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gen-file span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gen-file span:last-child {
+  flex: none;
+  color: var(--field-muted);
+}
+
+.gen-file:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.gen-file[aria-current="true"] {
+  background: rgb(255 255 255 / 0.16);
+  font-weight: 700;
+}
+
+.gen-view {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.gen-view:focus-visible {
+  outline: 2px solid var(--field-ink);
+  outline-offset: -4px;
+}
+
+.gen-view[data-stale] {
+  opacity: 0.5;
+}
+
+.gen-view pre {
+  min-width: max-content;
+  overflow: visible;
+}
+
+.gen-empty {
+  display: none;
+  padding: 1.25rem;
+  color: var(--field-muted);
+  font-size: var(--text-sm);
+}
+
+.gen-view[data-empty] pre {
+  display: none;
+}
+
+.gen-view[data-empty] .gen-empty {
+  display: block;
+}
+
+.tk-c {
+  color: #9db4c6;
+}
+
+.tk-k {
+  color: #ffcf80;
+}
+
+.tk-t {
+  color: #9ee6d9;
+}
+
+.tk-s {
+  color: #c9f2a6;
+}
+
+.tk-n {
+  color: #ffb4a2;
+}
+
+/* Shown while files are dragged over the page. */
+.gen-dropveil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  font-weight: 700;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 120ms var(--ease);
+}
+
+.gen[data-dragging] .gen-dropveil {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* -- Status and diagnostics ----------------------------------------------------- */
+
+.gen-statusrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.gen-status {
+  max-width: 70ch;
+  font-size: var(--text-sm);
+  font-weight: 560;
+}
+
+.gen-status[data-tone="error"] {
+  color: var(--gen-error);
+}
+
+.gen-diag {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.gen-diag h2 {
+  font-size: var(--text-body);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.gen-diag-count {
+  margin-left: 0.4rem;
+  color: var(--muted);
+  font-weight: 560;
+}
+
+.gen-diag-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.gen-diag-item {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 17rem) minmax(0, 16rem) minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+
+.gen-diag-item code,
+.gen-where {
+  overflow-wrap: anywhere;
+  font-variation-settings: "MONO" 1, "CASL" 0;
+}
+
+.gen-diag-item code {
+  white-space: normal;
+}
+
+.gen-severity {
+  font-weight: 760;
+}
+
+.gen-severity--error {
+  color: var(--gen-error);
+}
+
+.gen-severity--warning {
+  color: var(--gen-warning);
+}
+
+.gen-message {
+  overflow-wrap: anywhere;
+}
+
+/* -- Narrow screens: the panes stack ------------------------------------------------ */
+
+@media (max-width: 56rem) {
+  .gen {
+    --gen-pane-h: 24rem;
+  }
+
+  .gen-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gen-panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The pane that takes files or a package name grows with what it lists, up to a limit. */
+  .gen:not([data-mode="editor"]) .gen-pane--in {
+    height: auto;
+    min-height: 14rem;
+    max-height: 32rem;
+  }
+
+  .gen-diag-item {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+
+  .gen-diag-item code {
+    font-size: 0.8125rem;
+  }
+
+  .gen-diag-item .gen-where,
+  .gen-diag-item .gen-message {
+    grid-column: 1 / -1;
+  }
+
+  /* 16px keeps iOS from zooming the page when a field gets focus. */
+  .gen-text,
+  .gen-input,
+  .gen-filename {
+    font-size: 1rem;
+  }
+
+  .gen-share {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 30rem) {
+  .gen-out-tools > span {
+    display: none;
+  }
+
+  .gen-npm-row {
+    flex-wrap: wrap;
+  }
+}

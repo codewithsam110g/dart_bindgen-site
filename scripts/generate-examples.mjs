@@ -14,6 +14,24 @@ const cliPackage = require.resolve("dart_bindgen/package.json");
 const cliVersion = JSON.parse(readFileSync(cliPackage, "utf8")).version;
 const cli = join(cliPackage, "..", "dist", "cli.js");
 
+// The Generator page names the build from src/data/generator-source.json, which
+// scripts/use-local-generator.mjs writes when it installs one. Refuse to run when
+// the file and the installed package disagree, so the page never names a build it
+// does not run.
+const sourcePath = join(root, "src", "data", "generator-source.json");
+let generatorSource;
+try {
+  generatorSource = JSON.parse(readFileSync(sourcePath, "utf8"));
+} catch {
+  throw new Error("src/data/generator-source.json is missing. Run: node scripts/use-local-generator.mjs");
+}
+if (generatorSource.version !== cliVersion) {
+  throw new Error(
+    `src/data/generator-source.json says dart_bindgen ${generatorSource.version} but ${cliVersion} is installed. ` +
+      "Run: node scripts/use-local-generator.mjs (or add --published)",
+  );
+}
+
 const examples = [
   { id: "h3", label: "h3-js", file: "h3.d.ts", source: "h3-js", args: [] },
   { id: "leaflet", label: "Leaflet", file: "leaflet.d.ts", source: "@types/leaflet", args: [] },
@@ -33,27 +51,15 @@ const constructs = [
   { id: "promises-dates", label: "Promise and Date", file: "promises-dates.d.ts" },
   { id: "readonly", label: "Readonly properties", file: "readonly.d.ts" },
   { id: "callbacks", label: "Callbacks", file: "callbacks.d.ts" },
+  { id: "overloads", label: "Overloads", file: "overloads.d.ts" },
 ];
 const targets = [
   { id: "js_interop", flag: "js_interop" },
   { id: "package_js", flag: "package:js" },
 ];
 
-const theme = {
-  name: "bindgen",
-  type: "dark",
-  colors: { "editor.foreground": "#E9F1F7", "editor.background": "#00000000" },
-  tokenColors: [
-    { scope: ["comment", "punctuation.definition.comment"], settings: { foreground: "#9DB4C6" } },
-    { scope: ["keyword", "storage", "storage.type", "storage.modifier", "keyword.declaration"], settings: { foreground: "#FFCF80" } },
-    { scope: ["entity.name.type", "entity.name.class", "support.class", "support.type", "entity.other.inherited-class"], settings: { foreground: "#9EE6D9" } },
-    { scope: ["entity.name.function", "support.function", "meta.function-call"], settings: { foreground: "#A9D4FF" } },
-    { scope: ["string", "string.quoted"], settings: { foreground: "#C9F2A6" } },
-    { scope: ["constant.numeric", "constant.language"], settings: { foreground: "#FFB4A2" } },
-    { scope: ["storage.type.annotation", "meta.annotation", "punctuation.definition.annotation"], settings: { foreground: "#FFCF80" } },
-    { scope: ["punctuation", "keyword.operator"], settings: { foreground: "#C7D5E0" } },
-  ],
-};
+// The code colours are shared with the demo pages (src/data/demos.ts).
+const theme = JSON.parse(readFileSync(join(root, "src", "data", "shiki-theme.json"), "utf8"));
 
 const highlighter = await createHighlighter({ themes: [theme], langs: ["typescript", "dart"] });
 const highlight = (code, lang) => highlighter.codeToHtml(code, { lang, theme: "bindgen" });

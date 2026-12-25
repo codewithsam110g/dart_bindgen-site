@@ -1,0 +1,232 @@
+/* Moulded plastic and rubber, the same in both themes. Every part that can be pressed has a side
+   below it, and going down means that less of the side is left. */
+[data-demo-id="beat-pad"] {
+  --demo-aspect: 1.2;
+  --body: #ee7564;
+  --body-side: #a93f36;
+  --rubber: #37303f;
+  --rubber-side: #1b1622;
+  --cream: #fbf3df;
+}
+
+[data-demo-id="beat-pad"] .bench {
+  display: grid;
+  container-type: inline-size;
+  aspect-ratio: 1.2;
+  padding: 0;
+  background: #b9c9ee;
+  cursor: default;
+  user-select: none;
+}
+
+[data-demo-id="beat-pad"] .box {
+  display: grid;
+  grid-template-rows: 22% minmax(0, 1fr) auto;
+  gap: 2.4cqw;
+  margin: 5cqw 7.2cqw 8.4cqw 5cqw;
+  padding: 2.8cqw;
+  border-radius: 2.6cqw;
+  background: var(--body);
+  color: var(--rubber-side);
+  box-shadow: 0 0.35cqw 0 #f7a497 inset, 0.4cqw 1.8cqw 0 var(--body-side), 2.2cqw 3.6cqw 0 #8b9cc8;
+}
+
+/* The strip runs behind a window; the window's upper edge throws a shadow on it. */
+[data-demo-id="beat-pad"] .window {
+  position: relative;
+  overflow: hidden;
+  border: 0.7cqw solid var(--rubber-side);
+  border-radius: 1cqw;
+  background: var(--cream);
+  box-shadow: 0 0.35cqw 0 #f7a497;
+}
+
+[data-demo-id="beat-pad"] .window::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.8cqw;
+  background: #cdbf9d;
+  content: "";
+}
+
+[data-demo-id="beat-pad"] .strip {
+  position: absolute;
+  inset: 0.8cqw auto 0 0;
+  width: 300%;
+  background: repeating-linear-gradient(90deg, #b9a987 0 2px, transparent 2px 4.1667%);
+  will-change: transform;
+}
+
+[data-demo-id="beat-pad"] .strip i {
+  position: absolute;
+  width: 0.72%;
+  height: 10%;
+  border-radius: 2px;
+  background: var(--ink-of);
+}
+
+[data-demo-id="beat-pad"] .strip i.fresh {
+  outline: 2px solid var(--rubber-side);
+}
+
+[data-demo-id="beat-pad"] .needle {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 25%;
+  width: 0.7cqw;
+  margin-left: -0.35cqw;
+  background: #d5281e;
+}
+
+[data-demo-id="beat-pad"] .pads {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 2.6cqw 1.8cqw;
+  padding-bottom: 1.4cqw;
+}
+
+[data-demo-id="beat-pad"] .pad,
+[data-demo-id="beat-pad"] .cap {
+  --deep: 1.5cqw;
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: 0 0.35cqw 0 var(--shine) inset, 0 var(--deep) 0 var(--side);
+  transition: translate 60ms linear, box-shadow 60ms linear;
+}
+
+[data-demo-id="beat-pad"] .pad {
+  --side: var(--rubber-side);
+  --shine: #5d5369;
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  padding: 1.3cqw 1.6cqw;
+  border-radius: 1.5cqw;
+  background: var(--rubber);
+  color: var(--cream);
+  font-size: max(0.75rem, 1.9cqw);
+  line-height: 1.2;
+}
+
+/* The colour a pad has on the strip is moulded into its lower edge. */
+[data-demo-id="beat-pad"] .pad b {
+  font-size: max(1.1rem, 3.8cqw);
+}
+
+[data-demo-id="beat-pad"] .pad span {
+  align-self: end;
+  width: 100%;
+  padding-top: 0.6cqw;
+  border-top: 0.8cqw solid var(--ink-of);
+  text-align: left;
+}
+
+[data-demo-id="beat-pad"] .pad.down,
+[data-demo-id="beat-pad"] .cap[aria-pressed="true"],
+[data-demo-id="beat-pad"] .cap:active {
+  --deep: 0.35cqw;
+  translate: 0 1.15cqw;
+}
+
+[data-demo-id="beat-pad"] .pad.down {
+  background: var(--ink-of);
+  color: var(--rubber-side);
+}
+
+[data-demo-id="beat-pad"] .pad.down span {
+  border-top-color: var(--rubber-side);
+}
+
+[data-demo-id="beat-pad"] .pad:disabled {
+  color: #857c90;
+}
+
+[data-demo-id="beat-pad"] .keys {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.6cqw;
+  padding-bottom: 1.2cqw;
+}
+
+[data-demo-id="beat-pad"] .cap {
+  --side: #b09f78;
+  --shine: #fff;
+  --deep: 1.1cqw;
+  padding: 1.2cqw 2.2cqw;
+  border-radius: 1cqw;
+  background: var(--cream);
+  color: var(--rubber-side);
+  font-size: max(0.8125rem, 2cqw);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+[data-demo-id="beat-pad"] .cap--record {
+  --side: #7a120d;
+  --shine: #ee7a70;
+  background: #d5281e;
+  color: #fff;
+}
+
+[data-demo-id="beat-pad"] .cap--record[aria-pressed="true"] {
+  background: #fff;
+  color: #b01c14;
+}
+
+[data-demo-id="beat-pad"] .slide {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1cqw;
+  font-size: max(0.8125rem, 2cqw);
+  font-weight: 700;
+}
+
+[data-demo-id="beat-pad"] .slide input {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--rubber);
+}
+
+[data-demo-id="beat-pad"] .cap:focus-visible,
+[data-demo-id="beat-pad"] .pad:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 40rem) {
+  [data-demo-id="beat-pad"] .bench {
+    aspect-ratio: 0.86;
+  }
+
+  [data-demo-id="beat-pad"] .box {
+    gap: 4cqw;
+  }
+
+  [data-demo-id="beat-pad"] .pads {
+    gap: 4.5cqw 2.2cqw;
+  }
+
+  [data-demo-id="beat-pad"] .pad,
+  [data-demo-id="beat-pad"] .cap {
+    --deep: 2.4cqw;
+  }
+
+  [data-demo-id="beat-pad"] .keys {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 4cqw 2.4cqw;
+  }
+
+  [data-demo-id="beat-pad"] .cap {
+    padding: 2.2cqw 3cqw;
+  }
+
+  [data-demo-id="beat-pad"] .slide {
+    grid-column: 1 / -1;
+  }
+}

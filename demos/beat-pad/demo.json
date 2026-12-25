@@ -1,0 +1,54 @@
+{
+  "id": "beat-pad",
+  "title": "Beat pad",
+  "order": 6,
+  "pitch": "Play a rubber-padded sampler with your fingers or your keyboard and record loops on top of each other.",
+  "intro": "Hit a pad with the pointer, your fingers or the key printed on it. Start runs the ready-made loop, and you can play along with it. Press Record and what you play stays in the loop, lined up with the nearest sixteenth note. Take layers off again whenever you want, down to an empty strip.",
+  "notes": [
+    "`Howl.play` returns the number of that one playing sound. The program gives the number back to `volume` to make a single stroke softer, while other sounds from the same file play on at their own volume.",
+    "howler's `volume` reads or writes depending on its arguments. In Dart its three overloads are `volume_1`, `volume_2` and `volume_3`, and the program calls the third, which takes a volume and the number of a sound. They have numbers because the overloads differ only in the types of their parameters.",
+    "The options of a `Howl` have a typed factory, `HowlOptions`, so the analyzer checks their names and types. `onload` and `onloaderror` are Dart functions, passed with `.toJS`, and the pads stay disabled until howler has called the first of them."
+  ],
+  "libraries": [
+    {
+      "package": "howler",
+      "version": "2.2.4",
+      "license": "MIT",
+      "global": "Howl",
+      "scripts": [
+        "dist/howler.min.js"
+      ],
+      "typings": {
+        "package": "@types/howler",
+        "version": "2.2.13",
+        "license": "MIT",
+        "entries": [
+          "index.d.ts"
+        ],
+        "flags": []
+      },
+      "bindings": {
+        "package": "bindgen_types_howler",
+        "library": "index.dart"
+      }
+    }
+  ],
+  "assets": [
+    {
+      "title": "Drum sounds",
+      "path": "assets/pad-sounds.wav",
+      "description": "All eight sounds (kick, snare, hat, open hat, clap, low tom, high tom and bell) are drawn from sine waves and noise by a script in this demo's folder when the demo is built. No recording is used.",
+      "source": "made for this site, in demos/beat-pad/prepare.mjs",
+      "license": "CC0 1.0",
+      "licenseFile": "assets/SOUNDS.txt"
+    }
+  ],
+  "compilers": [
+    "wasm",
+    "js"
+  ],
+  "budget": {
+    "kb": 35,
+    "assetsKb": 100
+  }
+}

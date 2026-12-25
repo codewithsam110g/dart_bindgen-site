@@ -1,0 +1,122 @@
+---
+import Base from "../../layouts/Base.astro";
+import { generatorBuild, licenceSlug, loadDemos, withCode } from "../../data/demos";
+import "../../styles/demos.css";
+
+export async function getStaticPaths() {
+  const demos = await loadDemos();
+  return demos.map((demo) => ({ params: { id: demo.id }, props: { demo } }));
+}
+
+const { demo } = Astro.props;
+const build = generatorBuild();
+const base = `/demos/${demo.id}`;
+---
+
+<Base title={`${demo.title}: live demo, dart_bindgen`} description={demo.pitch}>
+  <div class="wrap demo" data-demo-root data-demo-id={demo.id} data-state="loading">
+    <header class="demo-head">
+      <h1>{demo.title}</h1>
+    </header>
+
+    <noscript><p class="demo-noscript">This demo is a program that runs in your browser, so it needs JavaScript.</p></noscript>
+    <p class="demo-problem" data-demo="problem" role="alert" hidden></p>
+
+    <div class="demo-work">
+      <section class="demo-play" aria-label="The running demo">
+        <Fragment set:html={demo.stageHtml} />
+        <p class="demo-status small muted" data-demo="status" role="status">Loading the demo.</p>
+      </section>
+      <div class="demo-side">
+        <div class="demo-side-inner">
+          <p>{demo.intro}</p>
+          <section class="codeblock codeblock--dart demo-code" aria-label="Dart source of the demo">
+            <div class="codeblock-head">
+              <div class="demo-tabs" role="tablist" aria-label="Source files">
+                {
+                  demo.sources.map((file, i) => (
+                    <button type="button" role="tab" id={`tab-${i}`} aria-controls={`file-${i}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
+                      {file.name}
+                    </button>
+                  ))
+                }
+              </div>
+              <span>Dart</span>
+            </div>
+            {
+              demo.sources.map((file, i) => (
+                <div class="code" role="tabpanel" id={`file-${i}`} aria-labelledby={`tab-${i}`} tabindex="0" hidden={i > 0} set:html={file.html} />
+              ))
+            }
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <section class="demo-facts" aria-labelledby="demo-facts-title">
+      <h2 id="demo-facts-title">How it runs</h2>
+      <ul class="demo-notes">
+        {demo.notes.map((note) => <li set:html={withCode(note)} />)}
+      </ul>
+      <dl>
+        {
+          demo.libraries.map((library) => {
+            const own = library.typings.package === library.package;
+            const linked = library.typings.linked ?? [];
+            return (
+              <div>
+                <dt>{library.package}</dt>
+                <dd>
+                  <span>
+                    Version {library.version}, served from this site and not from a CDN, under its {library.license} licence (<a
+                      href={`${base}/lib/LICENSE-${licenceSlug(library.package)}`}>LICENSE</a
+                    >).
+                  </span>
+                  <span set:html={withCode(`Its bindings were generated from ${own ? "the typings it ships" : `\`${library.typings.package}\` ${library.typings.version}`} by ${build}.`)} />
+                  <span>
+                    Read the generated file: <a href={`${base}/bindings/${library.bindings.package}/${library.bindings.library}`}>{library.bindings.library}</a
+                    ><span data-demo-bindings={library.bindings.package} />
+                    .<span data-demo-archive={library.bindings.package} hidden>
+                      The whole set is in <a href={`${base}/bindings/${library.bindings.package}.zip`}>one zip file</a>.
+                    </span>
+                  </span>
+                  <span>
+                    The typings are {library.typings.license}-licensed{linked.length ? `, and so is ${linked.map((item) => item.package).join(" and ")}` : ""}; the licence texts are in <a
+                      href={`${base}/bindings/${library.bindings.package}/LICENSE`}>the bindings folder</a
+                    >.
+                  </span>
+                </dd>
+              </div>
+            );
+          })
+        }
+        {
+          (demo.assets ?? []).map((asset) => (
+            <div>
+              <dt>{asset.title}</dt>
+              <dd>
+                {asset.description} Source: {asset.source}. Licence: {asset.license} (<a href={`${base}/${asset.licenseFile}`}>licence note</a>).
+              </dd>
+            </div>
+          ))
+        }
+        <div>
+          <dt>Compiled with</dt>
+          <dd data-demo="compiler">Not loaded yet.</dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+
+  <script is:inline>
+    // The demo's own colours are read once when its program starts, so a change of
+    // theme while the page is open needs a fresh start.
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => location.reload());
+  </script>
+  <style is:inline set:html={demo.stageCss}></style>
+</Base>
+
+<script>
+  import "../../scripts/demos/run.ts";
+  import "../../scripts/demos/tabs.ts";
+</script>

@@ -16,8 +16,11 @@ Options:
       --dry-run                   Show what would be processed without writing files
   -w, --watch                     Rebuild incrementally whenever an input changes
       --js-root <name>            Global that module libraries are reached through (e.g. THREE)
-      --target <format>           package:js (the default, js_facade_gen-compatible) or js_interop
-                                  (dart:js_interop with package:web)
+      --root-is-default           The --js-root global is the module's default export itself
+                                  (hls.js's window.Hls is the Hls class): export default binds
+                                  the root, not <root>.default
+      --target <format>           js_interop (the default, dart:js_interop with package:web) or
+                                  package:js (js_facade_gen-compatible)
   -h, --help                      Show help
       --version                   Show version number`;
 ---
@@ -34,9 +37,26 @@ Options:
   <h2>Usage</h2>
   <pre class="snippet"><code>{usage}</code></pre>
   <p>
-    The <code>--target</code> line above is the help text from 1.x, where <code>package:js</code> is the default.
-    From 2.0.0 the default is <code>js_interop</code>, and the last section of this page says what else changes.
+    In 1.x the default target is <code>package:js</code> and there is no <code>--root-is-default</code>.
+    <a href="/docs/upgrading">Upgrading to 2.0.0</a> lists what else is different.
   </p>
+
+  <h2>Libraries loaded as one global</h2>
+  <p>
+    <code>--js-root THREE</code> says that the script on your page defines the global <code>THREE</code>, so every
+    binding is looked up under it. A library that declares <code>export as namespace</code>, as Leaflet does with
+    <code>L</code>, gets its root without the option.
+  </p>
+  <h3 id="root-is-default">When the global is the default export</h3>
+  <p>
+    With a root, <code>export default</code> is bound as <code>&lt;root&gt;.default</code>. Some scripts set the global
+    to the default export itself: <code>window.Hls</code> from hls.js is the <code>Hls</code> class, and
+    <code>window.Konva</code> is the Konva object. There <code>Hls.default</code> does not exist, and the bindings
+    compile but fail when the program runs. Add <code>--root-is-default</code> for such a library. The declarations
+    cannot show which kind a script is, so check what the global is in your browser.
+  </p>
+  <pre class="snippet"><code>npm install hls.js
+dart_bindgen -d node_modules/hls.js/dist/hls.d.ts -o lib/src/hls --js-root Hls --root-is-default</code></pre>
 
   <h2>Inputs</h2>
   <p>
@@ -133,14 +153,7 @@ dart_bindgen -d "types/**/*.d.ts" -o ./generated --watch
 # A module library loaded as a <script> global (three.js exposes THREE)
 dart_bindgen -d "node_modules/@types/three/index.d.ts" -o ./generated --js-root THREE
 
-# dart:js_interop output (the default from 2.0.0)
+# dart:js_interop output (the default)
 dart_bindgen -d "types/**/*.d.ts" -o ./generated --target js_interop`}</code></pre>
 
-  <h2>The 2.0.0 default change</h2>
-  <p>
-    From 2.0.0 the default output is <code>dart:js_interop</code>, and you pass <code>--target package:js</code> to
-    keep the <code>package:js</code> output that 1.x writes by default. Version 2.0.0 also renames the support file
-    from <code>dartify_support.dart</code> to <code>dart_bindgen_support.dart</code>. These pages describe 2.0.0, which
-    is still in preparation, and the published version is 1.1.1.
-  </p>
 </Docs>

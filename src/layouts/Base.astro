@@ -12,12 +12,15 @@ const repo = "https://github.com/codewithsam110g/dart_bindgen";
 const pages = [
   { href: "/docs", label: "Docs" },
   { href: "/examples", label: "Examples" },
+  { href: "/demos", label: "Demos" },
+  { href: "/bindings", label: "Bindings" },
   { href: "/use-cases", label: "Use cases" },
   { href: "/compatibility", label: "Compatibility" },
   { href: "/generator", label: "Generator" },
 ];
 const here = Astro.url.pathname.replace(/\/$/, "") || "/";
-const isCurrent = (href: string) => here === href || (href === "/docs" && here.startsWith("/docs/"));
+const isCurrent = (href: string) =>
+  here === href || (href === "/docs" && here.startsWith("/docs/")) || (href === "/demos" && here.startsWith("/demos/"));
 ---
 
 <!doctype html>

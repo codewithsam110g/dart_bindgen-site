@@ -56,7 +56,7 @@ import Base from "../layouts/Base.astro";
           JavaScript <code>Date</code> becomes the generated <code>JSDate</code>, not a <code>DateTime</code>.
       </p>
       <p class="meta muted">
-        Use <code>package:js</code> output, which you select with <code>--target package:js</code> from 2.0.0. <a
+        Use <code>package:js</code> output, which you select with <code>--target package:js</code>. <a
             href="/docs/js-facade-gen">Coming from js_facade_gen</a
           > covers the flags and the differences.
       </p>
@@ -70,7 +70,7 @@ import Base from "../layouts/Base.astro";
           bindings while you edit. Most rebuilds take under 0.1 s.
       </p>
       <p class="meta muted">
-        Either output works, and <code>dart:js_interop</code> is the default from 2.0.0. <a href="/docs/cli"
+        Either output works, and <code>dart:js_interop</code> is the default. <a href="/docs/cli"
             >Command line</a
           > documents every option.
       </p>
@@ -79,13 +79,11 @@ import Base from "../layouts/Base.astro";
     <section class="case">
       <h2>Build tools and browser tooling</h2>
       <p>
-        From 2.0.0, which is still being prepared, a program or a web page will be able to generate the same bindings
-          through the library API. It works with files in memory or on disk, can link in other packages' typings, and
-          returns every diagnostic as data. The site's generator will run on it.
+        A program or a web page can generate the same bindings through the library API. It works with files in memory or on disk, can link in other packages'
+          typings, and returns every diagnostic as data. The <a href="/generator">generator</a> on this site runs on it.
       </p>
       <p class="meta muted">
-        The API offers the same choice of output as the command line. <a href="/docs/api">Library API</a> describes what
-          is planned.
+        The API offers the same choice of output as the command line. <a href="/docs/api">Library API</a> describes it.
       </p>
     </section>
   </section>

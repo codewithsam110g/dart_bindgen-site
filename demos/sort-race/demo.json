@@ -1,0 +1,46 @@
+{
+  "id": "sort-race",
+  "title": "Sort race",
+  "order": 4,
+  "pitch": "Draw any order across the bars and watch four sorting algorithms put it right side by side.",
+  "intro": "Drag across the bars to draw an order, as often as you like, and press Start. All four algorithms then sort what you drew, each with the same number of comparisons per frame. Which one is done first depends on the order, so try the three ready-made ones as well.",
+  "notes": [
+    "Each algorithm is a Dart generator (`sync*`). It sorts a list in place and yields the two positions it compares. A `requestAnimationFrame` callback, passed to JavaScript with `.toJS`, takes three comparisons per row and frame and redraws the bars.",
+    "The dark side and the shine of the bars are drawn by two Dart functions that chart.js calls before and after it draws the bars. They are part of a chart.js plugin, which is a plain JavaScript object, so it is written as a map and turned into one with `jsify()`.",
+    "`Chart`, `update` and `getDatasetMeta` come from the generated bindings. chart.js declares its options with conditional types that Dart cannot spell, so the bindings give them named placeholders such as `DeepPartial`. `Dataset` and `Bar` are two short extension types written by hand for the few properties the program uses."
+  ],
+  "libraries": [
+    {
+      "package": "chart.js",
+      "version": "4.6.3",
+      "license": "MIT",
+      "global": "Chart",
+      "scripts": [
+        "dist/chart.umd.min.js"
+      ],
+      "typings": {
+        "package": "chart.js",
+        "version": "4.6.3",
+        "license": "MIT",
+        "entries": [
+          "dist/types.d.ts"
+        ],
+        "flags": [
+          "--js-root",
+          "Chart"
+        ]
+      },
+      "bindings": {
+        "package": "bindgen_chart_js",
+        "library": "types.dart"
+      }
+    }
+  ],
+  "compilers": [
+    "wasm",
+    "js"
+  ],
+  "budget": {
+    "kb": 110
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "peg-drop",
+  "title": "Peg drop",
+  "order": 3,
+  "pitch": "Turn a wooden board like an hourglass and let the balls run back through pegs and paddle wheels.",
+  "intro": "Drag anywhere on the board to turn it, all the way round if you like, and the balls run with it. A tap drops a few more balls where you tapped.",
+  "notes": [
+    "matter-js calls `onCollision`, a Dart function, for every new collision. It is passed to `Events.on_collisionStart` with `.toJS` and receives the pairs of bodies that touched. The declaration of `on` has 23 overloads, one for each kind of event, and dart_bindgen names an overload after its event when the declaration gives it as a single string literal.",
+    "matter-js only works out where everything is. The program reads the `position` and `angle` of every body on each frame and draws the wood itself on a canvas with `package:web`. In the other direction it writes `engine.gravity`, because turning the board means that down is somewhere else.",
+    "The options matter-js expects are plain JavaScript objects. `IBodyDefinition` and `IConstraintDefinition` build them with typed fields, so the Dart analyzer reports a misspelled option or a wrong type before the program runs. A paddle wheel is one body made of two planks, on a constraint without length."
+  ],
+  "libraries": [
+    {
+      "package": "matter-js",
+      "version": "0.20.0",
+      "license": "MIT",
+      "global": "Matter",
+      "scripts": [
+        "build/matter.min.js"
+      ],
+      "typings": {
+        "package": "@types/matter-js",
+        "version": "0.20.2",
+        "license": "MIT",
+        "entries": [
+          "index.d.ts"
+        ],
+        "flags": []
+      },
+      "bindings": {
+        "package": "bindgen_types_matter_js",
+        "library": "index.dart"
+      }
+    }
+  ],
+  "compilers": [
+    "wasm",
+    "js"
+  ],
+  "budget": {
+    "kb": 60
+  }
+}

@@ -1,0 +1,6 @@
+stickers.json: the twelve stickers of the Sticker wall demo, as vector paths.
+
+Source: drawn for this site. No logo, character or drawing of anybody else is used.
+
+Licence: CC0 1.0 Universal (public domain dedication), https://creativecommons.org/publicdomain/zero/1.0/.
+You may copy, change and use the drawings for any purpose without asking.

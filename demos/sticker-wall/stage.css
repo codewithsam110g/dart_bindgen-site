@@ -1,0 +1,15 @@
+/* The desk the laptop lies on, the same in both themes. */
+[data-demo-id="sticker-wall"] {
+  --demo-aspect: 1.125;
+}
+
+[data-demo-id="sticker-wall"] .desk {
+  aspect-ratio: 720 / 640;
+  background: #ef9a5b;
+  cursor: grab;
+  touch-action: none;
+}
+
+[data-demo-id="sticker-wall"] .desk:active {
+  cursor: grabbing;
+}

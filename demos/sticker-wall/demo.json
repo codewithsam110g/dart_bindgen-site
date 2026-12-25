@@ -1,0 +1,58 @@
+{
+  "id": "sticker-wall",
+  "title": "Sticker wall",
+  "order": 8,
+  "pitch": "Peel stickers off their sheet, stick them on a laptop lid and save the picture.",
+  "intro": "Drag a sticker from the sheet to the lid. It comes off at the corner you hold, swings behind your hand and is smoothed down where you let go. Pull one over the edge of the lid to throw it away. The lid is kept in this browser, and you can save it as a picture.",
+  "notes": [
+    "`Path`, `Text` and `Rect` are separate types in the bindings, and each one implements `Shape`, which implements `Node`, as the classes do in konva. A drawing's parts are all kept as `Shape` and passed to `Group.add` without a cast.",
+    "A peeled corner is the back of the sticker, mirrored at the fold. konva does it with groups inside each other: one turns to the fold and cuts there, the next mirrors, and the last turns back. The program only sets their attributes with `setAttrs`, from maps turned into JavaScript objects with `jsify()`.",
+    "konva finds the drawing under the pointer, by its outline and not by a box around it. The event then bubbles up to the group the drawing is in, where a Dart function listens. konva's overloads of `on` differ by their parameters, not by event names, so they keep numbers, and the program calls `on_1`."
+  ],
+  "libraries": [
+    {
+      "package": "konva",
+      "version": "10.14.0",
+      "license": "MIT",
+      "global": "Konva",
+      "scripts": [
+        "konva.min.js"
+      ],
+      "typings": {
+        "package": "konva",
+        "version": "10.14.0",
+        "license": "MIT",
+        "entries": [
+          "lib/index.d.ts"
+        ],
+        "flags": [
+          "--js-root",
+          "Konva",
+          "--root-is-default"
+        ]
+      },
+      "bindings": {
+        "package": "bindgen_konva",
+        "library": "Stage.dart"
+      }
+    }
+  ],
+  "compilers": [
+    "wasm",
+    "js"
+  ],
+  "budget": {
+    "kb": 100,
+    "assetsKb": 5
+  },
+  "assets": [
+    {
+      "title": "Stickers",
+      "path": "assets/stickers.json",
+      "description": "The twelve stickers are vector paths in one JSON file, served from this site and loaded with fetch.",
+      "source": "drawn for this site, in demos/sticker-wall/assets",
+      "license": "CC0 1.0",
+      "licenseFile": "assets/STICKERS.txt"
+    }
+  ]
+}

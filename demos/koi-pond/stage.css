@@ -1,0 +1,14 @@
+/* The same sheets of paper in both themes. */
+[data-demo-id="koi-pond"] {
+  --demo-aspect: 1;
+}
+
+[data-demo-id="koi-pond"] .pond {
+  aspect-ratio: 1 / 1;
+  background: #1f4a3b;
+  touch-action: none;
+}
+
+[data-demo-id="koi-pond"] .pond canvas {
+  height: 100% !important;
+}

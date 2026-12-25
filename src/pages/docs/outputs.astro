@@ -32,7 +32,7 @@ import Docs from "../../layouts/Docs.astro";
         <tr>
           <th scope="row">On 26 real npm packages</th>
           <td>All 26 compile</td>
-          <td>9 compile today, and the rest are planned</td>
+          <td>All 26 compile</td>
         </tr>
         <tr>
           <th scope="row">How to select it</th>
@@ -55,19 +55,21 @@ import Docs from "../../layouts/Docs.astro";
     can switch to dart_bindgen, keep the same style of bindings, and move to <code>dart:js_interop</code> output when
     they are ready. That later move is smaller because both outputs are written from the same model of the
     library and give the same names, so a binding called <code>LatLng</code> in one is <code>LatLng</code> in the
-    other.
+    other. The exception is an overload named after a string literal, which only <code>dart:js_interop</code> output
+    does (<a href="/docs/typescript-to-dart#overloads">an example</a>).
   </p>
 
-  <h2>Why package:js output compiles less often</h2>
+  <h2>What package:js output leaves out</h2>
   <p>
-    <code>package:js</code> output fails more often because its bindings are Dart classes, and Dart checks classes more
-    strictly than TypeScript checks the declarations they come from. In a Dart class, an overriding method must accept
-    at least the types that the method it overrides accepts, a field cannot share its name with a method, and a class
-    cannot inherit from itself. TypeScript allows all three, and large libraries use them.
+    The bindings in <code>package:js</code> output are Dart classes, and Dart checks classes more strictly than
+    TypeScript checks the declarations they come from. In a Dart class, an overriding method must accept at least the
+    types that the method it overrides accepts, a field cannot share its name with a method, and a class cannot inherit
+    from itself. TypeScript allows all three, and large libraries use them.
   </p>
   <p>
-    Extension types, which <code>dart:js_interop</code> output uses, do not have these rules, and the few rules they do
-    have were handled one by one. The same work for <code>package:js</code> output is planned, so that both outputs
-    compile for the same libraries.
+    Where these rules leave no other way, <code>package:js</code> output leaves out a supertype or widens a type
+    argument. It says so in a comment beside the declaration and in a named diagnostic, so you can see each place.
+    Extension types, which <code>dart:js_interop</code> output uses, do not have these rules, so that output keeps more
+    of what the library declares.
   </p>
 </Docs>

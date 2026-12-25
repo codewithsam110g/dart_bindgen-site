@@ -32,6 +32,13 @@ const diagnostics = `for (const diagnostic of result.diagnostics) {
   console.log(\`\${diagnostic.severity} \${diagnostic.code}\${where} \${diagnostic.message}\`);
 }`;
 
+const rootDefault = `const result = await generate({
+  fileSystem,
+  inputs: ["/types/hls.d.ts"],
+  jsRoot: "Hls",
+  rootIsDefault: true, // the CLI's --root-is-default
+});`;
+
 const linking = `import { createMemoryFileSystem, generate, linkPackage } from "dart_bindgen";
 
 const fileSystem = createMemoryFileSystem({ "/proj/leaflet.d.ts": leafletTypings });
@@ -48,9 +55,9 @@ Object.keys(library.files).length;    // every lib file, lib.dom.d.ts included`;
 
 <Docs title="Library API" description="Use dart_bindgen from code: generate Dart bindings in Node or in a browser, with every diagnostic returned as data.">
   <p>
-    From 2.0.0 you can import dart_bindgen as a library as well as run it from the command line. Build tools can
+    You can import dart_bindgen as a library as well as run it from the command line. Build tools can
     call it directly, and a web page can run it in the browser, because its core uses nothing that exists only in Node.
-    Version 2.0.0 is not released yet, and the published 1.1.1 is a command-line tool only. The examples below are
+    The examples below are
     adapted from the library's own documentation, where tests check that they compile and run.
   </p>
 
@@ -69,14 +76,18 @@ Object.keys(library.files).length;    // every lib file, lib.dom.d.ts included`;
           <td><code>dart_bindgen</code></td>
           <td>Node and browsers</td>
           <td>
-            <code>generate()</code>, an in-memory file system, <code>linkPackage()</code>, TypeScript's standard library
-              and all of the API's types
+            <code>generate()</code>, <code>formatReport()</code>, <code>createMemoryFileSystem()</code>,
+              <code>linkPackage()</code>, <code>getStandardLibrary()</code>, <code>DartBindgenError</code>, the target
+              names (<code>OUTPUT_TARGETS</code>, <code>DEFAULT_TARGET</code>) and the API's types
           </td>
         </tr>
         <tr>
           <td><code>dart_bindgen/node</code></td>
           <td>Node</td>
-          <td>the disk as a file system, glob expansion for inputs, and writing the output files</td>
+          <td>
+            <code>createNodeFileSystem()</code>, <code>collectInputs()</code> for glob patterns,
+              <code>writeFiles()</code>, and helpers that convert between native and POSIX paths
+          </td>
         </tr>
       </tbody>
     </table>
@@ -100,6 +111,36 @@ Object.keys(library.files).length;    // every lib file, lib.dom.d.ts included`;
   </p>
   <pre class="snippet"><code>{fromDisk}</code></pre>
 
+  <h2>Options</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Option of <code>generate()</code></th>
+          <th scope="col">What it does</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>fileSystem</code>, <code>inputs</code></td><td>Required. Paths are absolute POSIX paths.</td></tr>
+        <tr><td><code>target</code></td><td><code>"js_interop"</code> (the default) or <code>"package:js"</code></td></tr>
+        <tr><td><code>jsRoot</code></td><td>the command line's <code>--js-root</code></td></tr>
+        <tr><td><code>rootIsDefault</code></td><td>the command line's <code>--root-is-default</code></td></tr>
+        <tr><td><code>basePath</code></td><td>the directory that output paths are relative to</td></tr>
+        <tr><td><code>tsconfig</code></td><td>a tsconfig file to use for module resolution</td></tr>
+        <tr><td><code>log</code></td><td>a callback for the lines that <code>-l</code> prints</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>When to set rootIsDefault</h3>
+  <p>
+    Set it with <code>jsRoot</code> when the library's script sets that global to its default export itself, as hls.js
+    sets <code>window.Hls</code> to the class. Without it, the default export is bound as
+    <code>Hls.default</code>, which such a script does not define. <a href="/docs/cli#root-is-default">Command line</a>
+    explains the difference.
+  </p>
+  <pre class="snippet"><code>{rootDefault}</code></pre>
+
   <h2>Read diagnostics as data</h2>
   <p>
     Problems in your declarations come back as diagnostics and never make a run throw. When generation fails, for
@@ -111,8 +152,8 @@ Object.keys(library.files).length;    // every lib file, lib.dom.d.ts included`;
   <p>
     The promise rejects only when the call itself is wrong, such as an input that is not in the file system, and
     the error is a <code>DartBindgenError</code> whose <code>code</code> names the problem. The library never prints
-    anything. If you want the lines that the command line prints with <code>-l</code>, pass an optional
-    <code>log</code> callback to receive them.
+    anything. To show the text that the command line prints with <code>-l</code> or <code>-lv</code>, pass the result to
+    <code>formatReport()</code>.
   </p>
 
   <h2>Use types from other packages</h2>

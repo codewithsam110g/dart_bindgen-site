@@ -1,0 +1,77 @@
+---
+import Docs from "../../layouts/Docs.astro";
+
+const changelog = "https://github.com/codewithsam110g/dart_bindgen/blob/main/CHANGELOG.md";
+---
+
+<Docs title="Upgrading to 2.0.0" description="What changes for existing bindings when you move from dart_bindgen 1.x to 2.0.0.">
+  <p>
+    2.0.0 changes the default output and some generated names. If you use <code>package:js</code> bindings, add
+    <code>--target package:js</code> to your command. If you use <code>dart:js_interop</code> bindings, generate them
+    again and update the calls that the list below affects.
+      </p>
+  <pre class="snippet"><code>dart_bindgen -d "types/**/*.d.ts" -o ./generated --target package:js</code></pre>
+
+  <h2>The default output is dart:js_interop</h2>
+  <p>
+    Without <code>--target</code>, the command line and <code>generate()</code> write bindings for
+    <code>dart:js_interop</code> and <code>package:web</code>. Pass <code>--target package:js</code>, or
+    <code>target: "package:js"</code> in code, to keep output in the style of js_facade_gen.
+  </p>
+
+  <h2>Generated names say dart_bindgen</h2>
+  <p>
+    The shared support library is now <code>dart_bindgen_support.dart</code> instead of
+    <code>dartify_support.dart</code>. Generate into a clean folder, or delete the old file afterwards.
+  </p>
+
+  <h2>Some overloads have new names</h2>
+  <p>
+    In <code>dart:js_interop</code> output, overloads that TypeScript tells apart by a string literal are named after
+    it. matter-js's <code>Events.on(object, "collisionStart", callback)</code> was <code>on_14</code> and is now
+    <code>on_collisionStart</code>. Other overloads keep their numbers, and <code>package:js</code> output keeps
+    numbered names. <a href="/docs/typescript-to-dart#overloads">TypeScript to Dart</a> shows an example.
+  </p>
+
+  <h2>More members and types are typed</h2>
+  <ul>
+    <li>
+      A member written with a value instead of a type, such as <code>readonly canBundle = true;</code>, now gets
+      <code>bool</code>, <code>String</code>, <code>num</code> or its enum. Before, it was <code>dynamic</code> or
+      <code>JSAny?</code>.
+    </li>
+    <li>
+      An interface and a class of the same name are one type, such as pixi.js's <code>Container</code>, so casts
+      between <code>Container</code> and <code>Container_2</code> can go.
+    </li>
+    <li>
+      Entry libraries export what their typings export again from other files, such as chart.js's <code>Chart</code>,
+      and konva's and jQuery's entry libraries are now written. Imports of a deeper library only to reach a class can
+      go.
+    </li>
+    <li>
+      A name that a library exports always leads to that export. maplibre-gl's class <code>Point_2</code> is now
+      <code>Point</code>, and a private type that shares its name with an exported one ends in <code>$private</code>.
+    </li>
+  </ul>
+
+  <h2>Packages behind a symlink are read once</h2>
+  <p>
+    With pnpm, or under <code>/tmp</code> on macOS, the libraries of dependencies no longer land under
+    <code>private/...</code>, so imports of those paths change.
+  </p>
+
+  <h2>package:js output compiles</h2>
+  <p>
+    All 26 tested packages compile in <code>package:js</code> output, where 9 did in 1.1.1. Where Dart leaves no other
+    way, a supertype is left out or a type argument is widened, with a comment in the output and a named diagnostic.
+  </p>
+
+  <h2>What is new</h2>
+  <p>
+    There is a typed <a href="/docs/api">library API</a>, the option <a href="/docs/cli#root-is-default"
+      ><code>--root-is-default</code></a
+    > for libraries whose global is their default export, such as hls.js and konva, and the test suite runs on Windows.
+    The <a href={changelog}>changelog</a> lists every change.
+  </p>
+</Docs>

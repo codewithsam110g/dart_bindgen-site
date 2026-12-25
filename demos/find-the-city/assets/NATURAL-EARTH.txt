@@ -1,0 +1,16 @@
+ne_110m_land.geojson: the world's land at 1:110 million scale.
+
+Source: Natural Earth, "Land", 1:110m physical vectors (https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/).
+The GeoJSON file comes from the Natural Earth vector repository on GitHub
+(https://github.com/nvkelso/natural-earth-vector, file geojson/ne_110m_land.geojson), fetched on 2026-12-20.
+The file is served here exactly as it was fetched, without changes. SHA-256: 9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9
+
+Licence: public domain. Natural Earth's terms of use (https://www.naturalearthdata.com/about/terms-of-use/) say:
+
+  "All versions of Natural Earth raster + vector map data found on this website are in the public domain.
+  You may use the maps in any manner, including modifying the content and design, electronic dissemination,
+  and offset printing. The primary authors, Tom Patterson and Nathaniel Vaughn Kelso, and all other
+  contributors renounce all financial claim to the maps and invites you to use them for personal,
+  educational, and commercial purposes."
+
+No attribution is required. This site names the source anyway.

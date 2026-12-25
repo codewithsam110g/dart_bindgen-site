@@ -1,0 +1,19 @@
+/* The wall the board hangs on; the same paint in both themes. */
+[data-demo-id="peg-drop"] {
+  --demo-aspect: 1;
+}
+
+[data-demo-id="peg-drop"] .pegs {
+  aspect-ratio: 1 / 1;
+  background: #9fc9dd;
+  cursor: grab;
+  touch-action: none;
+}
+
+[data-demo-id="peg-drop"] .pegs canvas {
+  height: 100% !important;
+}
+
+[data-demo-id="peg-drop"] .pegs:active {
+  cursor: grabbing;
+}

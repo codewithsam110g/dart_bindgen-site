@@ -1,0 +1,25 @@
+<div class="demo-board bench" id="stage">
+  <div class="box" role="group" aria-label="A sampler with eight pads, a strip that shows the loop, and four buttons">
+    <div class="window" role="img" aria-label="The loop, drawn as marks on a strip that runs past a needle"><div class="strip" id="strip"></div><i class="needle"></i></div>
+    <div class="pads" id="pads">
+      <button type="button" class="pad" data-sound="kick" data-key="q" disabled><b>Q</b><span>Kick</span></button>
+      <button type="button" class="pad" data-sound="snare" data-key="w" disabled><b>W</b><span>Snare</span></button>
+      <button type="button" class="pad" data-sound="hat" data-key="e" disabled><b>E</b><span>Hat</span></button>
+      <button type="button" class="pad" data-sound="open hat" data-key="r" disabled><b>R</b><span>Open hat</span></button>
+      <button type="button" class="pad" data-sound="clap" data-key="a" disabled><b>A</b><span>Clap</span></button>
+      <button type="button" class="pad" data-sound="low tom" data-key="s" disabled><b>S</b><span>Low tom</span></button>
+      <button type="button" class="pad" data-sound="high tom" data-key="d" disabled><b>D</b><span>High tom</span></button>
+      <button type="button" class="pad" data-sound="bell" data-key="f" disabled><b>F</b><span>Bell</span></button>
+    </div>
+    <div class="keys">
+      <button type="button" class="cap cap--record" id="record" aria-pressed="false">Record</button>
+      <button type="button" class="cap" id="run" aria-pressed="false">Start</button>
+      <button type="button" class="cap" id="undo">Last layer off</button>
+      <label class="slide"><span>Tempo</span><input type="range" id="tempo" min="70" max="140" step="1" value="98" /></label>
+    </div>
+  </div>
+</div>
+<div class="demo-bar">
+  <p class="demo-result" id="note" role="status">Loading the sounds.</p>
+  <button type="button" class="demo-btn demo-btn--quiet" id="sound">Sound on</button>
+</div>

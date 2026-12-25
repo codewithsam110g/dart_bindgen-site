@@ -1,0 +1,37 @@
+/* The same clay and the same flat backdrop in both themes. main.dart reads the clay's colours. */
+[data-demo-id="wobbly-planet"] {
+  --demo-aspect: 1;
+  --deep: #1b4f9c;
+  --sea: #2f7fd0;
+  --sand: #f3dca2;
+  --land: #58c48d;
+  --hill: #2f9670;
+  --snow: #f4fbff;
+  --moon: #f6d06b;
+}
+
+/* The stars are small squares of paper with hard edges. */
+[data-demo-id="wobbly-planet"] .planet {
+  --star: linear-gradient(#f4e9c8, #f4e9c8);
+  aspect-ratio: 1 / 1;
+  cursor: pointer;
+  touch-action: none;
+  background: var(--star) 11% 17% / 5px 5px, var(--star) 30% 8% / 3px 3px, var(--star) 83% 11% / 5px 5px,
+    var(--star) 94% 37% / 3px 3px, var(--star) 91% 84% / 5px 5px, var(--star) 66% 94% / 3px 3px,
+    var(--star) 21% 91% / 5px 5px, var(--star) 5% 62% / 3px 3px, #2b2f6b;
+  background-repeat: no-repeat;
+}
+
+[data-demo-id="wobbly-planet"] .planet.over-moon {
+  cursor: grab;
+}
+
+[data-demo-id="wobbly-planet"] .planet:active {
+  cursor: grabbing;
+}
+
+[data-demo-id="wobbly-planet"] .planet canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}

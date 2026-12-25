@@ -1,0 +1,48 @@
+{
+  "id": "koi-pond",
+  "title": "Koi pond",
+  "order": 2,
+  "pitch": "Feed a pond of paper koi until they trust you and follow your pointer.",
+  "intro": "Click the water to drop crumbs, or tap right beside a fish and it darts under a leaf. A fish that has eaten three crumbs is no longer shy and follows your pointer. The leaves can be dragged aside when you want to see who is hiding there.",
+  "notes": [
+    "`app.init` returns a JavaScript Promise. `.toDart` turns it into a Future, so the program can `await` it before it touches the canvas. After that `app.ticker.add` takes a Dart function, and pixi.js calls it on every frame with the `Ticker`, whose `deltaMS` is the time step.",
+    "A fish is ten pieces of paper on eight joints. The program works out where the joints are, and pixi.js draws each piece from a `Graphics` that is cut once and only moved afterwards, so a frame sets positions and builds no new shapes for the fish.",
+    "pixi.js sends its own pointer events, and the listeners in Dart take them as `FederatedPointerEvent`, with `global` as the place in the pond. Both pixi.js and `dart:math` have a `Point`, so the import hides the one from pixi.js.",
+    "`Graphics.fill` has two overloads that differ in their parameter types, so the bindings number them, and the program calls `fill_1` with a colour. The canvas is typed through the renderer's type parameter in pixi.js, which Dart cannot spell, so it is cast to `HTMLCanvasElement` in one place."
+  ],
+  "libraries": [
+    {
+      "package": "pixi.js",
+      "version": "8.23.0",
+      "license": "MIT",
+      "global": "PIXI",
+      "scripts": [
+        "dist/pixi.min.js"
+      ],
+      "typings": {
+        "package": "pixi.js",
+        "version": "8.23.0",
+        "license": "MIT",
+        "entries": [
+          "lib/index.d.ts"
+        ],
+        "flags": [
+          "--js-root",
+          "PIXI"
+        ]
+      },
+      "bindings": {
+        "package": "bindgen_pixi_js",
+        "library": "index.dart"
+      }
+    }
+  ],
+  "compilers": [
+    "wasm",
+    "js"
+  ],
+  "budget": {
+    "kb": 250,
+    "reason": "pixi.js is a rendering engine: its browser file is 198.6 KB compressed, nine tenths of the download"
+  }
+}

@@ -1,5 +1,6 @@
 ---
 import Docs from "../../layouts/Docs.astro";
+import generator from "../../data/generator-source.json";
 ---
 
 <Docs title="Overview" description="What dart_bindgen does, which version these pages describe, and where to find each topic.">
@@ -19,10 +20,8 @@ import Docs from "../../layouts/Docs.astro";
 
   <h2>Which version these pages describe</h2>
   <p>
-    These pages describe dart_bindgen 2.0.0, which is still in preparation, while the version on npm today is 1.1.1.
-    Version 2.0.0 makes <code>dart:js_interop</code> the default output, adds a library API, and renames the generated
-    support file from <code>dartify_support.dart</code> to <code>dart_bindgen_support.dart</code>. Where a page depends
-    on one of these differences, it says so.
+    These pages describe dart_bindgen {generator.version}. If you come from 1.x, <a href="/docs/upgrading">Upgrading to 2.0.0</a> lists
+    what is different.
   </p>
 
   <h2>Where to find things</h2>
