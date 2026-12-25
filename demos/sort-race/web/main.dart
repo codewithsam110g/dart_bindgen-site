@@ -1,99 +1,41 @@
-// Sort race: two sorting algorithms written in Dart race on the same bars.
-// chart.js, a JavaScript library, draws them through generated bindings.
+// Sort race: draw an order across the bars, and four sorting algorithms
+// written in Dart put it right, side by side. chart.js, a JavaScript library,
+// draws the bars through generated bindings.
 import 'dart:js_interop';
 import 'dart:math';
 
-import 'package:bindgen_chart_js/types.dart';
+import 'package:bindgen_chart_js/types.dart' hide Point;
 import 'package:web/web.dart' as web;
 
-// Each algorithm is a generator: it sorts the list in place and yields the two
-// positions it is looking at, so the page can draw the list between steps.
-typedef Sorter = Iterable<(int, int)> Function(List<int> v);
+import 'enamel.dart';
+import 'sorting.dart';
 
-void swap(List<int> v, int i, int j) {
-  final t = v[i];
-  v[i] = v[j];
-  v[j] = t;
-}
+const comparisonsPerFrame = 3; // the same for every row
 
-Iterable<(int, int)> bubble(List<int> v) sync* {
-  for (var end = v.length - 1; end > 0; end--) {
-    for (var i = 0; i < end; i++) {
-      yield (i, i + 1);
-      if (v[i] > v[i + 1]) swap(v, i, i + 1);
-    }
-  }
-}
-
-Iterable<(int, int)> insertion(List<int> v) sync* {
-  for (var i = 1; i < v.length; i++) {
-    for (var j = i; j > 0; j--) {
-      yield (j - 1, j);
-      if (v[j - 1] <= v[j]) break;
-      swap(v, j - 1, j);
-    }
-  }
-}
-
-Iterable<(int, int)> selection(List<int> v) sync* {
-  for (var i = 0; i < v.length - 1; i++) {
-    var low = i;
-    for (var j = i + 1; j < v.length; j++) {
-      yield (low, j);
-      if (v[j] < v[low]) low = j;
-    }
-    swap(v, i, low);
-  }
-}
-
-Iterable<(int, int)> quick(List<int> v, [int lo = 0, int? high]) sync* {
-  final hi = high ?? v.length - 1;
-  if (lo >= hi) return;
-  var p = lo;
-  for (var i = lo; i < hi; i++) {
-    yield (i, hi);
-    if (v[i] < v[hi]) swap(v, i, p++);
-  }
-  swap(v, p, hi);
-  yield* quick(v, lo, p - 1);
-  yield* quick(v, p + 1, hi);
-}
-
-const algorithms = <String, Sorter>{
-  'Bubble sort': bubble,
-  'Insertion sort': insertion,
-  'Selection sort': selection,
-  'Quick sort': quick,
-};
-
-// The declarations for a chart.js dataset are a placeholder in the bindings, so
-// this is a three-line type of our own for the two properties we change.
+// The bindings give chart.js's dataset options a placeholder, because its
+// declarations build them with conditional types. These are the two properties
+// the program uses, in a type of our own.
 extension type Dataset._(JSObject _) implements JSObject {
-  external set data(JSArray<JSNumber> value);
+  external set data(JSArray<JSArray<JSNumber>> value);
   external set backgroundColor(JSArray<JSString> value);
 }
 
 web.Element find(String selector) => web.document.querySelector(selector)!;
+void say(String text) => find('#note').textContent = text;
 
-void setText(String selector, Object value) =>
-    find(selector).textContent = '$value';
-
-String token(String name) =>
-    web.window.getComputedStyle(find('#stage')).getPropertyValue(name).trim();
-
-class Racer {
-  Racer(this.lane) {
+class Row {
+  Row(this.name, this.sort, this.element) {
+    final canvas = element.querySelector('canvas') as web.HTMLCanvasElement;
     chart = Chart<JSAny?, JSAny?, JSAny?>(
-      find('#chart-$lane') as web.HTMLCanvasElement,
+      canvas,
       {
         'type': 'bar',
         'data': {
-          'labels': <String>[],
+          'labels': [for (var i = 0; i < bars; i++) '$i'],
           'datasets': [<String, Object?>{}],
         },
         'options': {
           'animation': false,
-          'responsive': true,
           'maintainAspectRatio': false,
           'events': <String>[],
           'plugins': {
@@ -102,148 +44,226 @@ class Racer {
           },
           'scales': {
             'x': {'display': false},
-            'y': {'display': false, 'min': 0},
+            'y': {'display': false, 'min': 0, 'max': bars + 7},
+          },
+          'layout': {
+            'padding': {'right': 4},
           },
           'datasets': {
-            'bar': {
-              'categoryPercentage': 1,
-              'barPercentage': 0.85,
-              'borderWidth': 0,
-            },
+            'bar': {'categoryPercentage': 1, 'barPercentage': 0.72},
           },
         },
+        // chart.js calls these two Dart functions before and after it draws
+        // the bars, and they give the bars a side and a shine.
+        'plugins': [
+          {
+            'id': 'enamel',
+            'beforeDatasetsDraw': drawSides.toJS,
+            'afterDatasetsDraw': drawShine.toJS,
+          },
+        ],
       }.jsify(),
     );
     dataset = chart.data.datasets.toDart.first as Dataset;
   }
 
-  final String lane;
+  final String name;
+  final Sorter sort;
+  final web.Element element;
   late final Chart<JSAny?, JSAny?, JSAny?> chart;
   late final Dataset dataset;
-  var values = <int>[];
-  Iterator<(int, int)> steps = const <(int, int)>[].iterator;
-  var count = 0;
-  var done = true;
-  (int, int)? looking;
 
-  void reset(List<int> start) {
-    values = [...start];
-    steps = const <(int, int)>[].iterator;
+  var heights = <double>[];
+  Iterator<(int, int)>? steps;
+  (int, int)? comparing;
+  int count = 0, wave = bars; // a wave runs through a row that is done
+
+  bool get resting => steps == null && wave >= bars + 4;
+
+  void set(List<double> start) {
+    heights = [...start];
+    steps = comparing = null;
     count = 0;
-    done = false;
-    looking = null;
-    chart.data.labels = [for (final i in values.indices) '$i'.toJS].toJS;
-    setText('#steps-$lane', 0);
+    wave = bars + 4;
     draw();
   }
 
-  void begin(Sorter sort) {
-    steps = sort(values).iterator;
-  }
+  void begin() => steps = sort(heights).iterator;
 
-  void advance(int n) {
-    for (var i = 0; i < n && !done; i++) {
+  // Returns true when this was the last step.
+  bool advance() {
+    final steps = this.steps;
+    if (steps == null) {
+      wave += 2;
+      draw();
+      return false;
+    }
+    for (var i = 0; i < comparisonsPerFrame; i++) {
       if (steps.moveNext()) {
-        looking = steps.current;
+        comparing = steps.current;
         count++;
-      } else {
-        done = true;
-        looking = null;
+        continue;
       }
+      this.steps = comparing = null;
+      wave = -3;
+      break;
     }
     draw();
-    setText('#steps-$lane', count);
+    return this.steps == null;
   }
 
+  // Bars that are compared hop up, and so do the ones under the wave.
   void draw() {
-    final bar = token('--bar'), hot = token('--bar-hot');
-    final finished = token('--bar-done');
-    dataset.data = [for (final v in values) v.toJS].toJS;
-    dataset.backgroundColor = [
-      for (var i = 0; i < values.length; i++)
-        (done ? finished : (looking?.$1 == i || looking?.$2 == i ? hot : bar))
-            .toJS,
-    ].toJS;
+    double hop(int i) => comparing?.$1 == i || comparing?.$2 == i
+        ? 6
+        : max(0, 5 - (i - wave).abs() * 1.5);
+    dataset
+      ..data = [
+        for (final (i, height) in heights.indexed)
+          [hop(i).toJS, (hop(i) + height).toJS].toJS,
+      ].toJS
+      ..backgroundColor = [for (final h in heights) paint(h).toJS].toJS;
     chart.update('none'.toJS);
+    element.querySelector('output')!.textContent = '$count comparisons';
   }
-}
-
-extension on List<int> {
-  Iterable<int> get indices => Iterable.generate(length);
 }
 
 void main() {
-  final names = algorithms.keys.toList();
-  for (final id in ['#algo-a', '#algo-b']) {
-    final select = find(id) as web.HTMLSelectElement;
-    for (final name in names) {
-      select.add(web.HTMLOptionElement()..text = name);
-    }
-  }
-  (find('#algo-a') as web.HTMLSelectElement).selectedIndex = 0;
-  (find('#algo-b') as web.HTMLSelectElement).selectedIndex = 3;
-
-  final racers = [Racer('a'), Racer('b')];
+  final elements = web.document.querySelectorAll('#stage .row');
+  final rows = [
+    for (final (i, MapEntry(:key, :value)) in sorters.entries.indexed)
+      Row(key, value, elements.item(i) as web.Element),
+  ];
+  final clicks = Clicks();
   final random = Random();
-  var racing = false;
+  var order = [for (var i = 1; i <= bars; i++) i * 1.0]..shuffle(random);
+  var running = false, done = 0;
 
-  String chosen(String id) => (find(id) as web.HTMLSelectElement).value;
-  int size() => int.parse((find('#size') as web.HTMLInputElement).value);
+  // One place decides what the button says and does.
+  void setRunning(bool on) {
+    running = on;
+    find('#start').textContent = on
+        ? 'Stop'
+        : rows.any((row) => row.count > 0)
+        ? 'Again'
+        : 'Start';
+  }
 
-  void shuffle(web.Event _) {
-    racing = false;
-    final bars = [for (var i = 1; i <= size(); i++) i]..shuffle(random);
-    for (final racer in racers) {
-      racer.reset(bars);
+  // Puts the order into all four rows and leaves them there.
+  void show() {
+    done = 0;
+    for (final row in rows) {
+      row.set(order);
     }
-    setText('#name-a', chosen('#algo-a'));
-    setText('#name-b', chosen('#algo-b'));
-    setText('#result', 'Press Race to start.');
-    (find('#race') as web.HTMLButtonElement).disabled = false;
+    setRunning(false);
+    say('Press Start and all four rows sort this order.');
   }
 
   void frame(double _) {
-    if (!racing) return;
-    for (final racer in racers) {
-      racer.advance(3);
+    if (!running) return;
+    for (final row in rows) {
+      if (row.resting) continue;
+      final looked = row.comparing?.$2 ?? row.wave;
+      if (looked >= 0 && looked < bars) clicks.play(row.heights[looked]);
+      if (!row.advance()) continue;
+      if (++done == 1) {
+        say('${row.name} is done first, after ${row.count} comparisons.');
+      }
     }
-    if (racers.every((r) => r.done)) {
-      racing = false;
-      final sorted = [...racers]..sort((x, y) => x.count - y.count);
-      final names = [chosen('#algo-a'), chosen('#algo-b')];
-      final win = racers.indexOf(sorted.first);
-      setText(
-        '#result',
-        sorted.first.count == sorted.last.count
-            ? 'A tie at ${sorted.first.count} steps. Shuffle to race again.'
-            : '${names[win]} won with ${sorted.first.count} steps. '
-                  '${names[1 - win]} needed ${sorted.last.count}. '
-                  'Shuffle to race again.',
-      );
-      return;
-    }
+    if (rows.every((row) => row.resting)) return setRunning(false);
     web.window.requestAnimationFrame(frame.toJS);
   }
 
-  void race(web.Event _) {
-    if (racing) return;
-    racing = true;
-    (find('#race') as web.HTMLButtonElement).disabled = true;
-    racers[0].begin(algorithms[chosen('#algo-a')]!);
-    racers[1].begin(algorithms[chosen('#algo-b')]!);
-    setText('#result', 'Racing.');
+  void start() {
+    show(); // from the same order again, however far the rows had come
+    for (final row in rows) {
+      row.begin();
+    }
+    say('Every row makes $comparisonsPerFrame comparisons a frame.');
+    setRunning(true);
     web.window.requestAnimationFrame(frame.toJS);
   }
 
-  void resize(web.Event event) {
-    setText('#size-out', size());
-    shuffle(event);
+  // Drawing: the pointer sets the height of every bar it passes, in all rows.
+  final stage = find('#stage') as web.HTMLElement;
+  (int, double)? before;
+
+  (int, double) under(web.PointerEvent event, web.Element canvas) {
+    final box = canvas.getBoundingClientRect();
+    final at = stage.getBoundingClientRect();
+    final x = event.offsetX - (box.left - at.left);
+    final y = event.offsetY - (box.top - at.top);
+    return (
+      (x / box.width * bars).floor().clamp(0, bars - 1),
+      ((1 - y / box.height) * (bars + 7)).clamp(1, bars).toDouble(),
+    );
   }
 
-  find('#shuffle').addEventListener('click', shuffle.toJS);
-  find('#race').addEventListener('click', race.toJS);
-  find('#size').addEventListener('input', resize.toJS);
-  find('#algo-a').addEventListener('change', shuffle.toJS);
-  find('#algo-b').addEventListener('change', shuffle.toJS);
-  shuffle(web.Event('init'));
+  web.Element? canvas;
+  void draw(web.PointerEvent event) {
+    final (i, height) = under(event, canvas!);
+    final (from, was) = before ?? (i, height);
+    for (var k = min(i, from); k <= max(i, from); k++) {
+      final part = i == from ? 1.0 : (k - from) / (i - from);
+      order[k] = was + (height - was) * part;
+    }
+    before = (i, height);
+    show();
+  }
+
+  void onDown(web.PointerEvent event) {
+    // The row under the pointer; the lines between rows belong to the next one.
+    canvas = null;
+    final y = event.offsetY + stage.getBoundingClientRect().top;
+    for (final row in rows) {
+      final box = row.element.getBoundingClientRect();
+      if (y >= box.top && y <= box.bottom) canvas = row.chart.canvas;
+    }
+    if (canvas == null) return;
+    stage.setPointerCapture(event.pointerId);
+    draw(event);
+  }
+
+  void onMove(web.PointerEvent event) {
+    if (before != null) draw(event);
+  }
+
+  void onUp(web.Event _) => before = null;
+
+  stage
+    ..addEventListener('pointerdown', onDown.toJS)
+    ..addEventListener('pointermove', onMove.toJS)
+    ..addEventListener('pointerup', onUp.toJS)
+    ..addEventListener('pointercancel', onUp.toJS);
+
+  void onClick(String selector, void Function() action) =>
+      find(selector)
+          .addEventListener('click', ((web.Event _) => action()).toJS);
+  void ready(String selector, void Function(List<double> order) arrange) =>
+      onClick(selector, () {
+        order = [for (var i = 1; i <= bars; i++) i * 1.0];
+        arrange(order);
+        show();
+      });
+
+  ready('#shuffled', (order) => order.shuffle(random));
+  ready('#upside-down', (order) => order.setAll(0, [...order.reversed]));
+  ready('#almost', (order) {
+    for (var i = 0; i < 5; i++) {
+      final at = random.nextInt(bars - 4);
+      swap(order, at, at + 1 + random.nextInt(3));
+    }
+  });
+  onClick('#start', () {
+    if (!running) return start();
+    setRunning(false);
+    say('Stopped. Again starts from the same order.');
+  });
+  onClick('#sound', () {
+    clicks.audio = clicks.audio == null ? web.AudioContext() : null;
+    find('#sound').textContent = clicks.audio == null
+        ? 'Sound off'
+        : 'Sound on';
+  });
+  show();
 }

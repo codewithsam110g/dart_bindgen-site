@@ -1,45 +1,61 @@
-/* The colours main.dart reads from the page, and the layout of the two charts. */
+/* White enamel plates with a blue rim, the same in both themes. */
 [data-demo-id="sort-race"] {
-  --demo-aspect: 0.8;
-  --bar: var(--ts-field);
-  --bar-hot: var(--accent);
-  --bar-done: var(--muted);
+  --demo-aspect: 1;
 }
 
-@media (prefers-color-scheme: dark) {
-  [data-demo-id="sort-race"] {
-    --bar: #5b9be0;
-    --bar-done: #9db0bf;
-  }
-}
-
-[data-demo-id="sort-race"] .race {
+[data-demo-id="sort-race"] .enamel {
   display: grid;
-  gap: 1rem;
-  padding: 0.75rem 0.9rem 0.9rem;
-  cursor: default;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  aspect-ratio: 1 / 1;
+  padding: 16px 20px 20px 16px;
+  background: #f2b632;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
 }
 
-[data-demo-id="sort-race"] .race-lane {
+/* The pointer belongs to the board, so its position is measured from there. */
+[data-demo-id="sort-race"] .enamel * {
+  pointer-events: none;
+}
+
+[data-demo-id="sort-race"] .row {
   display: grid;
-  gap: 0.35rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 4px 8px 6px 10px;
+  border: 4px solid #2a3a9a;
+  border-radius: 12px;
+  background: #fdfdfa;
+  color: #1c2350;
+  box-shadow: 5px 6px 0 #b57f12;
 }
 
-[data-demo-id="sort-race"] .race-head {
+[data-demo-id="sort-race"] .row-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
   max-width: none;
   font-size: var(--text-sm);
+  line-height: 1.4;
 }
 
-[data-demo-id="sort-race"] .race-chart {
+[data-demo-id="sort-race"] .row output {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-demo-id="sort-race"] .row-chart {
   position: relative;
-  height: 9.5rem;
+  min-height: 0;
 }
 
-[data-demo-id="sort-race"] .race-chart canvas {
+[data-demo-id="sort-race"] .row canvas {
   display: block;
   width: 100% !important;
   height: 100% !important;
+}
+
+@media (max-width: 40rem) {
+  [data-demo-id="sort-race"] .enamel {
+    aspect-ratio: 4 / 5;
+  }
 }

@@ -1,14 +1,13 @@
 {
   "id": "peg-drop",
   "title": "Peg drop",
-  "order": 1,
-  "pitch": "Drop coins, blocks and hexagons onto a board of pegs and see which bin they land in.",
-  "intro": "Click the board to drop a coin, a block or a hexagon. The physics comes from matter-js, a JavaScript library. The Dart program that calls it is shown with the board.",
-  "shows": "a Dart function that JavaScript calls on every collision, and values passed in both directions",
+  "order": 3,
+  "pitch": "Turn a wooden board like an hourglass and let the balls run back through pegs and paddle wheels.",
+  "intro": "Drag anywhere on the board to turn it, all the way round if you like, and the balls run with it. A tap drops a few more balls where you tapped.",
   "notes": [
-    "matter-js calls `onCollision`, a Dart function, for every new collision. It is passed to `Events.on_collisionStart` with `.toJS` and receives the pairs of bodies that touched. The declaration of `on` has 23 overloads, one for each kind of event, and dart_bindgen names an overload after its event when the declaration gives it as a single string literal. Where the same event is declared twice, as `afterRender` is, the overloads keep numbers, and the program calls `on_9`.",
-    "Values cross in both directions. `Vector.create` makes a vector inside JavaScript for `Body.setVelocity`, `event.pairs.toDart` turns a JavaScript array of `Pair` objects into a Dart list, and `a.label` reads a string back out of a body.",
-    "The options matter-js expects are plain JavaScript objects. `IChamferableBodyDefinition` and `IBodyRenderOptions` build them with typed fields, so the Dart analyzer reports a misspelled option or a wrong type before the program runs."
+    "matter-js calls `onCollision`, a Dart function, for every new collision. It is passed to `Events.on_collisionStart` with `.toJS` and receives the pairs of bodies that touched. The declaration of `on` has 23 overloads, one for each kind of event, and dart_bindgen names an overload after its event when the declaration gives it as a single string literal.",
+    "matter-js only works out where everything is. The program reads the `position` and `angle` of every body on each frame and draws the wood itself on a canvas with `package:web`. In the other direction it writes `engine.gravity`, because turning the board means that down is somewhere else.",
+    "The options matter-js expects are plain JavaScript objects. `IBodyDefinition` and `IConstraintDefinition` build them with typed fields, so the Dart analyzer reports a misspelled option or a wrong type before the program runs. A paddle wheel is one body made of two planks, on a constraint without length."
   ],
   "libraries": [
     {

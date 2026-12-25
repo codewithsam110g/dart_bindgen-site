@@ -1,0 +1,92 @@
+{
+  "id": "find-the-city",
+  "title": "Find the city",
+  "order": 5,
+  "pitch": "Put hexagons on a printed map until you have found the city it names.",
+  "intro": "The page names a city, and you click the map where you think it is. Every guess lays the hexagon you hit, in a warmer colour the closer it is, and tells you how far away the city lies and in which direction. After a close guess the hexagons get smaller, and there are six guesses for each city.",
+  "notes": [
+    "The program uses two libraries, each with its own package of bindings. Leaflet's click event brings the latitude and longitude of the click. `latLngToCell` from h3-js turns them into the name of a hexagon, `cellToBoundary` gives the corners of that hexagon, and Leaflet's `polygon` prints them on the map.",
+    "`fetch` and `json` return Promises, which `.toDart` turns into Futures. The land is one GeoJSON file that Leaflet draws five times: three bands along the coast, the colour, and the outline on top.",
+    "Leaflet's `on` has sixteen overloads. Six of them name a single event, such as `resize` or `tileerror`, and dart_bindgen names each after its event. The overload for mouse events lists nine event names, so it keeps its number, and the program calls `on_9`."
+  ],
+  "libraries": [
+    {
+      "package": "leaflet",
+      "version": "1.9.4",
+      "license": "BSD-2-Clause",
+      "global": "L",
+      "scripts": [
+        "dist/leaflet.js"
+      ],
+      "styles": [
+        "dist/leaflet.css"
+      ],
+      "extras": [
+        "dist/images"
+      ],
+      "typings": {
+        "package": "@types/leaflet",
+        "version": "1.9.23",
+        "license": "MIT",
+        "entries": [
+          "index.d.ts"
+        ],
+        "flags": [],
+        "linked": [
+          {
+            "package": "@types/geojson",
+            "version": "7946.0.16",
+            "license": "MIT"
+          }
+        ]
+      },
+      "bindings": {
+        "package": "bindgen_types_leaflet",
+        "library": "index.dart"
+      }
+    },
+    {
+      "package": "h3-js",
+      "version": "4.5.0",
+      "license": "Apache-2.0",
+      "global": "h3",
+      "scripts": [
+        "dist/h3-js.umd.js"
+      ],
+      "typings": {
+        "package": "h3-js",
+        "version": "4.5.0",
+        "license": "Apache-2.0",
+        "entries": [
+          "dist/types.d.ts"
+        ],
+        "flags": [
+          "--js-root",
+          "h3"
+        ]
+      },
+      "bindings": {
+        "package": "bindgen_h3_js",
+        "library": "types.dart"
+      }
+    }
+  ],
+  "assets": [
+    {
+      "title": "World outline",
+      "path": "assets/ne_110m_land.geojson",
+      "description": "The land the map draws is one GeoJSON file, served from this site and loaded with fetch.",
+      "source": "Natural Earth, land at 1:110 million scale, unchanged",
+      "license": "public domain",
+      "licenseFile": "assets/NATURAL-EARTH.txt"
+    }
+  ],
+  "compilers": [
+    "wasm",
+    "js"
+  ],
+  "budget": {
+    "kb": 140,
+    "assetsKb": 50
+  }
+}

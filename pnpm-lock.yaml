@@ -15,8 +15,8 @@ importers:
         specifier: 7.4.14
         version: 7.4.14(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
       dart_bindgen:
-        specifier: file:.local/dart_bindgen.tgz
-        version: file:.local/dart_bindgen.tgz
+        specifier: 2.0.1
+        version: 2.0.1
       fflate:
         specifier: 0.8.3
         version: 0.8.3
@@ -1447,9 +1447,8 @@ packages:
     resolution: {integrity: sha512-0LrrStPOdJj+SPCCrGhzryycLjwcgUSHBtxNA8aIDxf0GLsRh1cKYhB00Gd1lDOS4yGH69+SNn13+TWbVHETFQ==}
     engines: {node: ^10 || ^12.20.0 || ^14.13.0 || >=15.0.0, npm: '>=7.0.0'}
 
-  dart_bindgen@file:.local/dart_bindgen.tgz:
-    resolution: {integrity: sha512-3U5nuhfPxmi4+2enifcK5LY7C5UtXDMRaNRXRTeZJUXNcsArNBXKo6SO4EXInD0eLxeDdD6VXg3Hhu+8Yvy6rA==, tarball: file:.local/dart_bindgen.tgz}
-    version: 1.1.1
+  dart_bindgen@2.0.1:
+    resolution: {integrity: sha512-LabbA+4Wo2/1EghLrKMPNkc2LoOfk0CaP/F+rYjr+fyHdyLO7QdwljTXg83vmfLHekhfxKoU+wNFrIBIntMG/g==}
     engines: {node: ^22.12.0 || >=24}
     hasBin: true
 
@@ -3480,7 +3479,7 @@ snapshots:
     dependencies:
       css-tree: 2.2.1
 
-  dart_bindgen@file:.local/dart_bindgen.tgz:
+  dart_bindgen@2.0.1:
     dependencies:
       fast-glob: 3.3.3
       ts-morph: 28.0.0

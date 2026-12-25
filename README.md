@@ -58,7 +58,7 @@ The versions they use are in `.node-version`, `.dart-version` and `package.json`
 
 ## Setting up the deployment
 
-None of this exists yet, and nothing has been deployed.
+This is done once, before the first deployment.
 
 In Cloudflare:
 
@@ -80,16 +80,12 @@ In GitHub, in this repository, under Settings, Secrets and variables, Actions, a
 | `CLOUDFLARE_API_TOKEN` | the token from step 3 |
 | `CLOUDFLARE_ACCOUNT_ID` | the account ID from step 2 |
 
-Before the first run of the deploy workflow:
+Then merge to `main`. A manual run is offered in the Actions tab once the workflow file is on the default branch. A pull
+request to `main` runs the same build and the same browser checks without the upload.
 
-1. dart_bindgen 2.0.0 is published on npm, and `pnpm generator:published` has been run and committed.
-2. The bindings repository has made its releases, so its `pub-index` branch exists.
-3. `node scripts/generate-bindings-data.mjs --released` has been run and committed.
-
-Then merge to `main`. A manual run is offered in the Actions tab once the workflow file is on the default branch.
-
-Until all of the above is done the deploy workflow fails before it uploads anything: at the generator check, or at the
-package index. A push to `main` earlier than that does no harm.
+After a release of dart_bindgen, run and commit `pnpm generator:published`. After a release of the bindings, run and commit
+`node scripts/generate-bindings-data.mjs --released`. The deploy refuses a local generator build, and a package that the
+Bindings page lists and the package index does not have.
 
 ## Live demos
 
@@ -101,7 +97,7 @@ pnpm demos:build            # generate the bindings, compile with dart2js and da
 pnpm demos:build peg-drop   # one demo; add --force to rebuild when nothing has changed
 pnpm demos:test             # the tests of the deploy guard (thirteen)
 pnpm build:deploy           # demos:build, build, then check:deploy (what the deploy job runs)
-node scripts/demos-e2e.mjs --port 9444 --site http://127.0.0.1:4321 --shots /tmp/demo-shots   # every demo; --demo peg-drop,beat-pad for some
+node scripts/demos-e2e.mjs --port 9444 --site http://127.0.0.1:4321 --shots /tmp/demo-shots   # every demo; --demo peg-drop,beat-pad for some, --only pictures for the Demos page
 ```
 
 `pnpm check:deploy` refuses a site or a demo that was built with a local, unpublished dart_bindgen (D-46). Run it after

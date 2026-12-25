@@ -1,42 +1,32 @@
 ---
 import Base from "../layouts/Base.astro";
-import { packages, runDate, dartVersion } from "../data/packages";
+import { packages, runDate, dartVersion, generatorVersion } from "../data/packages";
 import bindings from "../data/bindings.json";
-import { released } from "../data/release";
 
-// The packages whose ready-made bindings are also run against the real library.
-const runtimeTested = new Set(bindings.libraries.filter((l) => l.runtimeTest).map((l) => l.npm));
-const testedCount = packages.filter((p) => runtimeTested.has(p.name)).length;
+// The packages offered as ready-made bindings, which are also run against the real library.
+const offered = new Set(bindings.libraries.filter((l) => l.runtimeTest).map((l) => l.npm));
+const offeredCount = packages.filter((p) => offered.has(p.name)).length;
 
-const total = packages.reduce((sum, p) => sum + p.libraries, 0);
-const packageJsCompiles = packages.filter((p) => p.packageJsErrors === 0).length;
-const sorted = [...packages].sort((a, b) => b.libraries - a.libraries || a.name.localeCompare(b.name));
+const total = packages.reduce((sum, p) => sum + p.jsInterop, 0);
+const sorted = [...packages].sort((a, b) => b.jsInterop - a.jsInterop || a.name.localeCompare(b.name));
 const max = 800;
 const ticks = [0, 200, 400, 600, 800];
-const packageJsStatus = (errors: number) =>
-  errors === 0 ? "Compiles" : `${errors} analyzer ${errors === 1 ? "error" : "errors"}`;
 ---
 
 <Base
   title="Compatibility: dart_bindgen"
-  description="Which of 26 widely used npm packages dart_bindgen generates working Dart bindings for, in each output."
+  description="26 widely used npm packages that dart_bindgen generates compiling Dart bindings for, in both outputs."
 >
   <section class="wrap page-head">
     <h1>Compatibility with 26 npm packages</h1>
     <p class="muted">
-      In 1.1.1, all 26 packages compile without analyzer errors in dart:js_interop output, and 9 of them compile in
-      package:js output. In 2.0.0{!released && ", which is not released yet,"} all 26 compile in both outputs. For each package, bindings were generated in both
-      outputs, checked with dart analyze, and compiled with dart2js in a program that imports every generated library.
+      All 26 packages compile in both outputs, dart:js_interop and package:js, with no errors from dart analyze. For
+      each package, a Dart program that imports every generated library was compiled with dart2js.
     </p>
     <p class="muted">
-      One exception in 1.1.1: phaser does not compile in dart:js_interop output when it is installed with pnpm or read
-      through another symlinked folder, because the link makes dart_bindgen read its typings twice. 2.0.0 reads each
-      file once, and all 26 packages compile from a pnpm install too.
-    </p>
-    <p class="muted">
-      Compiling does not show that a binding works when the program runs. {testedCount} of the 26 packages also have a
-      runtime test, in which a Dart program uses their bindings against the real library in headless Chrome. They are
-      the packages offered as <a href="/bindings">ready-made bindings</a>{!bindings.released && ", which cannot be installed yet"}.
+      Compiling does not show that a binding works when the program runs. {offeredCount} of the 26 packages are also
+      offered as <a href="/bindings">ready-made bindings</a>, and each of those has a runtime test, in which a Dart
+      program uses the bindings against the real library in headless Chrome.
     </p>
   </section>
 
@@ -44,11 +34,11 @@ const packageJsStatus = (errors: number) =>
     <div class="chart-head">
       <h2 id="chart-title">Dart libraries generated for each package</h2>
       <p class="muted small">
-        In dart:js_interop output the 26 packages give {total.toLocaleString("en")} Dart libraries in all. Hover over or
-          focus a bar to see the package's version and its package:js result.
+        The 26 packages give {total.toLocaleString("en")} Dart libraries in dart:js_interop output, one for each
+        declaration file that holds something. Hover over a bar to see the package's version.
       </p>
     </div>
-    <div class="chart" role="img" aria-label={`Bar chart of Dart libraries per package, from ${sorted[0].name} with ${sorted[0].libraries} down to packages with 1. The table below has every value.`}>
+    <div class="chart" role="img" aria-label={`Bar chart of Dart libraries per package, from ${sorted[0].name} with ${sorted[0].jsInterop} down to packages with 1. The table below has every value.`}>
       <div class="grid" aria-hidden="true">
         {ticks.map((t) => <span style={`left: ${(t / max) * 100}%`} />)}
       </div>
@@ -57,17 +47,17 @@ const packageJsStatus = (errors: number) =>
           <div class="bar-row" tabindex="0">
             <span class="name">{p.name}</span>
             <span class="track">
-              <span class="bar" style={`width: max(4px, ${(p.libraries / max) * 100}%)`} />
-              <span class="value">{p.libraries}</span>
+              <span class="bar" style={`width: max(4px, ${(p.jsInterop / max) * 100}%)`} />
+              <span class="value">{p.jsInterop}</span>
             </span>
             <span class="tip" role="tooltip">
               <strong>
                 {p.name} {p.version}
               </strong>
               <span>
-                {p.libraries} Dart {p.libraries === 1 ? "library" : "libraries"}, compiles in dart:js_interop output.
+                {p.jsInterop} Dart {p.jsInterop === 1 ? "library" : "libraries"} in dart:js_interop output, {p.packageJs} in package:js
+                output.
               </span>
-              <span>package:js output: {packageJsStatus(p.packageJsErrors).toLowerCase()}.</span>
             </span>
           </div>
         ))
@@ -82,12 +72,10 @@ const packageJsStatus = (errors: number) =>
   </section>
 
   <section class="wrap section" aria-labelledby="table-title">
-    <h2 id="table-title">Results for each package in 1.1.1</h2>
+    <h2 id="table-title">Results for each package</h2>
     <p class="muted">
-      In 1.1.1's package:js output, {packageJsCompiles} of the 26 packages compile. Most of the others fail because Dart
-        checks classes more strictly than extension types. 2.0.0 makes all 26 compile: where Dart's class rules leave no
-        other way, it leaves out a supertype or widens a type argument, and says so in a comment and a named diagnostic.
-        <a href="/docs/outputs">Choosing an output</a> explains the difference and when each output fits.
+      package:js output can have one library more, which holds the types that several of its libraries share. <a
+        href="/docs/outputs">Choosing an output</a> explains the difference between the two outputs and when each fits.
     </p>
     <div class="table-scroll">
       <table>
@@ -95,9 +83,9 @@ const packageJsStatus = (errors: number) =>
           <tr>
             <th scope="col">Package</th>
             <th scope="col">Version</th>
-            <th scope="col" class="num">Dart libraries</th>
-            <th scope="col">dart:js_interop</th>
-            <th scope="col">package:js</th>
+            <th scope="col" class="num">Libraries, dart:js_interop</th>
+            <th scope="col" class="num">Libraries, package:js</th>
+            <th scope="col">Both compile</th>
             <th scope="col">Runtime test</th>
           </tr>
         </thead>
@@ -107,10 +95,10 @@ const packageJsStatus = (errors: number) =>
               <tr>
                 <th scope="row">{p.name}</th>
                 <td class="muted">{p.version}</td>
-                <td class="num">{p.libraries}</td>
-                <td>Compiles</td>
-                <td class={p.packageJsErrors === 0 ? "" : "muted"}>{packageJsStatus(p.packageJsErrors)}</td>
-                <td class={runtimeTested.has(p.name) ? "" : "muted"}>{runtimeTested.has(p.name) ? "Yes" : "No"}</td>
+                <td class="num">{p.jsInterop}</td>
+                <td class="num">{p.packageJs}</td>
+                <td>Yes</td>
+                <td class={offered.has(p.name) ? "" : "muted"}>{offered.has(p.name) ? "Yes" : "No"}</td>
               </tr>
             ))
           }
@@ -118,7 +106,7 @@ const packageJsStatus = (errors: number) =>
       </table>
     </div>
     <p class="small muted">
-      These results come from a run on {runDate} with Dart {dartVersion}, starting from the declaration file that each
+      These results come from a run on {runDate} with dart_bindgen {generatorVersion} and Dart {dartVersion}, starting from the declaration file that each
         package names as its types entry point. The run is the <code>pnpm real-packages</code> script in the generator
         repository.
     </p>

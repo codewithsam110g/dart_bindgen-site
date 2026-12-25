@@ -1,6 +1,5 @@
 ---
 import Docs from "../../layouts/Docs.astro";
-import { released } from "../../data/release";
 
 const usage = `Usage: dart_bindgen [options] [inputs...]
 
@@ -38,9 +37,8 @@ Options:
   <h2>Usage</h2>
   <pre class="snippet"><code>{usage}</code></pre>
   <p>
-    This is the usage of 2.0.0{released ? "." : ", which is not released yet."} In 1.x the default target is
-    <code>package:js</code> and there is no <code>--root-is-default</code>.
-    <a href="/docs/upgrading">Upgrading to 2.0.0</a> lists what else changes.
+    In 1.x the default target is <code>package:js</code> and there is no <code>--root-is-default</code>.
+    <a href="/docs/upgrading">Upgrading to 2.0.0</a> lists what else is different.
   </p>
 
   <h2>Libraries loaded as one global</h2>
@@ -155,7 +153,7 @@ dart_bindgen -d "types/**/*.d.ts" -o ./generated --watch
 # A module library loaded as a <script> global (three.js exposes THREE)
 dart_bindgen -d "node_modules/@types/three/index.d.ts" -o ./generated --js-root THREE
 
-# dart:js_interop output (the default from 2.0.0)
+# dart:js_interop output (the default)
 dart_bindgen -d "types/**/*.d.ts" -o ./generated --target js_interop`}</code></pre>
 
 </Docs>

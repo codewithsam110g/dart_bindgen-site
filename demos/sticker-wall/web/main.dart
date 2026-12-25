@@ -1,192 +1,285 @@
-// Sticker wall: stamp, drag and resize stickers on a konva canvas. konva is a
-// JavaScript library. Its Dart bindings were generated from its TypeScript
-// declarations; this file is ordinary Dart.
+// Sticker wall: peel stickers off a sheet and stick them on a laptop lid.
+// konva, a JavaScript library, draws them and says which one the pointer is on.
+// Its Dart bindings were generated from its TypeScript declarations; this file
+// is ordinary Dart.
+import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:math';
 
 import 'package:bindgen_konva/Group.dart';
 import 'package:bindgen_konva/Layer.dart';
-import 'package:bindgen_konva/Node.dart';
-import 'package:bindgen_konva/Shape.dart';
 import 'package:bindgen_konva/Stage.dart';
-import 'package:bindgen_konva/shapes/Circle.dart';
-import 'package:bindgen_konva/shapes/Rect.dart';
-import 'package:bindgen_konva/shapes/Star.dart';
-import 'package:bindgen_konva/shapes/Transformer.dart';
-import 'package:bindgen_konva/types.dart' show Vector2d;
 import 'package:web/web.dart' as web;
 
-// konva's on is overloaded by its parameters, not by event names, so the
-// generator keeps numbers: on_1 takes an event name and a handler, on_2 adds a
-// selector. This is the one place that uses them.
-void onEvent(Node target, String names, JSFunction handler) =>
-    target.on_1(names.toJS, handler);
+import 'vinyl.dart';
 
-// konva reads its settings from plain objects. Most of its config types have no
-// typed factory in the bindings, so the objects are built from maps.
-T config<T extends JSObject>(Map<String, Object?> values) =>
-    values.jsify() as T;
-
-const width = 480.0;
-const height = 360.0;
+const drawingsUrl = '/demos/sticker-wall/assets/stickers.json';
+const mostStickers = 40;
 final random = Random();
 
 web.Element find(String selector) => web.document.querySelector(selector)!;
+void say(String text) => find('#note').textContent = text;
 
-void setText(String selector, Object value) =>
-    find(selector).textContent = '$value';
-
-String token(String name) =>
-    web.window.getComputedStyle(find('#stage')).getPropertyValue(name).trim();
-
-// Star, Circle and Rect are all Shapes in the bindings, as they are in konva.
-Shape sticker(String kind, double x, double y) {
-  final common = {
-    'x': x,
-    'y': y,
-    'fill': token('--sticker-${1 + random.nextInt(4)}'),
-    'rotation': random.nextDouble() * 30 - 15,
-    'draggable': true,
+Future<void> main() async {
+  // The drawings are one JSON file. fetch returns a Promise, awaited as a
+  // Future; the site's font has to be there before texts are drawn with it.
+  final response = await web.window.fetch(drawingsUrl.toJS).toDart;
+  final text = (await response.text().toDart).toDart;
+  final drawings = {
+    for (final Map drawing in jsonDecode(text)) '${drawing['name']}': drawing,
   };
-  return switch (kind) {
-    'circle' => Circle(config({...common, 'radius': 24})),
-    'square' => Rect(
-      config({
-        ...common,
-        'width': 44,
-        'height': 44,
-        'offsetX': 22,
-        'offsetY': 22,
-      }),
-    ),
-    _ => Star(
-      config({...common, 'numPoints': 5, 'innerRadius': 14, 'outerRadius': 30}),
-    ),
-  };
-}
+  await web.document.fonts.load('800 16px "Recursive Variable"').toDart;
 
-void main() {
   final stage = Stage(
     config({'container': 'stage', 'width': width, 'height': height}),
   );
-  final layer = Layer();
-  final stickers = Group();
-  final handles = Transformer(
-    config({
-      'keepRatio': true,
-      'enabledAnchors': [
-        'top-left',
-        'top-right',
-        'bottom-left',
-        'bottom-right',
-      ],
-      'borderStroke': token('--handle'),
-      'anchorStroke': token('--handle'),
-      'anchorSize': 12,
-    }),
-  );
-  layer
-    ..add(stickers)
-    ..add(handles);
-  stage.add(layer);
+  // A layer is a canvas of its own. A sticker that moves is in the air, so the
+  // ones on the lid are not drawn again for it.
+  final table = Layer(), wall = Layer(), air = Layer();
+  stage
+    ..add(table)
+    ..add(wall)
+    ..add(air);
+  layDesk(table);
 
-  // The stage is as wide as its column, and the layer is scaled so that the
-  // stickers keep the same positions at every width.
-  void fit(web.Event _) {
-    final w = find('#stage').clientWidth.toDouble();
-    stage.width.callAsFunction(stage, w.toJS);
-    stage.height.callAsFunction(stage, (w * height / width).toJS);
-    layer.scale.callAsFunction(layer, Vector2d(x: w / width, y: w / width));
+  void fit([web.Event? _]) {
+    final scale = find('#stage').clientWidth / width;
+    stage.setAttrs(
+      config({
+        'width': width * scale,
+        'height': height * scale,
+        'scaleX': scale,
+        'scaleY': scale,
+      }),
+    );
   }
 
-  fit(web.Event('fit'));
+  fit();
   web.window.addEventListener('resize', fit.toJS);
 
-  Shape? selected;
+  final stickers = <Sticker>[];
+  Sticker? held;
+  Spot grip = const Spot(0, 0); // where it is held, on the sticker itself
+  Spot hand = const Spot(0, 0);
 
-  void select(Shape? shape) {
-    selected = shape;
-    // konva's getter-setter methods, such as nodes(...), are typed as
-    // functions; the object they belong to goes first when calling them.
-    handles.nodes.callAsFunction(handles, [?shape].toJS);
-    (find('#remove') as web.HTMLButtonElement).disabled = shape == null;
+  Spot pointer() {
+    final p = stage.getPointerPosition()!;
+    return Spot(p.x.toDouble(), p.y.toDouble()) *
+        (width / find('#stage').clientWidth);
   }
 
-  // The whole wall is one JSON string: konva writes it, and reads it back.
-  void save() {
-    (find('#layout') as web.HTMLTextAreaElement).value = stickers.toJSON();
-    setText('#count', stickers.getChildren().toDart.length);
-  }
+  late final void Function(Sticker sticker, Spot at) pick;
 
-  void stamp(double x, double y) {
-    final kind = find('input[name=sticker]:checked') as web.HTMLInputElement;
-    final shape = sticker(kind.value, x, y);
-    stickers.add(shape);
-    select(shape);
-    save();
-  }
-
-  // Events from a sticker bubble up to the stage, so one handler serves them
-  // all.
-  void onPointer(KonvaEventObject<JSAny?, JSAny?> event) {
-    final target = event.target as Node;
-    if (target.getClassName() == 'Stage') {
-      final at = layer.getRelativePointerPosition();
-      if (at != null) stamp(at.x.toDouble(), at.y.toDouble());
-    } else if (target.getClassName() != 'Transformer') {
-      select(target as Shape);
+  Sticker stick(String name, Spot at, double angle) {
+    final sticker = Sticker(drawings[name]!, at, angle);
+    stickers.add(sticker);
+    wall.add(sticker.group);
+    // konva finds the shape under the pointer, and the event bubbles up to the
+    // group it is in. The overloads of `on` differ by their parameters, not by
+    // event names, so they keep numbers: on_1 takes an event and a handler.
+    void onDown(JSAny _) {
+      if (sticker.falling) return;
+      hand = pointer();
+      final at = turned(hand - sticker.at, -sticker.angle);
+      pick(sticker, at.magnitude < 8 ? const Spot(8, -8) : at);
     }
+
+    sticker.group.on_1('pointerdown'.toJS, onDown.toJS);
+    return sticker;
   }
 
-  void onChange(KonvaEventObject<JSAny?, JSAny?> event) => save();
-
-  onEvent(stage, 'click tap', onPointer.toJS);
-  onEvent(stage, 'dragend transformend', onChange.toJS);
-
-  find('#stamp').addEventListener(
-    'click',
-    ((web.Event _) => stamp(
-      40 + random.nextDouble() * 400,
-      40 + random.nextDouble() * 280,
-    )).toJS,
+  void save() => web.window.localStorage.setItem(
+    'sticker-wall',
+    jsonEncode([
+      for (final s in stickers)
+        if (!s.falling) s,
+    ]),
   );
 
-  find('#remove').addEventListener(
-    'click',
-    ((web.Event _) {
-      selected?.destroy();
-      select(null);
-      save();
-    }).toJS,
-  );
+  bool onLid(Spot p) => lid.containsPoint(p);
 
-  find('#clear').addEventListener(
-    'click',
-    ((web.Event _) {
-      stickers.destroyChildren();
-      select(null);
-      save();
-    }).toJS,
-  );
+  // Everything that moves. It runs only while something does.
+  double? last;
+  var ticking = false;
+  late final void Function() wake;
 
-  find('#load').addEventListener(
-    'click',
-    ((web.Event _) {
-      final text = (find('#layout') as web.HTMLTextAreaElement).value;
-      try {
-        final loaded = Node.create(text.toJS) as Group;
-        stickers.destroyChildren();
-        for (final child in loaded.getChildren().toDart) {
-          stickers.add(child);
+  void frame(double ms) {
+    ticking = false;
+    final dt = ((ms - (last ?? ms - 16)) / 1000).clamp(0.001, 0.04);
+    last = ms;
+    var moving = false;
+    for (final s in [...stickers]) {
+      if (s.still) continue;
+      if (s == held) {
+        // The held point follows the hand and the rest is dragged behind it.
+        final arm = turned(grip, s.angle);
+        final way = (hand - s.at - arm) * (1 - exp(-dt * 30));
+        s.angle +=
+            (arm.x * way.y - arm.y * way.x) /
+            (arm.magnitude * arm.magnitude + 1500);
+        s.at = hand - turned(grip, s.angle) - (hand - s.at - arm - way);
+        s.speed = s.speed * 0.8 + way * (0.2 / dt);
+        // The corner that comes last curls up most.
+        final pace = s.speed.magnitude;
+        if (pace > 60) {
+          final trailing = atan2(-s.speed.y, -s.speed.x) - s.angle;
+          s.corner +=
+              ((trailing - s.corner + pi) % (2 * pi) - pi) * (1 - exp(-dt * 7));
         }
-        select(null);
-        save();
-        setText('#note', 'Layout loaded.');
-      } catch (_) {
-        setText('#note', 'That text is not a saved layout. Nothing changed.');
+        moving = s.ease(1, 0.42 + min(pace / 3500, 0.22), dt) || pace > 2;
+      } else if (s.falling) {
+        s
+          ..speed += Spot(0, 2600 * dt)
+          ..at += s.speed * dt
+          ..angle += dt * 2.2;
+        moving = true;
+        s.settle();
+        if (s.at.y > height + 90) {
+          s.group.destroy();
+          stickers.remove(s);
+        }
+      } else {
+        moving = s.ease(0, 0, dt) || moving;
+        if (s.still) s.group.moveTo(wall);
       }
-    }).toJS,
-  );
+    }
+    moving ? wake() : last = null;
+  }
 
-  save();
+  wake = () {
+    if (ticking) return;
+    ticking = true;
+    web.window.requestAnimationFrame(frame.toJS);
+  };
+
+  pick = (sticker, at) {
+    held = sticker;
+    grip = at;
+    sticker
+      ..corner = atan2(at.y, at.x)
+      ..speed = const Spot(0, 0)
+      ..still = false
+      ..group.moveTo(air);
+    stickers
+      ..remove(sticker)
+      ..add(sticker);
+    wake();
+  };
+
+  void onMove(JSAny _) {
+    if (held == null) return;
+    hand = pointer();
+    wake();
+  }
+
+  void onUp(JSAny _) {
+    final sticker = held;
+    if (sticker == null) return;
+    held = null;
+    if (onLid(sticker.at)) {
+      say('Pull it over the edge of the lid to throw it away.');
+    } else {
+      sticker.falling = true;
+      say('Gone.');
+    }
+    save();
+    wake();
+  }
+
+  // The sheet: every sticker once, at two thirds of its size. It never runs out.
+  Spot cell(int i) => Spot(
+    sheet.left + (i % 6 + 0.5) * sheet.width / 6,
+    sheet.top + (i ~/ 6 + 0.5) * sheet.height / 2,
+  );
+  for (final (i, drawing) in drawings.values.indexed) {
+    final place = Group(
+      config({'x': cell(i).x, 'y': cell(i).y, 'scaleX': 0.62, 'scaleY': 0.62}),
+    );
+    void onDown(JSAny _) {
+      if (stickers.length >= mostStickers) {
+        return say('The lid is full. Pull one off first.');
+      }
+      hand = pointer();
+      pick(stick('${drawing['name']}', hand, 0), const Spot(18, -14));
+    }
+
+    table.add(
+      place
+        ..on_1('pointerdown'.toJS, onDown.toJS)
+        ..add(outline(drawing, '#e0cf9f', {'x': 2, 'y': 3}))
+        ..add(printed(drawing)),
+    );
+  }
+
+  stage.on_1('pointermove'.toJS, onMove.toJS);
+  web.window
+    ..addEventListener('pointerup', onUp.toJS)
+    ..addEventListener('pointercancel', onUp.toJS);
+
+  void onClick(String selector, void Function() action) =>
+      find(selector)
+          .addEventListener('click', ((web.Event _) => action()).toJS);
+
+  Spot somewhere() => Spot(
+    lid.left + 80 + random.nextDouble() * (lid.width - 160),
+    lid.top + 70 + random.nextDouble() * (lid.height - 140),
+  );
+  onClick('#stick', () {
+    if (stickers.length >= mostStickers) return say('The lid is full.');
+    final names = drawings.keys.toList();
+    stick(
+        names[random.nextInt(names.length)],
+        somewhere(),
+        random.nextDouble() * 0.7 - 0.35,
+      )
+      ..lift = 1
+      ..peel = 0.6
+      ..corner = -0.8;
+    save();
+    wake();
+  });
+  onClick('#clean', () {
+    for (final (i, s) in stickers.indexed) {
+      s
+        ..falling = true
+        ..still = false
+        ..speed = Spot(random.nextDouble() * 200 - 100, -120.0 - i * 25);
+    }
+    save();
+    wake();
+  });
+
+  // konva turns the part of the stage with the lid into a PNG.
+  onClick('#save', () {
+    final scale = find('#stage').clientWidth / width;
+    final picture = stage.toDataURL(
+      config({
+        'x': (lid.left - 14) * scale,
+        'y': (lid.top - 10) * scale,
+        'width': (lid.width + 34) * scale,
+        'height': (lid.height + 28) * scale,
+        'pixelRatio': 2 / scale,
+      }),
+    );
+    web.HTMLAnchorElement()
+      ..href = picture
+      ..download = 'sticker-wall.png'
+      ..click();
+    say('Saved as sticker-wall.png.');
+  });
+
+  // The wall as it was left in this browser, or three stickers to begin with.
+  final kept = web.window.localStorage.getItem('sticker-wall');
+  if (kept != null) {
+    for (final Map s in jsonDecode(kept)) {
+      if (!drawings.containsKey(s['name'])) continue;
+      final at = Spot((s['x'] as num).toDouble(), (s['y'] as num).toDouble());
+      stick('${s['name']}', at, (s['angle'] as num).toDouble());
+    }
+  } else {
+    stick('duck', const Spot(170, 150), -0.18);
+    stick('name tag', const Spot(395, 265), 0.12);
+    stick('semicolon', const Spot(585, 130), 0.2);
+  }
+  say('Peel a sticker off the sheet and put it on the lid.');
 }

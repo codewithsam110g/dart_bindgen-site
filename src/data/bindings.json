@@ -1,6 +1,6 @@
 {
-  "released": false,
-  "commit": "9240d05358bae94054f99748cec317ad4be68734",
+  "released": true,
+  "commit": "28ad04ff7103af994379a840659e4c3e0a5812f7",
   "libraries": [
     {
       "name": "bindgen_cesium",

@@ -1,7 +1,4 @@
 {
-  "kind": "local",
-  "version": "1.1.1",
-  "commit": "c4d85452ea462e38375927e21546a501e50f901c",
-  "branch": "dev",
-  "dirty": false
+  "kind": "published",
+  "version": "2.0.1"
 }

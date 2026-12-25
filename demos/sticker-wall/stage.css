@@ -1,24 +1,15 @@
-/* The colours main.dart reads from the page. */
+/* The desk the laptop lies on, the same in both themes. */
 [data-demo-id="sticker-wall"] {
-  --demo-aspect: 1.1;
-  --sticker-1: #0a6f69;
-  --sticker-2: #17406f;
-  --sticker-3: #c97d0a;
-  --sticker-4: #c4513a;
-  --handle: var(--ink);
+  --demo-aspect: 1.125;
 }
 
-@media (prefers-color-scheme: dark) {
-  [data-demo-id="sticker-wall"] {
-    --sticker-1: #4fd1c5;
-    --sticker-2: #5b9be0;
-    --sticker-3: #ffcf80;
-    --sticker-4: #ffb4a2;
-  }
+[data-demo-id="sticker-wall"] .desk {
+  aspect-ratio: 720 / 640;
+  background: #ef9a5b;
+  cursor: grab;
+  touch-action: none;
 }
 
-[data-demo-id="sticker-wall"] .wall {
-  aspect-ratio: 4 / 3;
-  cursor: crosshair;
+[data-demo-id="sticker-wall"] .desk:active {
+  cursor: grabbing;
 }
-

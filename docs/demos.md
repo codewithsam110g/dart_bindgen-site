@@ -9,8 +9,8 @@ Small Dart programs that call real JavaScript libraries in the visitor's browser
 bindings, with the Dart source shown next to the running program. The owner chose four kinds for the first set, each
 fun and a little quirky rather than a tour of features: physics and drawing, maps and charts, sound, and 3D and games.
 
-**Where it stands (brief DEMO-1, phases A and B).** The pipeline below is built and all eight demos of the list run on
-it, each under both compilers, in headless Chrome. Nothing here is deployed (D-46).
+**Where it stands.** The pipeline was built in DEMO-1. DEMO-2 made every demo a toy (D-16) and replaced three of them. All
+eight run under both compilers in headless Chrome, with bindings from the published dart_bindgen 2.0.1.
 
 ## How a demo is laid out
 
@@ -19,11 +19,13 @@ demos/<id>/
   demo.json         what the page prints and the build needs: libraries, typings, bindings packages, data
                     files, compilers, size budgets, text
   pubspec.yaml      the Dart program's packages; the bindings are hosted dependencies (see 1)
-  web/main.dart     the program that is compiled, and the file the page shows, unedited
+  web/main.dart     the program: the library calls, the events and the behaviour
+  web/*.dart        optional: drawing and geometry, in files named after what they hold. The page shows every
+                    file as a tab, exactly as it is compiled
   stage.html        the demo's own controls and the element the program draws into
   stage.css         the colours the program reads from the page, and the demo's layout
   check.mjs         the browser checks (scripts/demos-e2e.mjs says what it exports)
-  assets/           optional: data the demo loads (Hexagon map's GeoJSON), with its licence note
+  assets/           optional: data the demo loads (Find the city's GeoJSON), with its licence note
   prepare.mjs       optional: writes more data at build time (Beat pad's sounds)
 public/demos/<id>/  build output, git-ignored: js/, wasm/, lib/ (the libraries), bindings/, assets/, manifest.json
 ```
@@ -88,8 +90,8 @@ compilers and under both simulated fallbacks (no Wasm GC, and a module that will
 default); Wasm only (a blank page on an older Safari); sniffing the user agent (wrong as soon as a browser updates);
 `-O3` and `-O4` (unsafe optimizations, for a few KB).
 Two differences between the compilers showed up in the demos. A JavaScript number read back as `num` is a double under
-dart2wasm (`2160` prints as `2160.0`), so Wobbly planet calls `toInt()`. `is` on a JavaScript type is always true in
-both, so Beat pad asks `isA<HTMLInputElement>()`.
+dart2wasm (`2160` prints as `2160.0`), so a program calls `toInt()` before it prints one. `is` on a JavaScript type is always true in
+both, so a program that has to know asks `isA<HTMLInputElement>()`.
 
 **4. How a page loads its libraries.** Pinned and self-hosted. Each library is an exact devDependency (the lockfile
 holds its integrity hash). The build copies its browser files to `/demos/<id>/lib/` with its LICENSE and records every
@@ -97,7 +99,7 @@ file's SHA-384 in the manifest. The loader adds the styles and scripts with an `
 with its hash in the address (so a copy cached from an earlier build is never used next to a newer manifest), and checks
 that the expected global exists, so a stale or altered copy is refused with a message. Nothing leaves the site, which
 keeps the Generator page's promise that only its npm mode talks to a CDN. Several libraries on one page load in the
-order the demo lists them (Hexagon map: Leaflet, then h3-js).
+order the demo lists them (Find the city: Leaflet, then h3-js).
 A library that ships only ES modules gets a **shim**: three 0.187.0 has a CommonJS file and an ES module but no browser
 script, so the build copies `three.module.js` and `three.core.js` and writes a four-line module that imports it and sets
 `globalThis.THREE`, which the bindings address. The page loads that module with an `integrity` attribute; the two files
@@ -112,18 +114,18 @@ demo's own data, and a demo with data must have one. The build fails over either
 them again. A budget is the measured size plus about a fifth, so growth is noticed; 150 KB is the most a demo gets
 without a written reason (`budget.reason`). The page prints the program's, the libraries' and the data's sizes. The page
 itself, fonts and the bindings downloads are not counted. Level 11 is the best case; what Cloudflare sends depends on its
-own compression, which was not measured. Measured on 2026-12-20 (compressed KB):
+own compression, which was not measured. Measured on 2026-12-26 (compressed KB):
 
 | Demo | Libraries | dart2js | dart2wasm | Worst path | Budget | Data (budget) |
 |---|---|---|---|---|---|---|
-| Peg drop | 22.2 | 18.4 | 10.5 | 40.6 | 60 | none |
-| Sticker wall | 49.6 | 17.2 | 16.7 | 66.8 | 85 | none |
-| Hexagon map | 91.7 (Leaflet 39.0, h3-js 52.7) | 23.5 | 21.8 | 115.2 | 140 | 40.5 (50) |
-| Sort race | 63.3 | 20.7 | 24.0 | 87.3 | 110 | none |
-| Pocket sequencer | 65.5 | 19.6 | 15.9 | 85.1 | 105 | none |
-| Beat pad | 8.4 | 17.1 | 19.3 | 27.7 | 35 | 88.9 (100) |
-| Wobbly planet | 307.3 | 18.3 | 22.2 | 329.5 | 350, reason written | none |
-| Firefly jar | 198.6 | 22.6 | 20.9 | 221.3 | 250, reason written | none |
+| Wobbly planet | 307.3 | 22.3 | 27.8 | 335.1 | 350, reason written | none |
+| Koi pond | 198.6 | 29.8 | 29.2 | 228.4 | 250, reason written | none |
+| Peg drop | 22.2 | 19.2 | 18.8 | 41.4 | 60 | none |
+| Sort race | 63.3 | 22.9 | 25.9 | 89.2 | 110 | none |
+| Find the city | 91.7 | 25.5 | 24.7 | 117.1 | 140 | 40.5 (50) |
+| Beat pad | 8.4 | 23.6 | 24.7 | 33.1 | 35 | 88.9 (100) |
+| Music box | 65.5 | 28.1 | 26.5 | 93.6 | 105 | none |
+| Sticker wall | 49.6 | 29.0 | 33.4 | 83.0 | 100 | 1.8 (5) |
 
 Tone, the library the owner was worried about, compiles to a program of 19.6 KB (dart2js) or 15.9 KB (dart2wasm) even
 though its bindings have 672 libraries, because only what the program uses is kept. The two large budgets are the
@@ -164,44 +166,48 @@ loader does not depend on them), and the text type of the `.dart` bindings files
 `scripts/demos-e2e.mjs --demo <id>`. Put every numbered overload call in a helper at the top of the file, so that a
 change to the generator's overload names touches one place per demo.
 
-## The demos (DM-2)
+## The demos
 
-Eight demos, two for each kind, all built. The versions are the ones checked in the generator repository's
-`docs/v2-real-packages.md`. What each shows differs in places from the pitch the list first had, because the generated
-bindings decided what was possible; the right-hand column says what the finished demo shows.
+Eight toys, each made of one material (D-16). The Demos page shows them in this order.
 
-| Demo | Kind | Pitch | Library and version | What it shows |
+| Demo | Library | Material | What you do | What the program shows |
 |---|---|---|---|---|
-| Peg drop | Physics and drawing | Drop coins, blocks and hexagons onto a board of pegs and see which bin they land in. | matter-js 0.20.0, `@types/matter-js` 0.20.2 | A Dart function that JavaScript calls on every collision, typed option objects, values passed both ways |
-| Sticker wall | Physics and drawing | Stamp stars, circles and squares onto a canvas, drag them around and resize them with handles; the layout is saved as text you can paste back in. | konva 10.14.0 (ships its types) | A Dart class chain that follows konva's (`Star`, `Circle`, `Rect` are `Shape`s), events that bubble to one handler, the whole layout passed as JSON text, konva's getter-setter functions called with `callAsFunction` |
-| Hexagon map | Maps and charts | Click a map and the H3 hexagon around the point lights up with its index; change the resolution with a slider. | Leaflet 1.9.4 (`@types/leaflet` 1.9.23) and h3-js 4.5.0, land from Natural Earth | Two libraries in one program, coordinate pairs passed from one library straight into the other, `fetch` Promises, the linked GeoJSON typings |
-| Sort race | Maps and charts | Two sorting algorithms written in Dart race on the same shuffled bars, drawn by a chart. | chart.js 4.6.3 (ships its types) | Dart generators feeding a chart frame by frame, and a hand-written extension type where the generated type is a placeholder (chart.js's option types degrade to named placeholders) |
-| Pocket sequencer | Sound | A 16-step drum and bass pattern that you edit by clicking cells. | tone 15.1.22 (ships its types) | `await` on `Tone.start()`, a callback that Tone.js schedules and Dart answers on every step, the instrument class chain, a grid built with `package:web` |
-| Beat pad | Sound | Eight pads and eight keys that play drum sounds, with a speed control. | howler 2.2.4 (`@types/howler` 2.2.13), sounds made at build time | Overloaded methods (`rate` reads and writes), sound ids passed both ways, end-of-sound events, `isA` |
-| Wobbly planet | 3D and games | A planet whose surface breathes under your pointer, with sliders for the detail and the size of the waves. | three 0.187.0 (`@types/three` 0.187.0) | Dart writing every vertex into a typed array each frame, the `Object3D` hierarchy, an ES-module library loaded through a shim, the double-versus-int difference under dart2wasm |
-| Firefly jar | 3D and games | Fireflies drift around a jar and blink out after a few seconds; catch as many as you can. | pixi.js 8.23.0 (8.24.0 is the newest; ships its types) | `await` on `app.init()`, a ticker callback that receives the time step, pointer events on display objects, `Graphics`, `Container` and `Application` as single merged types |
+| Wobbly planet | three 0.187.0 | clay | Throw the moon round the planet or into it | A typed array written on every frame, the `Object3D` hierarchy, a module library behind a shim |
+| Koi pond | pixi.js 8.23.0 | cut paper | Feed the koi until they follow the pointer | `await` on `app.init()`, a ticker callback, typed pixi.js pointer events |
+| Peg drop | matter-js 0.20.0 | painted wood | Turn the board and let the balls run back | A Dart callback on every collision, typed option objects, values both ways |
+| Sort race | chart.js 4.6.3 | enamel | Draw an order and start four sorts | Dart generators that feed charts, a chart.js plugin written in Dart |
+| Find the city | leaflet 1.9.4 and h3-js 4.5.0 | a printed map | Guess where a city is with hexagons | Two libraries in one program, `fetch` awaited as a Future |
+| Beat pad | howler 2.2.4 | rubber and plastic | Play pads and record a loop in layers | Sound numbers passed both ways, overloads that keep numbers |
+| Music box | tone 15.1.22 | brass and wood | Turn a disc by hand and pin your own tune | Notes scheduled between two frames, one field for different instrument classes |
+| Sticker wall | konva 10.14.0 | vinyl | Peel stickers, stick them on a lid, save a PNG | A class chain that follows konva's, nested groups, a canvas turned into a picture |
 
-Rulings applied: no map tiles (the land is Natural Earth's 1:110m GeoJSON, unchanged, with its licence note); Beat pad's
-sounds are synthesised at build time by `demos/beat-pad/prepare.mjs` from sine waves and noise, CC0, with a licence
-note, so no sample is borrowed; three.js has its own budget with the reason written next to it; Phaser stays out.
+The land in Find the city is Natural Earth's 1:110m GeoJSON, unchanged. Beat pad's sounds are synthesised at build time by
+`demos/beat-pad/prepare.mjs`, and the stickers are drawn for this site; both are CC0. Two of the music box's tunes are
+traditional and the third is our own.
+
+*Turned down, with the owner's review (DEMO-2):* Firefly jar (a pretty night scene with glow, and little to do), Hexagon map
+(replaced by the guessing game) and Pocket sequencer (a grid of cells; the music box does the same with an object). The old
+addresses redirect (`public/_redirects`). In Peg drop, planks, hexagons, dividers and pegs that could be dragged: the
+pieces wedged, and a drag could mean three things. Also turned down: anything that starts by itself when something is only
+being set up, in any demo.
+
+**Pictures.** `scripts/demos-e2e.mjs --only pictures` photographs every toy while it is played and writes
+`src/assets/demos/<id>.webp`, each under 40 KB. They are committed; run it again when a toy looks different.
 
 ## Numbered overload calls, after brief OVL (D-57)
 
 The local generator is the one with OVL (D-57): an overload gets a literal name when two or more overloads of its group
 each give a single string literal in their first distinguishing parameter, and every other overload keeps its number.
-The demos were rebuilt against it. Every numbered call is in one helper per demo, except Peg drop's, which keep the
-places Phase A put them. One call changed name; the rest keep their numbers, for the reasons below.
+The demos were rebuilt against it. The numbered calls the toys make now:
 
-| Demo | Call | Now | Why |
-|---|---|---|---|
-| Peg drop | `Events.on_14` | `Events.on_collisionStart` | the event is a single literal and the name is free |
-| Peg drop | `Events.on_9` | stays `on_9` | matter-js declares `afterRender` twice, so the literal clashes and both overloads fall back (`on_9` and `on_19`) |
-| Peg drop | `Runner.run_1` | stays | the overloads differ by arity, not by a literal |
-| Sticker wall | `Node.on_1` | stays | konva's `on` is generic over the event name and the overloads differ by parameters |
-| Hexagon map | `JS$Map.on_9` | stays | the overload for mouse events lists nine event names in a union; six other overloads of Leaflet's `on` did get names (`on_resize`, `on_tileerror` and so on) |
-| Beat pad | `Howl.rate_1`, `rate_2`, `once_3` | stay | `rate` differs by arguments; of howler's `once` overloads only one is a single literal (`"load"`), and a name needs two |
-| Firefly jar | `Graphics.fill_2` | stays | the overloads differ by parameter types |
-| Sort race, Pocket sequencer, Wobbly planet | none | | |
+| Demo | Call | Why |
+|---|---|---|
+| Peg drop | `Events.on_collisionStart` | the event is a single literal and the name is free |
+| Find the city | `JS$Map.on_9`, `latLngBounds_1` | the overload for mouse events lists nine event names in a union; the others differ by parameters |
+| Beat pad | `Howl.volume_3` | the overloads differ by parameter types |
+| Koi pond | `Graphics.fill_1` | the overloads differ by parameter types |
+| Sticker wall | `Node.on_1` | konva's `on` is generic over the event name and the overloads differ by parameters |
+| Wobbly planet, Sort race, Music box | none | |
 
 ## What the demos found in the generator and its inputs
 
@@ -217,12 +223,12 @@ by running the minimal case again.
    types/index.dart;`.
 2. **An interface merged with a class of the same name became two unrelated types (I-20): fixed (D-60).** pixi.js
    declares `Container` and `Application` that way. They are single types now, `Graphics` has `x`, `y`, `alpha`,
-   `scale`, `eventMode` and `cursor`, `Container` has `addChild`, and Firefly jar has no casts between halves. The minimal case
+   `scale`, `eventMode` and `cursor`, `Container` has `addChild`, and a program needs no casts between halves. The minimal case
    (`export interface Box { tag: string } export declare class Box<T = unknown> { constructor(); value: T } export declare
    class Crate extends Box { size: number }`) gives one `Box<T>` with `value` and `tag`, and `Crate implements Box`.
 3. **The output tree of a linked typings package contains the package manager's folders (RS-30): open.** Leaflet's output
    holds `.pnpm/@types+geojson@7946.0.16/node_modules/@types/geojson/index.dart`, and pixi.js's holds
-   `.pnpm/eventemitter3@5.0.4/…`, so the import path in Hexagon map is that long. Under a different install layout the
+   `.pnpm/eventemitter3@5.0.4/…`, so an import of the linked typings is that long (no demo imports them any more). Under a different install layout the
    path would differ, which makes imports depend on how the typings were installed.
 4. **Konva's `default` export was bound at `Konva.default` (I-16): fixed by `--root-is-default` (D-58), which these demos do
    not need.** The bindings' `Konva` accessor binds `Konva.default` without the option and `Konva` with it (checked in
@@ -239,5 +245,9 @@ by running the minimal case again.
 6. **A typings error carried into the bindings.** `@types/matter-js` 0.20.2 declares `Runner.run(engine)`, which
    matter-js 0.20.0 no longer accepts (found in Phase A). Not a generator matter.
 7. **A placeholder that is not registered.** pixi.js types `Application.canvas` as `R["canvas"]`, an indexed access on
-   the renderer's type parameter, and the bindings name it `UnrepresentableRCanvas`, so Firefly jar casts it to
+   the renderer's type parameter, and the bindings name it `UnrepresentableRCanvas`, so Koi pond casts it to
    `HTMLCanvasElement`. It is the one cast that is left between pixi.js types and the DOM.
+8. **konva's `findAncestor` is typed as always returning a node** but returns nothing when there is none. dart2js passes the
+   missing value on and dart2wasm throws. A typings error; Sticker wall listens on each group and does not call it.
+9. **pixi.js's `Rectangle` does not implement `IHitArea` in the bindings**, because TypeScript accepts it by its shape. Koi
+   pond casts `app.screen` in one place.

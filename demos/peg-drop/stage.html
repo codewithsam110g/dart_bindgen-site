@@ -1,18 +1,8 @@
+<div class="demo-board pegs" id="stage" role="img" aria-label="A wooden board with pegs, paddle wheels and small balls. Drag to turn the board, tap to drop more balls."></div>
 <div class="demo-bar">
-  <fieldset class="segmented">
-    <legend>Shape to drop</legend>
-    <input type="radio" name="shape" id="shape-coin" value="coin" checked />
-    <label for="shape-coin">Coin</label>
-    <input type="radio" name="shape" id="shape-block" value="block" />
-    <label for="shape-block">Block</label>
-    <input type="radio" name="shape" id="shape-hexagon" value="hexagon" />
-    <label for="shape-hexagon">Hexagon</label>
-  </fieldset>
-  <button type="button" class="demo-btn" id="drop">Drop</button>
-</div>
-<div class="demo-board" id="stage" role="group" aria-label="Peg board. Click it to drop a piece, or use the Drop button."></div>
-<div class="demo-readout">
-  <p><span class="muted">Score</span> <output id="score">0</output></p>
-  <p><span class="muted">Dropped</span> <output id="dropped">0</output></p>
-  <button type="button" class="demo-btn demo-btn--quiet" id="reset">Reset</button>
+  <p class="demo-result" id="note">Drag to turn the board. Tap to drop more balls.</p>
+  <span class="demo-buttons">
+    <button type="button" class="demo-btn demo-btn--quiet" id="sound">Sound on</button>
+    <button type="button" class="demo-btn" id="turn">Turn it over</button>
+  </span>
 </div>

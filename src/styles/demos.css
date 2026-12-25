@@ -3,28 +3,36 @@
 
 /* -- The index ---------------------------------------------------------------- */
 
-.demo-list {
+/* Two columns of pictures, each as high as the toy it shows. */
+.demo-wall {
+  columns: 2;
+  column-gap: clamp(1.5rem, 4vw, 3.5rem);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 2px solid var(--ink);
 }
 
-.demo-list li {
-  border-bottom: 1px solid var(--line);
+.demo-wall li {
+  break-inside: avoid;
+  padding-bottom: clamp(2rem, 4vw, 3.25rem);
 }
 
-.demo-list a {
+.demo-wall a {
   display: grid;
-  grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
-  gap: 0.35rem 2rem;
-  align-items: baseline;
-  padding-block: 1.25rem;
+  gap: 0.2rem;
   color: var(--ink);
   text-decoration: none;
 }
 
-.demo-list-title {
+.demo-wall img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 0.75rem;
+  border-radius: 12px;
+}
+
+.demo-wall-title {
   font-size: var(--text-heading);
   font-weight: 760;
   letter-spacing: -0.02em;
@@ -32,52 +40,39 @@
   transition: color 160ms var(--ease);
 }
 
-.demo-list a:hover .demo-list-title {
+.demo-wall a:hover .demo-wall-title {
   color: var(--accent);
 }
 
-.demo-list-text {
-  display: grid;
-  gap: 0.25rem;
-}
-
-.demo-list-text span:not(:first-child) {
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
 @media (max-width: 44rem) {
-  .demo-list a {
-    grid-template-columns: minmax(0, 1fr);
+  .demo-wall {
+    columns: 1;
   }
 }
 
 /* -- A demo page ---------------------------------------------------------------- */
 
-.demo {
-  --demo-col: 27rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem;
+body:has(.demo) {
+  --page: 92rem;
 }
 
-/* The title sits over the board and the intro over the source, on the same columns. */
-.demo-head {
+/* The toy is as large as the window allows with its controls still in view; --demo-aspect is its
+   width divided by its height. */
+.demo {
+  --demo-col: clamp(20rem, min((100dvh - 16.75rem) * var(--demo-aspect, 0.75), 56vw), 52rem);
   display: grid;
-  grid-template-columns: minmax(0, var(--demo-col)) minmax(0, 1fr);
-  align-items: end;
-  gap: 0.5rem clamp(1.5rem, 3vw, 2.5rem);
-  padding-block: clamp(1.25rem, 2.5vw, 2rem) 0.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.demo-head {
+  padding-top: clamp(0.5rem, 1.5vw, 1rem);
 }
 
 .demo-head h1 {
   font-size: var(--text-heading);
   font-weight: 800;
   letter-spacing: -0.03em;
-}
-
-.demo-head p {
-  max-width: 68ch;
 }
 
 .demo-noscript,
@@ -104,16 +99,8 @@
 
 .demo-play {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
-}
-
-/* The board stays in view while the source scrolls past it, when the window is tall
-   enough to show all of it. */
-@media (min-width: 60.01rem) and (min-height: 50rem) {
-  .demo-play {
-    position: sticky;
-    top: 1rem;
-  }
 }
 
 .demo-bar {
@@ -125,8 +112,7 @@
 }
 
 .demo-board {
-  max-width: calc((100dvh - 12rem) * var(--demo-aspect, 0.75));
-  min-width: min(100%, 20rem);
+  width: 100%;
   border-radius: 12px;
   background: var(--surface);
   overflow: hidden;
@@ -220,6 +206,7 @@
 
 .demo-buttons {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
@@ -265,8 +252,73 @@
   max-width: none;
 }
 
+/* The source is as tall as the toy with its controls and scrolls inside itself. The inner box is
+   taken out of the flow, so a long program does not make the row, and with it the page, longer. */
+.demo-side {
+  position: relative;
+  align-self: stretch;
+  min-height: 24rem;
+}
+
+.demo-side-inner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 1rem;
+  max-height: 100dvh;
+}
+
+.demo-side p {
+  max-width: 62ch;
+}
+
 .demo-code {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
   min-width: 0;
+  min-height: 0;
+}
+
+.demo-code .code {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.demo-code .code[hidden] {
+  display: none;
+}
+
+.demo-code .code pre {
+  width: max-content;
+  min-width: 100%;
+  overflow: visible;
+}
+
+.demo-code .code:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+.demo-tabs {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.demo-tabs [role="tab"] {
+  padding: 0 0 0.15rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.demo-tabs [aria-selected="true"] {
+  border-bottom-color: currentColor;
+  font-weight: 700;
 }
 
 .demo-code .code pre {
@@ -274,13 +326,21 @@
 }
 
 @media (max-width: 60rem) {
-  .demo-head,
   .demo-work {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .demo-board {
-    max-width: none;
+  .demo-side {
+    min-height: 0;
+  }
+
+  .demo-side-inner {
+    position: static;
+    max-height: none;
+  }
+
+  .demo-code {
+    height: 65dvh;
   }
 }
 

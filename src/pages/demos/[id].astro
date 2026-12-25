@@ -17,7 +17,6 @@ const base = `/demos/${demo.id}`;
   <div class="wrap demo" data-demo-root data-demo-id={demo.id} data-state="loading">
     <header class="demo-head">
       <h1>{demo.title}</h1>
-      <p class="muted">{demo.intro}</p>
     </header>
 
     <noscript><p class="demo-noscript">This demo is a program that runs in your browser, so it needs JavaScript.</p></noscript>
@@ -28,10 +27,30 @@ const base = `/demos/${demo.id}`;
         <Fragment set:html={demo.stageHtml} />
         <p class="demo-status small muted" data-demo="status" role="status">Loading the demo.</p>
       </section>
-      <section class="codeblock codeblock--dart demo-code" aria-label="Dart source of the demo">
-        <div class="codeblock-head"><span>main.dart</span><span>Dart</span></div>
-        <div class="code" set:html={demo.sourceHtml} />
-      </section>
+      <div class="demo-side">
+        <div class="demo-side-inner">
+          <p>{demo.intro}</p>
+          <section class="codeblock codeblock--dart demo-code" aria-label="Dart source of the demo">
+            <div class="codeblock-head">
+              <div class="demo-tabs" role="tablist" aria-label="Source files">
+                {
+                  demo.sources.map((file, i) => (
+                    <button type="button" role="tab" id={`tab-${i}`} aria-controls={`file-${i}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
+                      {file.name}
+                    </button>
+                  ))
+                }
+              </div>
+              <span>Dart</span>
+            </div>
+            {
+              demo.sources.map((file, i) => (
+                <div class="code" role="tabpanel" id={`file-${i}`} aria-labelledby={`tab-${i}`} tabindex="0" hidden={i > 0} set:html={file.html} />
+              ))
+            }
+          </section>
+        </div>
+      </div>
     </div>
 
     <section class="demo-facts" aria-labelledby="demo-facts-title">
@@ -99,4 +118,5 @@ const base = `/demos/${demo.id}`;
 
 <script>
   import "../../scripts/demos/run.ts";
+  import "../../scripts/demos/tabs.ts";
 </script>

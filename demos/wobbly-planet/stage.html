@@ -1,14 +1,16 @@
+<div class="demo-board planet" id="stage" role="img" aria-label="A small low-poly planet of clay with seas, land and snow, and a moon. The moon can be picked up and thrown, the planet pushed in and spun."></div>
 <div class="demo-bar">
   <label class="demo-field">
-    <span class="muted">Detail</span>
-    <input class="demo-range" type="range" id="detail" min="1" max="10" step="1" value="5" />
-    <output id="detail-out">5</output>
+    <span class="muted">Wobble</span>
+    <input class="demo-range" type="range" id="wobble" min="0" max="100" step="5" value="60" />
   </label>
   <label class="demo-field">
-    <span class="muted">Waves</span>
-    <input class="demo-range" type="range" id="waves" min="0" max="100" step="5" value="45" />
-    <output id="waves-out">45</output>
+    <span class="muted">Detail</span>
+    <input class="demo-range" type="range" id="detail" min="2" max="20" step="1" value="11" />
   </label>
+  <span class="demo-buttons">
+    <button type="button" class="demo-btn demo-btn--quiet" id="new">New planet</button>
+    <button type="button" class="demo-btn" id="throw">Throw the moon</button>
+  </span>
 </div>
-<div class="demo-board planet" id="stage" role="img" aria-label="A planet whose surface wobbles. Move the pointer over it to push the surface."></div>
-<p class="demo-result" id="note" role="status">Starting.</p>
+<p class="demo-result" id="note" role="status">Pick up the moon and throw it.</p>

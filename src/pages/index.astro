@@ -3,7 +3,8 @@ import Base from "../layouts/Base.astro";
 import Pair from "../components/Pair.astro";
 import data from "../data/examples.json";
 import bindings from "../data/bindings.json";
-import { released, writtenBy } from "../data/release";
+import planet from "../assets/demos/wobbly-planet.webp";
+import { writtenBy } from "../data/release";
 
 const install = "npm install -g dart_bindgen";
 const next = [
@@ -20,7 +21,7 @@ const next = [
   {
     href: "/demos",
     title: "Demos",
-    text: "Small Dart programs that call real JavaScript libraries in your browser, with their source next to them.",
+    text: "Eight toys written in Dart that run on real JavaScript libraries in your browser, with their source beside them.",
   },
   {
     href: "/generator",
@@ -30,7 +31,7 @@ const next = [
   {
     href: "/bindings",
     title: "Bindings",
-    text: `Ready-made Dart packages for ${bindings.libraries.length} npm libraries${bindings.released ? "" : ", which come with 2.0.0"}, and how to check them.`,
+    text: `Ready-made Dart packages for ${bindings.libraries.length} npm libraries, and how to check them.`,
   },
   {
     href: "/use-cases",
@@ -93,6 +94,20 @@ const next = [
     </div>
   </section>
 
+  <section class="wrap play" aria-labelledby="play-title">
+    <a class="play-picture" href="/demos/wobbly-planet">
+      <img src={planet.src} width={planet.width} height={planet.height} alt="A small low-poly planet of clay with a yellow moon beside a crater" loading="lazy" />
+    </a>
+    <div class="play-text">
+      <h2 id="play-title">Throw a moon at a planet</h2>
+      <p class="muted">
+        The planet is drawn by three.js, and the program that lets you throw things at it is written in Dart. It is one
+        of eight toys on this site that run on real JavaScript libraries, each with its source beside it.
+      </p>
+      <p><a href="/demos">Play with the demos</a></p>
+    </div>
+  </section>
+
   <section class="wrap why" aria-labelledby="why-title">
     <h2 id="why-title">Why dart_bindgen</h2>
     <div class="why-cols">
@@ -116,8 +131,8 @@ const next = [
         <h3>Tested on real libraries</h3>
         <p>
           Every change to dart_bindgen is tested by generating bindings for h3-js, Leaflet and three.js and running the
-          Dart against the real libraries. In a wider test on 26 popular npm packages, all 26 compile in dart:js_interop
-          output, and from 2.0.0{!released && ", which is not released yet,"} in package:js output too.
+          Dart against the real libraries. In a wider test on 26 popular npm packages, all 26 compile in both
+          outputs.
         </p>
       </div>
     </div>
@@ -222,6 +237,32 @@ const next = [
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     padding-top: clamp(4rem, 9vw, 6.5rem);
+  }
+
+  .play {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    padding-top: clamp(4rem, 9vw, 6.5rem);
+  }
+
+  .play-picture img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+
+  .play-text {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  @media (max-width: 44rem) {
+    .play {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .section-head {

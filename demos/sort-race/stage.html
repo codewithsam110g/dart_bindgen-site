@@ -1,32 +1,28 @@
-<div class="demo-bar">
-  <label class="demo-field">
-    <span class="muted">Top</span>
-    <select class="demo-select" id="algo-a" aria-label="Algorithm for the top chart"></select>
-  </label>
-  <label class="demo-field">
-    <span class="muted">Bottom</span>
-    <select class="demo-select" id="algo-b" aria-label="Algorithm for the bottom chart"></select>
-  </label>
-</div>
-<div class="demo-board race" id="stage">
-  <section class="race-lane" aria-label="Top chart">
-    <p class="race-head"><strong id="name-a">Bubble sort</strong><span class="muted"><output id="steps-a">0</output> steps</span></p>
-    <div class="race-chart"><canvas id="chart-a" aria-label="Bars of the top chart as they are sorted" role="img"></canvas></div>
+<div class="demo-board enamel" id="stage" role="group" aria-label="Four rows of the same bars. Drag across a row to draw an order, or use the buttons below.">
+  <section class="row">
+    <p class="row-head"><strong>Bubble sort</strong><output>0 comparisons</output></p>
+    <div class="row-chart"><canvas role="img" aria-label="The bars of bubble sort"></canvas></div>
   </section>
-  <section class="race-lane" aria-label="Bottom chart">
-    <p class="race-head"><strong id="name-b">Quick sort</strong><span class="muted"><output id="steps-b">0</output> steps</span></p>
-    <div class="race-chart"><canvas id="chart-b" aria-label="Bars of the bottom chart as they are sorted" role="img"></canvas></div>
+  <section class="row">
+    <p class="row-head"><strong>Insertion sort</strong><output>0 comparisons</output></p>
+    <div class="row-chart"><canvas role="img" aria-label="The bars of insertion sort"></canvas></div>
+  </section>
+  <section class="row">
+    <p class="row-head"><strong>Merge sort</strong><output>0 comparisons</output></p>
+    <div class="row-chart"><canvas role="img" aria-label="The bars of merge sort"></canvas></div>
+  </section>
+  <section class="row">
+    <p class="row-head"><strong>Quick sort</strong><output>0 comparisons</output></p>
+    <div class="row-chart"><canvas role="img" aria-label="The bars of quick sort"></canvas></div>
   </section>
 </div>
+<p class="demo-result" id="note" role="status">Drag across the bars to draw an order.</p>
 <div class="demo-bar">
-  <label class="demo-field">
-    <span class="muted">Bars</span>
-    <input class="demo-range" type="range" id="size" min="16" max="96" step="8" value="48" />
-    <output id="size-out">48</output>
-  </label>
   <span class="demo-buttons">
-    <button type="button" class="demo-btn demo-btn--quiet" id="shuffle">Shuffle</button>
-    <button type="button" class="demo-btn" id="race">Race</button>
+    <button type="button" class="demo-btn" id="start">Start</button>
+    <button type="button" class="demo-btn demo-btn--quiet" id="shuffled">Shuffled</button>
+    <button type="button" class="demo-btn demo-btn--quiet" id="almost">Almost sorted</button>
+    <button type="button" class="demo-btn demo-btn--quiet" id="upside-down">Upside down</button>
   </span>
+  <button type="button" class="demo-btn demo-btn--quiet" id="sound">Sound off</button>
 </div>
-<p class="demo-result" id="result" role="status">Shuffle the bars, then press Race.</p>

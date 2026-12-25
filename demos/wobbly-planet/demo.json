@@ -1,12 +1,12 @@
 {
   "id": "wobbly-planet",
   "title": "Wobbly planet",
-  "order": 7,
-  "pitch": "A planet whose surface breathes under your pointer, with sliders for the detail and the size of the waves.",
-  "intro": "Move the pointer over the planet to push its surface, and use the sliders to change how finely it is cut and how high the waves go. The planet is drawn by three.js, a JavaScript library, and the Dart program that shapes it is shown with the planet.",
-  "shows": "Dart writing the vertices of a three.js mesh into a typed array on every frame, and a Dart class hierarchy that follows three.js",
+  "order": 1,
+  "pitch": "Throw a moon around a small planet of soft clay, or straight into it.",
+  "intro": "Pick up the moon and throw it. A good sideways throw goes round and round, and a poor one lands, shakes the planet and leaves a crater that fills up again. You can also press the planet in with the pointer and drag it to spin it.",
   "notes": [
-    "On every frame the program moves each vertex, keeps the new positions in a `Float32List` and hands the list to `BufferAttribute.copyArray` with `.toJS`. A number read back from JavaScript, such as `position.count`, is a double under dart2wasm, so the program turns it into an int before it prints it.",
+    "On every frame the program moves each corner of each triangle, keeps the new positions in a `Float32List` and hands the list to `BufferAttribute.copyArray` with `.toJS`. three.js then draws them.",
+    "The moon's flight is worked out with three.js's own `Vector3`. Its methods return the vector they changed, and the bindings keep that, so calls can be chained in Dart too. `Ray.intersectSphere` returns `Vector3?`, because three.js gives `null` when the ray misses, and the program has to look before it uses the point.",
     "The lights, the mesh and the scene are all `Object3D` in the bindings, as they are in three.js, so one `add` takes them all. `WebGLRendererParameters` has a typed factory, but `MeshStandardMaterialParameters` has none, so the material's options are a map turned into a JavaScript object with `jsify()`.",
     "three.js ships only ES modules, and the bindings address a global called `THREE`. The demo build writes a short module that imports three.js and sets that global, and the page loads it like any other script."
   ],
