@@ -2,13 +2,12 @@
   "id": "beat-pad",
   "title": "Beat pad",
   "order": 6,
-  "pitch": "Eight pads and eight keys that play drum sounds, with a speed control.",
-  "intro": "Click a pad, tap it, or press the key shown on it. Each pad plays one drum sound at the speed you set. The sound is played by howler.js, a JavaScript library, and the Dart program that drives it is shown with the pads.",
-  "shows": "overloaded methods that read and write the same setting, sound ids passed both ways, and a callback for the end of each sound",
+  "pitch": "Play a rubber-padded sampler with your fingers or your keyboard and record loops on top of each other.",
+  "intro": "Hit a pad with the pointer, your fingers or the key printed on it. Start runs the ready-made loop, and you can play along with it. Press Record and what you play stays in the loop, lined up with the nearest sixteenth note. Take layers off again whenever you want, down to an empty strip.",
   "notes": [
-    "`Howl.play` returns the id of that one playing sound. The program gives the same id back to `rate` and to `once('end', …)`, so each pad stays lit for exactly as long as its own sound plays.",
-    "howler's `rate` reads or writes depending on its arguments, and `once` has four overloads. The generator names an overload after its event only when at least two overloads each name a single event, and howler's declarations do not, so the numbers stay: `rate_1` reads, `rate_2` writes and `once_3` is the one for the end of a sound. The program keeps those names in four short helper functions.",
-    "In Dart, `is` cannot tell one JavaScript type from another, because every JavaScript object is a `JSObject` there. Before it handles a key press, the program asks `isA<HTMLInputElement>()`, which makes the browser do the check."
+    "`Howl.play` returns the number of that one playing sound. The program gives the number back to `volume` to make a single stroke softer, while other sounds from the same file play on at their own volume.",
+    "howler's `volume` reads or writes depending on its arguments. In Dart its three overloads are `volume_1`, `volume_2` and `volume_3`, and the program calls the third, which takes a volume and the number of a sound. They have numbers because the overloads differ only in the types of their parameters.",
+    "The options of a `Howl` have a typed factory, `HowlOptions`, so the analyzer checks their names and types. `onload` and `onloaderror` are Dart functions, passed with `.toJS`, and the pads stay disabled until howler has called the first of them."
   ],
   "libraries": [
     {

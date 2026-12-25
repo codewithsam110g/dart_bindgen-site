@@ -2,13 +2,12 @@
   "id": "sort-race",
   "title": "Sort race",
   "order": 4,
-  "pitch": "Two sorting algorithms written in Dart race on the same shuffled bars, drawn by a chart.",
-  "intro": "Pick two algorithms, shuffle the bars and press Race. The sorting is Dart. The bars are drawn by chart.js, a JavaScript library, and the Dart program that drives it is shown with the chart.",
-  "shows": "a Dart generator that feeds a JavaScript chart one frame at a time, and an extension type written by hand where the generated one is a placeholder",
+  "pitch": "Draw any order across the bars and watch four sorting algorithms put it right side by side.",
+  "intro": "Drag across the bars to draw an order, as often as you like, and press Start. All four algorithms then sort what you drew, each with the same number of comparisons per frame. Which one is done first depends on the order, so try the three ready-made ones as well.",
   "notes": [
-    "Each algorithm is a Dart generator (`sync*`). It sorts a list in place and yields the two positions it is looking at. A `requestAnimationFrame` callback, passed to JavaScript with `.toJS`, takes three steps per frame and redraws the bars.",
-    "`Chart` and its `update` method come from the generated bindings. chart.js declares its options with conditional types that Dart cannot spell, so the bindings give them named placeholders such as `DeepPartial`, and the program builds the configuration from a map with `jsify()`. `Dataset`, a three-line extension type, names the two properties the program changes.",
-    "A `List<int>` becomes a JavaScript array with `.toJS` each frame, and the bar colours are read from the page's CSS."
+    "Each algorithm is a Dart generator (`sync*`). It sorts a list in place and yields the two positions it compares. A `requestAnimationFrame` callback, passed to JavaScript with `.toJS`, takes three comparisons per row and frame and redraws the bars.",
+    "The dark side and the shine of the bars are drawn by two Dart functions that chart.js calls before and after it draws the bars. They are part of a chart.js plugin, which is a plain JavaScript object, so it is written as a map and turned into one with `jsify()`.",
+    "`Chart`, `update` and `getDatasetMeta` come from the generated bindings. chart.js declares its options with conditional types that Dart cannot spell, so the bindings give them named placeholders such as `DeepPartial`. `Dataset` and `Bar` are two short extension types written by hand for the few properties the program uses."
   ],
   "libraries": [
     {

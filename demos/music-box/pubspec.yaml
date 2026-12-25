@@ -1,0 +1,15 @@
+name: music_box
+description: A brass music box disc that you pin and turn by hand, played by Tone.js, for the dart_bindgen site.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  web: 1.1.2
+  # The ready-made bindings (D-47, D-52). Until that repository serves them, the
+  # demo build writes a git-ignored pubspec_overrides.yaml that points this
+  # dependency at bindings it generated itself (scripts/build-demos.mjs).
+  bindgen_tone:
+    hosted: https://dart-bindgen.ssrk.dev/pub
+    version: ^15.1.0

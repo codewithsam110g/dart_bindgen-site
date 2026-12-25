@@ -1,62 +1,66 @@
 // Browser checks for Sticker wall; scripts/demos-e2e.mjs says how they are run.
-export const ready = "window.Konva && Konva.stages.length === 1 && document.querySelector('#stage canvas') && document.querySelector('#layout').value.length > 0";
+export const ready = "/^Peel a sticker/.test(document.querySelector('#note').textContent)";
+export const settle = 60;
 
-const layout = (page) => page.eval("JSON.parse(document.querySelector('#layout').value)");
+const kept = (page) => page.eval("JSON.parse(localStorage.getItem('sticker-wall') ?? 'null')");
+const press = (page, id) => page.eval(`document.querySelector('#${id}').click()`);
 
-// A point (as fractions of the stage) at least 80 units away from every sticker, so that a click there
-// stamps a new one instead of selecting an old one or grabbing its resize handles.
-async function emptySpot(page, candidates) {
-  const taken = (await layout(page)).children.map((child) => [child.attrs.x, child.attrs.y]);
-  const free = candidates.find(([u, v]) => taken.every(([x, y]) => Math.hypot(x - u * 480, y - v * 360) > 80));
-  if (!free) throw new Error("no empty spot left on the wall for a click");
-  return free;
+// From the picture's own units, 720 by 640, to the page.
+async function onDesk(page) {
+  const box = await page.box("#stage");
+  return (x, y) => [box.x + (box.width * x) / 720 + 0.3, box.y + (box.height * y) / 640 + 0.6];
 }
 
-// Stamps a circle, a square and two stars, so the wall has something on it.
-export async function interact(page, { sleep }) {
-  await page.eval("document.querySelector('#sticker-circle').click()");
-  await page.eval("document.querySelector('#stamp').click()");
-  await page.eval("document.querySelector('#sticker-square').click()");
-  await page.eval("document.querySelector('#stamp').click()");
-  await page.eval("document.querySelector('#sticker-star').click()");
-  const box = await page.box("#stage");
-  const spots = [0.3, 0.7, 0.5, 0.15, 0.85].flatMap((u) => [0.3, 0.65, 0.5, 0.2, 0.8].map((v) => [u, v]));
-  for (let stamped = 2; stamped < 4; stamped++) {
-    const [u, v] = await emptySpot(page, spots);
-    await page.click(box.x + box.width * u, box.y + box.height * v);
-    await page.waitFor(`JSON.parse(document.querySelector('#layout').value).children.length === ${stamped + 1}`, 5000);
+async function carry(page, sleep, from, to, { letGo = true } = {}) {
+  const at = await onDesk(page);
+  await page.mouse("mousePressed", ...at(...from));
+  for (let i = 1; i <= 14; i++) {
+    const [x, y] = at(from[0] + ((to[0] - from[0]) * i) / 14, from[1] + ((to[1] - from[1]) * i) / 14);
+    await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "left", buttons: 1 });
+    await sleep(16);
   }
+  if (!letGo) return;
   await sleep(300);
+  await page.mouse("mouseReleased", ...at(...to));
 }
 
-export async function check(page, helpers) {
-  await interact(page, helpers);
-  const wall = await layout(page);
-  const count = Number(await page.eval("document.querySelector('#count').textContent"));
-  if (count !== 4 || wall.children.length !== 4) throw new Error(`expected 4 stickers, the page says ${count} and the layout holds ${wall.children.length}`);
-  const kinds = wall.children.map((child) => child.className).sort().join(",");
-  if (kinds !== "Circle,Rect,Star,Star") throw new Error(`unexpected stickers: ${kinds}`);
+export async function interact(page, { sleep }) {
+  await carry(page, sleep, [303, 583], [330, 110]);
+  await carry(page, sleep, [530, 500], [560, 320], { letGo: false });
+}
 
-  // Drag the last star to the right; the layout must record the move (a dragend that bubbled to the stage).
-  const box = await page.box("#stage");
-  const last = wall.children.at(-1).attrs;
-  const scale = box.width / 480;
-  const fromX = box.x + last.x * scale;
-  const fromY = box.y + last.y * scale;
-  const toward = last.x > 240 ? -70 : 70;
-  await page.drag(fromX, fromY, fromX + toward, fromY + 20);
-  await page.waitFor("(() => { const c = JSON.parse(document.querySelector('#layout').value).children; return c.length === 4; })()");
-  const moved = (await layout(page)).children[3];
-  if (moved.className !== "Star" || Math.abs(moved.attrs.x - last.x) < 20) throw new Error(`the dragged star did not move in the layout (x was ${last.x})`);
+export async function check(page, { sleep }) {
+  // A browser that was here before starts with its own stickers, so begin with the first three.
+  await page.eval("localStorage.removeItem('sticker-wall')");
+  await page.send("Page.reload");
+  await sleep(300);
+  await page.waitFor(ready, 20000);
 
-  // Round trip: clear, load the saved text back, and the same four stickers return.
-  const saved = await page.eval("document.querySelector('#layout').value");
-  await page.eval("document.querySelector('#clear').click()");
-  if ((await page.eval("document.querySelector('#count').textContent")) !== "0") throw new Error("Clear did not empty the wall");
-  await page.eval(`(() => { document.querySelector('#layout').value = ${JSON.stringify(saved)}; document.querySelector('#load').click(); })()`);
-  if ((await page.eval("document.querySelector('#count').textContent")) !== "4") throw new Error("loading the saved layout did not bring back four stickers");
-  await page.eval("(() => { document.querySelector('#layout').value = 'not json'; document.querySelector('#load').click(); })()");
-  const note = await page.eval("document.querySelector('#note').textContent");
-  if (!/not a saved layout/.test(note)) throw new Error(`bad text should be refused, the page says: ${note}`);
-  return `4 stickers (${kinds}), a star dragged by ${Math.round(Math.abs(moved.attrs.x - last.x))} units, saved layout cleared and loaded back, bad text refused`;
+  // The banana from the sheet lands where it is let go, turned by the way it was dragged.
+  await carry(page, sleep, [190, 503], [300, 130]);
+  let wall = await kept(page);
+  const banana = wall?.find((s) => s.name === "banana");
+  if (wall?.length !== 4 || !banana) throw new Error(`four stickers should be on the lid: ${JSON.stringify(wall)}`);
+  if (Math.hypot(banana.x - 300, banana.y - 130) > 45 || Math.abs(banana.angle) < 0.05) throw new Error(`the banana is at ${banana.x.toFixed(0)}, ${banana.y.toFixed(0)}, turned ${banana.angle.toFixed(2)}`);
+
+  // The name tag is pulled over the edge of the lid, and it is gone.
+  await carry(page, sleep, [430, 290], [700, 560]);
+  wall = await kept(page);
+  if (wall.length !== 3 || wall.some((s) => s.name === "name tag")) throw new Error(`the name tag should be gone: ${wall.map((s) => s.name)}`);
+
+  // The saved picture is a PNG of the lid.
+  await page.eval("HTMLAnchorElement.prototype.click = function () { window.saved = { name: this.download, href: this.href }; }");
+  await press(page, "save");
+  const picture = await page.eval("new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve({ name: saved.name, width: i.width, height: i.height, png: saved.href.startsWith('data:image/png') }); i.onerror = reject; i.src = saved.href; })");
+  if (!picture.png || picture.width < 1400 || picture.name !== "sticker-wall.png") throw new Error(`the saved picture: ${JSON.stringify(picture)}`);
+
+  // The lid is still like this after a reload, and Clean empties it.
+  await page.send("Page.reload");
+  await sleep(300);
+  await page.waitFor(ready, 20000);
+  if ((await kept(page)).length !== 3) throw new Error("the lid was not kept over a reload");
+  await press(page, "clean");
+  await sleep(100);
+  if ((await kept(page)).length !== 0) throw new Error("Clean the lid left something on it");
+  return `the banana was stuck at ${banana.x.toFixed(0)}, ${banana.y.toFixed(0)}, the name tag thrown away, a PNG of ${picture.width} by ${picture.height} saved, the lid kept over a reload`;
 }

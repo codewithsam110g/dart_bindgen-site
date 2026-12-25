@@ -1,4 +1,4 @@
-/* Space is dark in both themes, so the planet is lit the same way. main.dart reads the ground colours. */
+/* The same clay and the same flat backdrop in both themes. main.dart reads the clay's colours. */
 [data-demo-id="wobbly-planet"] {
   --demo-aspect: 1;
   --deep: #1b4f9c;
@@ -7,25 +7,23 @@
   --land: #58c48d;
   --hill: #2f9670;
   --snow: #f4fbff;
+  --moon: #f6d06b;
 }
 
+/* The stars are small squares of paper with hard edges. */
 [data-demo-id="wobbly-planet"] .planet {
+  --star: linear-gradient(#f4e9c8, #f4e9c8);
   aspect-ratio: 1 / 1;
+  cursor: pointer;
+  touch-action: none;
+  background: var(--star) 11% 17% / 5px 5px, var(--star) 30% 8% / 3px 3px, var(--star) 83% 11% / 5px 5px,
+    var(--star) 94% 37% / 3px 3px, var(--star) 91% 84% / 5px 5px, var(--star) 66% 94% / 3px 3px,
+    var(--star) 21% 91% / 5px 5px, var(--star) 5% 62% / 3px 3px, #2b2f6b;
+  background-repeat: no-repeat;
+}
+
+[data-demo-id="wobbly-planet"] .planet.over-moon {
   cursor: grab;
-  touch-action: pan-y;
-  background:
-    radial-gradient(circle, rgb(132 200 255 / 0.5) 42%, rgb(96 160 240 / 0.16) 50%, transparent 62%),
-    radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent),
-    radial-gradient(1px 1px at 27% 74%, #cfe0ff, transparent),
-    radial-gradient(1.5px 1.5px at 82% 12%, #fff3d8, transparent),
-    radial-gradient(1px 1px at 91% 58%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 72% 90%, #dbe8ff, transparent),
-    radial-gradient(1px 1px at 8% 52%, #fff, transparent),
-    radial-gradient(1px 1px at 44% 7%, #fff, transparent),
-    radial-gradient(1px 1px at 58% 95%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 18% 92%, #ffe9c4, transparent),
-    radial-gradient(1px 1px at 94% 30%, #cfe0ff, transparent),
-    linear-gradient(160deg, #0b1230, #131b46 55%, #221a4a);
 }
 
 [data-demo-id="wobbly-planet"] .planet:active {

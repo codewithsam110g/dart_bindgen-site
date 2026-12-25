@@ -1,6 +1,5 @@
 ---
 import Docs from "../../layouts/Docs.astro";
-import { released } from "../../data/release";
 
 const fromMemory = `import { createMemoryFileSystem, generate } from "dart_bindgen";
 
@@ -56,9 +55,9 @@ Object.keys(library.files).length;    // every lib file, lib.dom.d.ts included`;
 
 <Docs title="Library API" description="Use dart_bindgen from code: generate Dart bindings in Node or in a browser, with every diagnostic returned as data.">
   <p>
-    From 2.0.0 you can import dart_bindgen as a library as well as run it from the command line. Build tools can
+    You can import dart_bindgen as a library as well as run it from the command line. Build tools can
     call it directly, and a web page can run it in the browser, because its core uses nothing that exists only in Node.
-    {!released && "Version 2.0.0 is not released yet, and the published 1.1.1 is a command-line tool only. "}The examples below are
+    The examples below are
     adapted from the library's own documentation, where tests check that they compile and run.
   </p>
 

@@ -1,8 +1,9 @@
 // The demos in demos/, read when the site builds. Each demo is a folder with a
 // demo.json (the facts the page prints), the Dart program that is compiled
-// (web/main.dart, shown on the page exactly as it is), and the markup and styles
+// (web/*.dart, shown on the page exactly as it is), and the markup and styles
 // of the demo's own controls (stage.html, stage.css).
 import { createHighlighter, type ThemeRegistration } from "shiki";
+import type { ImageMetadata } from "astro";
 import theme from "./shiki-theme.json";
 import sourceJson from "./generator-source.json";
 
@@ -36,24 +37,26 @@ export interface Demo {
   order: number;
   pitch: string;
   intro: string;
-  shows: string;
   notes: string[];
   libraries: DemoLibrary[];
   assets?: DemoAsset[];
   compilers: string[];
   budget: { kb: number; assetsKb?: number; reason?: string };
-  source: string;
-  sourceHtml: string;
+  sources: { name: string; html: string }[];
   stageHtml: string;
   stageCss: string;
+  // Taken from the running demo by scripts/demos-e2e.mjs --only pictures.
+  picture: ImageMetadata;
 }
 
-type DemoJson = Omit<Demo, "source" | "sourceHtml" | "stageHtml" | "stageCss">;
+type DemoJson = Omit<Demo, "sources" | "stageHtml" | "stageCss" | "picture">;
 
 const demoFiles = import.meta.glob<DemoJson>("../../demos/*/demo.json", { eager: true, import: "default" });
-const dartFiles = import.meta.glob<string>("../../demos/*/web/main.dart", { eager: true, query: "?raw", import: "default" });
+const dartFiles = import.meta.glob<string>("../../demos/*/web/*.dart", { eager: true, query: "?raw", import: "default" });
 const stageHtmlFiles = import.meta.glob<string>("../../demos/*/stage.html", { eager: true, query: "?raw", import: "default" });
 const stageCssFiles = import.meta.glob<string>("../../demos/*/stage.css", { eager: true, query: "?raw", import: "default" });
+
+const pictureFiles = import.meta.glob<ImageMetadata>("../assets/demos/*.webp", { eager: true, import: "default" });
 
 let highlighter: Awaited<ReturnType<typeof createHighlighter>> | undefined;
 
@@ -62,22 +65,23 @@ export async function loadDemos(): Promise<Demo[]> {
   const demos = Object.entries(demoFiles).map(([path, json]) => {
     const folder = path.replace("../../demos/", "").split("/")[0];
     const pick = (files: Record<string, string>, name: string) => files[`../../demos/${folder}/${name}`] ?? "";
-    const source = pick(dartFiles, "web/main.dart").trimEnd();
+    // main.dart first, then the files it imports.
+    const names = Object.keys(dartFiles)
+      .filter((file) => file.startsWith(`../../demos/${folder}/web/`))
+      .map((file) => file.split("/").at(-1)!)
+      .sort((a, b) => Number(b === "main.dart") - Number(a === "main.dart") || a.localeCompare(b));
     return {
       ...json,
-      source,
-      sourceHtml: highlighter!.codeToHtml(source, { lang: "dart", theme: "bindgen" }),
+      sources: names.map((name) => ({
+        name,
+        html: highlighter!.codeToHtml(pick(dartFiles, `web/${name}`).trimEnd(), { lang: "dart", theme: "bindgen" }),
+      })),
       stageHtml: pick(stageHtmlFiles, "stage.html"),
       stageCss: pick(stageCssFiles, "stage.css"),
+      picture: pictureFiles[`../assets/demos/${folder}.webp`],
     };
   });
   return demos.sort((a, b) => a.order - b.order);
-}
-
-// "matter-js 0.20.0" or "leaflet 1.9.4 and h3-js 4.5.0".
-export function libraryList(demo: Demo): string {
-  const names = demo.libraries.map((library) => `${library.package} ${library.version}`);
-  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
 // The name build-demos.mjs gives a library's licence file in the demo's lib/ folder.

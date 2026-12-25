@@ -1,6 +1,5 @@
 ---
 import Docs from "../../layouts/Docs.astro";
-import { released } from "../../data/release";
 
 const changelog = "https://github.com/codewithsam110g/dart_bindgen/blob/main/CHANGELOG.md";
 ---
@@ -10,8 +9,7 @@ const changelog = "https://github.com/codewithsam110g/dart_bindgen/blob/main/CHA
     2.0.0 changes the default output and some generated names. If you use <code>package:js</code> bindings, add
     <code>--target package:js</code> to your command. If you use <code>dart:js_interop</code> bindings, generate them
     again and update the calls that the list below affects.
-    {!released && " 2.0.0 is not released yet, and the version on npm today is 1.1.1."}
-  </p>
+      </p>
   <pre class="snippet"><code>dart_bindgen -d "types/**/*.d.ts" -o ./generated --target package:js</code></pre>
 
   <h2>The default output is dart:js_interop</h2>
@@ -50,6 +48,10 @@ const changelog = "https://github.com/codewithsam110g/dart_bindgen/blob/main/CHA
       Entry libraries export what their typings export again from other files, such as chart.js's <code>Chart</code>,
       and konva's and jQuery's entry libraries are now written. Imports of a deeper library only to reach a class can
       go.
+    </li>
+    <li>
+      A name that a library exports always leads to that export. maplibre-gl's class <code>Point_2</code> is now
+      <code>Point</code>, and a private type that shares its name with an exported one ends in <code>$private</code>.
     </li>
   </ul>
 

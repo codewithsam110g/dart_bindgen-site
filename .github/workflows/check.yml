@@ -53,3 +53,50 @@ jobs:
         run: pnpm build
       - name: Tests of the deploy guard
         run: pnpm demos:test
+
+  # Everything the deploy job does except the upload, on a pull request to main: a demo that is too
+  # slow for the runner, or an index without a package, is found before the merge and not after it.
+  deployable:
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - id: dart-version
+        run: echo "version=$(cat .dart-version)" >> "$GITHUB_OUTPUT"
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+        with:
+          sdk: ${{ steps.dart-version.outputs.version }}
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - name: Build the demos and the site, then generator D-46 guard
+        run: pnpm build:deploy
+      - name: Run every demo in headless Chrome against the built site
+        run: |
+          set -euo pipefail
+          node_modules/.bin/astro preview --ignore-lock --host 127.0.0.1 --port 4321 > "$RUNNER_TEMP/preview.log" 2>&1 &
+          preview=$!
+          google-chrome --headless=new --no-sandbox --no-first-run --disable-gpu --enable-unsafe-swiftshader \
+            --autoplay-policy=no-user-gesture-required --user-data-dir="$RUNNER_TEMP/chrome" \
+            --remote-debugging-port=9444 about:blank > "$RUNNER_TEMP/chrome.log" 2>&1 &
+          chrome=$!
+          trap 'kill "$preview" "$chrome" 2>/dev/null || true' EXIT
+          curl --silent --fail --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:4321/ > /dev/null
+          curl --silent --fail --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:9444/json/version > /dev/null
+          node scripts/demos-e2e.mjs --port 9444 --site http://127.0.0.1:4321 --shots "$RUNNER_TEMP/demo-shots"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: codewithsam110g/dart_bindgen-bindings
+          ref: pub-index
+          path: .pub-index
+          persist-credentials: false
+      - run: node scripts/copy-pub-index.mjs .pub-index
+      - name: What would be uploaded, without an upload
+        run: pnpm exec wrangler deploy --dry-run
+        env:
+          WRANGLER_SEND_METRICS: "false"

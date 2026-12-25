@@ -1,0 +1,28 @@
+/* The wooden case, the same in both themes. Planks with hard edges, no polish. */
+[data-demo-id="music-box"] {
+  --demo-aspect: 1;
+}
+
+
+[data-demo-id="music-box"] .case {
+  aspect-ratio: 1 / 1;
+  background:
+    linear-gradient(#a5633a, #a5633a) 0 0 / 100% 1.6% no-repeat,
+    linear-gradient(#5b331d, #5b331d) 0 100% / 100% 2.6% no-repeat,
+    repeating-linear-gradient(90deg, #6d3e24 0 0.5%, #8c5130 0.5% 19%, #6d3e24 19% 19.5%, #83492a 19.5% 38%);
+  cursor: grab;
+  touch-action: none;
+}
+
+[data-demo-id="music-box"] .case:active {
+  cursor: grabbing;
+}
+
+[data-demo-id="music-box"] .case canvas {
+  height: 100% !important;
+}
+
+[data-demo-id="music-box"] .demo-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}

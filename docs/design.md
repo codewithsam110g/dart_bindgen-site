@@ -28,3 +28,7 @@ Grounded in the subject: two languages and the translation between them.
 - **Restraint.** The two code fields are the bold element and recur on every page; everything else is quiet. Visual
   additions carry real information only: the pipeline diagram, the packages chart. No eyebrow labels, badges, stat
   strips or card grids.
+- **Demos.** A demo is a toy made of one material (D-16) and brings its own five or six colours, the same in both themes. Shapes
+  are flat or faceted, with hard edges, a visible side and a hard shadow; the light comes from the upper left. No glow, blur
+  or gradient. Only what lives, rolls or was touched moves. The page around the toy stays quiet: the toy at the left, as large
+  as the window allows, and the source at the right, as high as the toy and scrolling inside itself.

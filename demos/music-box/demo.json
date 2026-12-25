@@ -1,0 +1,46 @@
+{
+  "id": "music-box",
+  "title": "Music box",
+  "order": 7,
+  "pitch": "Turn a brass disc by hand and let its pins pluck a tune, or put in your own pins.",
+  "intro": "Turn the disc with the pointer, forwards or backwards, and it plays at the speed of your hand. Let go of it with a push and it runs on for a while. Click a hole to put a pin in it or to take one out, and press Start when you want the clockwork to turn it.",
+  "notes": [
+    "The browser allows sound only after a click, and `start()` returns a JavaScript Promise, which the program awaits with `.toDart`. A Dart `async` function cannot be passed to JavaScript, so the pointer listener starts it and returns.",
+    "Every tooth of the comb has its own instrument. `FMSynth` and `MembraneSynth` are different classes in Tone.js, both are an `Instrument`, and the bindings follow that chain, so one field of the type `Instrument` holds either of them and one call to `triggerAttackRelease` plays it.",
+    "When a pin passes the comb between two frames, the program works out when that was and gives Tone.js the time, as the third argument of `triggerAttackRelease`. The library then starts the note at that moment, and the tune stays even when the disc turns fast."
+  ],
+  "libraries": [
+    {
+      "package": "tone",
+      "version": "15.1.22",
+      "license": "MIT",
+      "global": "Tone",
+      "scripts": [
+        "build/Tone.js"
+      ],
+      "typings": {
+        "package": "tone",
+        "version": "15.1.22",
+        "license": "MIT",
+        "entries": [
+          "build/esm/index.d.ts"
+        ],
+        "flags": [
+          "--js-root",
+          "Tone"
+        ]
+      },
+      "bindings": {
+        "package": "bindgen_tone",
+        "library": "index.dart"
+      }
+    }
+  ],
+  "compilers": [
+    "wasm",
+    "js"
+  ],
+  "budget": {
+    "kb": 105
+  }
+}

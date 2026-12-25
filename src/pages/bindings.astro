@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import data from "../data/bindings.json";
 
 // Everything that depends on whether the packages can be installed follows this one field.
-const { released, commit, libraries } = data;
+const { commit, libraries } = data;
 
 const repo = "https://github.com/codewithsam110g/dart_bindgen-bindings";
 const index = "https://dart-bindgen.ssrk.dev/pub";
@@ -37,20 +37,12 @@ const linkedText = (linked: { npm: string }[]) =>
       Dart packages with the <code>dart:js_interop</code> bindings of {libraries.length} npm libraries. Every one is
       built from inputs written down in a <a href={repo}>public repository</a>, so you can check what you install.
     </p>
-    {
-      !released && (
-        <p class="state">
-          The packages come with dart_bindgen 2.0.0, which is not released yet, so they cannot be installed yet. The
-          commands on this page show how installing and checking will work.
-        </p>
-      )
-    }
   </section>
 
   <section class="wrap part" aria-labelledby="install-title">
     <h2 id="install-title">Install a package</h2>
     <p>
-      The packages {released ? "come" : "will come"} from a package repository that this site serves, not from pub.dev.
+      The packages come from a package repository that this site serves, not from pub.dev.
       Add the one you need with <code>dart pub add</code>.
     </p>
     <div class="codeblock codeblock--dart">
@@ -86,7 +78,7 @@ const linkedText = (linked: { npm: string }[]) =>
     </p>
     <p>
       The independent proof is the build attestation, a signed statement from GitHub that names the workflow and the
-      commit that built the archive. {released ? "Download" : "After the release, you download"} the archive and verify it
+      commit that built the archive. Download the archive and verify it
       with the GitHub command-line tool.
     </p>
     <div class="codeblock codeblock--dart">

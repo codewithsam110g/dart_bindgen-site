@@ -1,0 +1,15 @@
+<div class="demo-board case" id="stage" role="img" aria-label="A music box with a brass disc full of holes, some with a pin in them, and a steel comb. Turn the disc by hand, or click a hole to put a pin in it or take it out."></div>
+<div class="demo-bar">
+  <span class="demo-buttons" role="group" aria-label="Discs">
+    <button type="button" class="demo-btn demo-btn--quiet" id="auld">Auld Lang Syne</button>
+    <button type="button" class="demo-btn demo-btn--quiet" id="jasmine">Jasmine Flower</button>
+    <button type="button" class="demo-btn demo-btn--quiet" id="rain">Rain</button>
+    <button type="button" class="demo-btn demo-btn--quiet" id="empty">Empty disc</button>
+  </span>
+  <button type="button" class="demo-btn" id="run">Start</button>
+</div>
+<div class="demo-bar">
+  <p class="demo-result" id="note" role="status">The disc is on its way.</p>
+  <label class="demo-field"><span class="muted">Speed</span><input class="demo-range" type="range" id="speed" min="0.4" max="2" step="0.05" value="1" /></label>
+  <button type="button" class="demo-btn demo-btn--quiet" id="sound">Sound on</button>
+</div>

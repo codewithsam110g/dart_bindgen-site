@@ -1,6 +1,6 @@
 # DEMO-2 brief: demos worth playing with
 
-**Status:** Approved (2026-12-26: the owner liked the planet, turned the firefly jar down, and asked for the rest)
+**Status:** Done (2026-12-26, merged into `dev`; approved the same day: the owner liked the planet, turned the firefly jar down, and asked for the rest)
 **Implementer:** Opus 5.6 at low effort, as its own thread.
 **Branch:** a worktree created from `demos-2` after this brief's commit.
 **Decisions:** D-10, D-12, D-13, D-14, **D-16**.
@@ -71,5 +71,17 @@ None beyond the libraries the demos already use.
 3. The figures of D2-13.
 
 ## Planner rulings
+
+**2026-12-26, while it was built.** The owner played the toys as they appeared. Their points, all fixed: the source beside a toy
+has a fixed height and scrolls inside itself; Peg drop pours (round balls, paddle wheels, one gesture) instead of jamming;
+hexagons no longer cover the map; the music box counts its pins after every change; the sort starts with a button; no betting
+in any form.
+
+**2026-12-26, review of the report (Opus 5.6).** Accepted, with the published dart_bindgen 2.0.1. Planner checks: all eight toys
+and the pages looked at; the code panel ends level with its toy on every page at 1280, 1440 and 1920 pixels, and nothing
+scrolls sideways on a phone; the full browser check in one run, 40 of 40, both compilers; the site builds and passes the guard.
+Deviations accepted: three source files for three toys, Sticker wall's budget of 100 KB, `main.dart` up to 285 lines, a flat
+sky behind the planet. Open: nobody has listened to Beat pad, Music box and Peg drop yet; fish overlap when they crowd; the
+music box's holes are small for a thumb. A pull request to `main` now runs the deploy job without the upload.
 
 ## History

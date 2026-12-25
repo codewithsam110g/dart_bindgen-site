@@ -1,31 +1,55 @@
 // Browser checks for Beat pad; scripts/demos-e2e.mjs says how they are run.
 export const ready = "!!(window.Howl && document.querySelector('.pad') && !document.querySelector('.pad').disabled)";
 
-// The sounds last under half a second, so the photograph is taken at once.
-export const settle = 30;
+// A pad stays down for a tenth of a second, so the photograph is taken at once.
+export const settle = 20;
 
-// Presses the Q and D keys, so two pads are lit when the picture is taken.
+const marks = (page) => page.eval("document.querySelectorAll('#strip i').length / 3");
+const down = (page, sound) => page.eval(`document.querySelector('[data-sound="${sound}"]').classList.contains('down')`);
+const press = (page, id) => page.eval(`document.querySelector('${id}').click()`);
+
 export async function interact(page) {
-  await page.key("q");
-  await page.key("d");
+  const pad = await page.box("[data-sound=clap]");
+  await page.mouse("mousePressed", pad.x + pad.width / 2, pad.y + pad.height / 2);
 }
 
 export async function check(page, { sleep }) {
-  await page.key("q");
-  if ((await page.eval("document.querySelector('#hits').textContent")) !== "1") throw new Error("pressing Q should play the kick");
-  if (!(await page.eval("document.querySelector('[data-sound=kick]').classList.contains('playing')"))) throw new Error("the kick pad should light up while it plays");
-  await page.eval("document.querySelector('[data-sound=snare]').click()");
-  if ((await page.eval("document.querySelector('#hits').textContent")) !== "2") throw new Error("clicking the snare pad should count a second hit");
-  const id = Number(await page.eval("document.querySelector('#last').textContent"));
-  if (!(id >= 1)) throw new Error(`the last sound id should be a number, the page says ${id}`);
+  // Counts what howler is asked to play.
+  await page.eval("(() => { window.played = []; const play = Howl.prototype.play; Howl.prototype.play = function (name) { played.push(name); return play.call(this, name); }; })()");
+  const ready = await marks(page);
+  if (ready < 20) throw new Error(`the ready-made loop should be on the strip, it has ${ready} marks`);
 
-  // A sound's end event arrives with its id, and the pad goes dark again.
-  await page.waitFor("!document.querySelector('[data-sound=kick]').classList.contains('playing') && !document.querySelector('[data-sound=snare]').classList.contains('playing')", 8000);
+  // A pad plays its own sound and starts nothing else.
+  await page.key("w");
+  await sleep(700);
+  if ((await page.eval("played.join()")) !== "snare") throw new Error(`one key should play one sound, howler played ${await page.eval("played.join()")}`);
 
-  // The speed slider writes the rate and the program reads it back through the other overload.
-  await page.eval("(() => { const r = document.querySelector('#speed'); r.value = 1.5; r.dispatchEvent(new Event('input', { bubbles: true })); })()");
-  const speed = await page.eval("document.querySelector('#speed-out').textContent");
-  if (speed !== "1.50") throw new Error(`the speed readout says ${speed}, expected 1.50`);
-  const state = await page.eval("Howler.ctx ? Howler.ctx.state : 'no audio context'");
-  return `two hits (key and click), sound id ${id}, pads went dark on the end events, speed read back as ${speed}, audio context ${state}`;
+  // Take the ready-made layers off, so that only what is played here is in the loop.
+  while ((await marks(page)) > 0) await press(page, "#undo");
+  await page.eval("(() => { const t = document.querySelector('#tempo'); t.value = 140; })()");
+  await press(page, "#record");
+  const box = await page.box("[data-sound=bell]");
+  await page.mouse("mousePressed", box.x + box.width / 2 + 0.3, box.y + box.height / 2 + 0.6);
+  if (!(await down(page, "bell"))) throw new Error("the pad did not go down under the pointer");
+  await page.mouse("mouseReleased", box.x + box.width / 2, box.y + box.height / 2);
+  if (await down(page, "bell")) throw new Error("the pad stayed down after the pointer let go");
+  await sleep(500);
+  await page.key("a");
+  await press(page, "#record");
+  if ((await marks(page)) !== 2) throw new Error(`two strokes should make two marks, there are ${await marks(page)}`);
+
+  // Two bars at 140 beats a minute last 3.4 s, so both strokes come back within that time, once each round.
+  const before = await page.eval("played.length");
+  await page.waitFor("document.querySelector('[data-sound=bell]').classList.contains('down')", 5000).catch(() => undefined);
+  await page.waitFor(`played.length >= ${before + 4}`, 9000);
+  const loop = (await page.eval("played")).slice(before, before + 4);
+  if (loop.filter((name) => name === "bell").length !== 2 || loop.filter((name) => name === "clap").length !== 2) throw new Error(`the loop played ${loop}`);
+
+  await press(page, "#undo");
+  if ((await marks(page)) !== 0) throw new Error("the last layer did not come off");
+  await sleep(200);
+  const silent = await page.eval("played.length");
+  await sleep(3600);
+  if ((await page.eval("played.length")) !== silent) throw new Error("an empty loop still plays");
+  return `${ready} marks in the ready-made loop; two recorded strokes came back twice (${loop}); the layer came off and it was silent`;
 }

@@ -21,7 +21,7 @@
   "dependencies": {
     "@fontsource-variable/recursive": "5.3.1",
     "astro": "7.4.14",
-    "dart_bindgen": "file:.local/dart_bindgen.tgz",
+    "dart_bindgen": "2.0.1",
     "fflate": "0.8.3"
   },
   "devDependencies": {

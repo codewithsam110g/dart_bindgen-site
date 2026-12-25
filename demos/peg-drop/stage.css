@@ -1,12 +1,19 @@
-/* The colours main.dart reads from the board (getComputedStyle on #stage). */
+/* The wall the board hangs on; the same paint in both themes. */
 [data-demo-id="peg-drop"] {
-  --peg: var(--ts-field);
-  --piece: var(--accent);
-  --rail: var(--muted);
+  --demo-aspect: 1;
 }
 
-@media (prefers-color-scheme: dark) {
-  [data-demo-id="peg-drop"] {
-    --peg: #5b9be0;
-  }
+[data-demo-id="peg-drop"] .pegs {
+  aspect-ratio: 1 / 1;
+  background: #9fc9dd;
+  cursor: grab;
+  touch-action: none;
+}
+
+[data-demo-id="peg-drop"] .pegs canvas {
+  height: 100% !important;
+}
+
+[data-demo-id="peg-drop"] .pegs:active {
+  cursor: grabbing;
 }

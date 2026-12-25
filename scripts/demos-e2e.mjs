@@ -12,13 +12,17 @@
 //     node scripts/demos-e2e.mjs --port 9444 --site http://127.0.0.1:4321 --shots /tmp/demo1-shots \
 //       [--demo peg-drop,sort-race] [--only run,fallback,shots]
 //
+// With --only pictures it takes the pictures that the Demos page and the home page show, from the
+// real toys while they are being played, and writes them to src/assets/demos/<id>.webp. They are
+// committed, so this runs when a toy looks different.
+//
 // Each demo has a check.mjs next to its demo.json. It exports `ready` (a JavaScript expression that
 // is true once the demo's own controls are live), `interact(page)` (puts the demo in a state worth
 // photographing; `settle` is how many milliseconds to wait before the photograph, 1500 by default) and `check(page)` (uses the demo and throws when it does not behave; it returns a
 // sentence about what it saw).
 //
 // Scenarios print what they saw, and the process exits non-zero when one fails.
-import { existsSync, mkdirSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -111,7 +115,6 @@ async function openPage({ beforeLoad } = {}) {
     },
     async screenshot(path, { fullPage = false } = {}) {
       const { data } = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: fullPage });
-      const { writeFileSync } = await import("node:fs");
       writeFileSync(path, Buffer.from(data, "base64"));
       return path;
     },
@@ -260,7 +263,43 @@ for (const id of ids) {
   });
 }
 
-mkdirSync(options.shots, { recursive: true });
+// Chrome writes the WebP itself. The quality goes down until the file is small enough.
+const pictures = join(import.meta.dirname, "..", "src", "assets", "demos");
+const mostBytes = 40 * 1024;
+for (const id of ids) {
+  await scenario(`pictures:${id}`, async () => {
+    const page = await openPage();
+    try {
+      await page.viewport(1440, 1000);
+      await page.colorScheme("light");
+      const demo = await started(page, id);
+      await demo.interact(page, helpers);
+      await sleep(demo.settle ?? 1500);
+      const box = await page.eval("(() => { const r = document.querySelector('#stage').getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height }; })()");
+      // The corners of the board are round on the page, and the page rounds the picture itself.
+      const clip = { x: box.x + 4, y: box.y + 4, width: box.width - 8, height: box.height - 8, scale: 1 };
+      const { data: png } = await page.send("Page.captureScreenshot", { format: "png", clip });
+      const still = await page.eval(`(async () => {
+        const image = new Image(); image.src = "data:image/png;base64,${png}"; await image.decode();
+        const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        for (let quality = 0.92; quality > 0.4; quality -= 0.06) {
+          const data = canvas.toDataURL("image/webp", quality).split(",")[1];
+          if (data.length * 0.75 < ${mostBytes}) return { data, quality, width: image.width, height: image.height };
+        }
+      })()`);
+      if (!still) throw new Error("the picture does not fit in 40 KB");
+      mkdirSync(pictures, { recursive: true });
+      const bytes = Buffer.from(still.data, "base64");
+      writeFileSync(join(pictures, `${id}.webp`), bytes);
+      return `  ${still.width} by ${still.height}, ${(bytes.length / 1024).toFixed(1)} KB at quality ${still.quality.toFixed(2)}`;
+    } finally {
+      await page.close();
+    }
+  });
+}
+
+if (scenarios.includes("shots")) mkdirSync(options.shots, { recursive: true });
 for (const [width, height, label, mobile] of [
   [1440, 900, "desktop", false],
   [390, 844, "phone", true],

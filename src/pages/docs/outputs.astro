@@ -1,6 +1,5 @@
 ---
 import Docs from "../../layouts/Docs.astro";
-import { released } from "../../data/release";
 ---
 
 <Docs title="Choosing an output" description="dart:js_interop or package:js: what each dart_bindgen output writes and when to use it.">
@@ -33,7 +32,7 @@ import { released } from "../../data/release";
         <tr>
           <th scope="row">On 26 real npm packages</th>
           <td>All 26 compile</td>
-          <td>9 compile in 1.1.1, and all 26 from 2.0.0</td>
+          <td>All 26 compile</td>
         </tr>
         <tr>
           <th scope="row">How to select it</th>
@@ -60,17 +59,17 @@ import { released } from "../../data/release";
     does (<a href="/docs/typescript-to-dart#overloads">an example</a>).
   </p>
 
-  <h2>Why package:js output compiles less often</h2>
+  <h2>What package:js output leaves out</h2>
   <p>
-    In 1.1.1, <code>package:js</code> output fails more often because its bindings are Dart classes, and Dart checks classes more
-    strictly than TypeScript checks the declarations they come from. In a Dart class, an overriding method must accept
-    at least the types that the method it overrides accepts, a field cannot share its name with a method, and a class
-    cannot inherit from itself. TypeScript allows all three, and large libraries use them.
+    The bindings in <code>package:js</code> output are Dart classes, and Dart checks classes more strictly than
+    TypeScript checks the declarations they come from. In a Dart class, an overriding method must accept at least the
+    types that the method it overrides accepts, a field cannot share its name with a method, and a class cannot inherit
+    from itself. TypeScript allows all three, and large libraries use them.
   </p>
   <p>
-    Extension types, which <code>dart:js_interop</code> output uses, do not have these rules, and the few rules they do
-    have were handled one by one. 2.0.0{!released && ", which is not released yet,"} does the same for <code>package:js</code> output: where Dart's class rules leave
-    no other way, it leaves out a supertype or widens a type argument, and says so in a comment and a named
-    diagnostic. All 26 packages then compile in both outputs.
+    Where these rules leave no other way, <code>package:js</code> output leaves out a supertype or widens a type
+    argument. It says so in a comment beside the declaration and in a named diagnostic, so you can see each place.
+    Extension types, which <code>dart:js_interop</code> output uses, do not have these rules, so that output keeps more
+    of what the library declares.
   </p>
 </Docs>
