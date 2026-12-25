@@ -9,6 +9,20 @@ const leaf = (page) => page.eval("(() => { const l = __PIXI_APP__.stage.children
 const note = (page) => page.eval("document.querySelector('#note').textContent");
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
+// The pond's own time. It takes at most 40 ms per frame, so on a machine that draws few frames (a CI
+// runner without a graphics chip) the fish are slower than the clock on the wall.
+const startClock = (page) =>
+  page.eval("(() => { window.pondTime = 0; __PIXI_APP__.ticker.add((ticker) => { window.pondTime += Math.min(ticker.deltaMS, 40); }); })()");
+const pondTime = (page) => page.eval("window.pondTime");
+async function pondWait(page, sleep, ms) {
+  const end = (await pondTime(page)) + ms;
+  const limit = Date.now() + 60000;
+  while ((await pondTime(page)) < end) {
+    if (Date.now() > limit) throw new Error("the pond stands still: no frames for a minute");
+    await sleep(20);
+  }
+}
+
 // Pond units to a place on the page, with a fraction, as real pointers have.
 async function toPage(page) {
   const box = await page.box("#stage");
@@ -47,18 +61,18 @@ export async function check(page, { sleep }) {
 
   // Crumbs are eaten, and who eats them grows and in the end trusts the pointer.
   const before = await heads(page);
-  const deadline = Date.now() + 25000;
+  await startClock(page);
   while (!/trust you/.test(await note(page))) {
-    if (Date.now() > deadline) throw new Error(`no fish trusts the pointer after 25 s of feeding: "${await note(page)}"`);
+    if ((await pondTime(page)) > 25000) throw new Error(`no fish trusts the pointer after 25 s of feeding: "${await note(page)}"`);
     await feedOnce(page);
-    await sleep(500);
+    await pondWait(page, sleep, 500);
   }
   const fed = await heads(page);
   if (!(size(fed) > size(before) + 0.08)) throw new Error("the fish ate but did not grow");
 
   // A clap sends them away fast.
   await page.eval("document.querySelector('#clap').click()");
-  await sleep(250);
+  await pondWait(page, sleep, 250);
   const fled = await heads(page);
   const moved = Math.max(...fled.map((f, i) => far(f, fed[i])));
   if (moved < 30) throw new Error(`after a clap the fastest fish moved ${moved.toFixed(0)} units in a quarter of a second`);
@@ -67,7 +81,7 @@ export async function check(page, { sleep }) {
   const old = await leaf(page);
   const grip = { x: old.x - 22, y: old.y };
   await page.drag(...at(grip), ...at({ x: grip.x - 60, y: grip.y - 90 }), 12);
-  await sleep(500);
+  await pondWait(page, sleep, 500);
   const now = await leaf(page);
   if (far(old, now) < 15) throw new Error(`the leaf was dragged but moved only ${far(old, now).toFixed(1)} units`);
 

@@ -15,4 +15,4 @@ documentation: work on a fix still goes through a brief in `milestones/`.
 
 | ID | Found in | Platform | Symptom | Status | Fixed in |
 |----|----------|----------|---------|--------|----------|
-| I-01 | DEMO-1 (Hexagon map) | all | A demo's import path contains the package manager's folder (`.pnpm/@types+geojson@7946.0.16/...`), so it depends on how the typings were installed. **Cause:** generator RS-30. Goes away when the demo uses the released `bindgen_types_leaflet` package. | Open | |
+| I-01 | DEMO-1 (Hexagon map) | all | A demo's import path contains the package manager's folder (`.pnpm/@types+geojson@7946.0.16/...`), so it depends on how the typings were installed. **Cause:** generator RS-30. Goes away when the demo uses the released `bindgen_types_leaflet` package. | Fixed | DEMO-2 (Find the city does not import it) |
