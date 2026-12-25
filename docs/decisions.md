@@ -42,7 +42,7 @@ A bare `D-NN` is a decision of this repository. The generator's decisions are ci
 | site | D-08, D-09 |
 | design | D-10 |
 | generator page | D-11 |
-| demos | D-12, D-13, D-14 |
+| demos | D-12, D-13, D-14, D-16 |
 | deploy | D-15 |
 
 ## Deferred

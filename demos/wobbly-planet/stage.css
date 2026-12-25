@@ -1,23 +1,35 @@
-/* The colours main.dart reads from the page. */
+/* Space is dark in both themes, so the planet is lit the same way. main.dart reads the ground colours. */
 [data-demo-id="wobbly-planet"] {
   --demo-aspect: 1;
-  --sea: #17406f;
-  --land: #0a6f69;
-  --peak: #e1eaf0;
-}
-
-@media (prefers-color-scheme: dark) {
-  [data-demo-id="wobbly-planet"] {
-    --sea: #3f7fc4;
-    --land: #4fd1c5;
-    --peak: #ffffff;
-  }
+  --deep: #1b4f9c;
+  --sea: #2f7fd0;
+  --sand: #f3dca2;
+  --land: #58c48d;
+  --hill: #2f9670;
+  --snow: #f4fbff;
 }
 
 [data-demo-id="wobbly-planet"] .planet {
   aspect-ratio: 1 / 1;
   cursor: grab;
   touch-action: pan-y;
+  background:
+    radial-gradient(circle, rgb(132 200 255 / 0.5) 42%, rgb(96 160 240 / 0.16) 50%, transparent 62%),
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 27% 74%, #cfe0ff, transparent),
+    radial-gradient(1.5px 1.5px at 82% 12%, #fff3d8, transparent),
+    radial-gradient(1px 1px at 91% 58%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 72% 90%, #dbe8ff, transparent),
+    radial-gradient(1px 1px at 8% 52%, #fff, transparent),
+    radial-gradient(1px 1px at 44% 7%, #fff, transparent),
+    radial-gradient(1px 1px at 58% 95%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 18% 92%, #ffe9c4, transparent),
+    radial-gradient(1px 1px at 94% 30%, #cfe0ff, transparent),
+    linear-gradient(160deg, #0b1230, #131b46 55%, #221a4a);
+}
+
+[data-demo-id="wobbly-planet"] .planet:active {
+  cursor: grabbing;
 }
 
 [data-demo-id="wobbly-planet"] .planet canvas {

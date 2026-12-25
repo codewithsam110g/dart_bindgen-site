@@ -55,7 +55,7 @@
 /* -- A demo page ---------------------------------------------------------------- */
 
 .demo {
-  --demo-col: 27rem;
+  --demo-col: clamp(27rem, 44vw, 38rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
