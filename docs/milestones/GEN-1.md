@@ -1,11 +1,13 @@
 # GEN-1 brief: the Generator page
 
-**Status:** Approved (2026-12-20)
+*Written before this repository had its own decisions: a bare D-NN here is a decision of the generator repository (D-05).*
+
+**Status:** Done (2026-12-20)
 **Implementer:** a fresh implementer (Sonnet 5.5).
 **Branch:** `dev` in this repository (`main` stays on the published dart_bindgen and deployable; D-46 in the generator
 repository).
 **Decisions (generator repository, `docs/decisions-log.md`):** D-39, D-40, D-45, D-46.
-**Read first:** `docs/plan.md`, this brief, `README.md`, and in the generator repository: `README.md` "Use as a
+**Read first:** `docs/demos.md`, this brief, `README.md`, and in the generator repository: `README.md` "Use as a
 library" (the API you call), the decision entries above.
 
 ## Outcome

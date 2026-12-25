@@ -9,3 +9,6 @@ public/demos/
 demos/*/pubspec_overrides.yaml
 demos/*/pubspec.lock
 demos/*/.dart_tool/
+/.claude/worktrees/
+/audit/
+/dossier/
